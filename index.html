@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Jose Angel Espinosa. All Rights Reserved. Unauthorized copying, redistribution, hosting, or commercial use is strictly prohibited. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="author" content="Jose Angel Espinosa"><meta name="copyright" content="Copyright © 2026 Jose Angel Espinosa. All Rights Reserved.">
+<title>EEV1230 Low Voltage Systems — Interactive Lab Hub</title>
+<style>
+:root{
+  --navy:#0F233A; --navy-700:#163150; --gold:#C9A24B; --gold-600:#B58E39; --gold-soft:#FBF6EA; --gold-ink:#7A5C14;
+  --olive:#5A6754; --olive-soft:#EEF1EC; --stone:#F6F7F8; --white:#FFFFFF;
+  --border:#C7CDD4; --border-light:#E3E7EB; --ink:#232B33; --muted:#46515C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--stone);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy-700));color:#FFFFFF;border-bottom:4px solid var(--gold);padding:24px 20px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.badge{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+.hero h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.01em;color:#FFFFFF}
+.hero p{margin:6px 0 0;color:#E3E7EB;font-size:14px;max-width:640px}
+.hero-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-toggle{background:var(--gold);color:var(--navy);border:1px solid var(--gold-600);border-radius:8px;padding:10px 15px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.btn-toggle:hover{background:var(--gold-600)}
+.btn-toggle[aria-pressed="true"]{background:#FFFFFF;color:var(--navy);border-color:var(--gold)}
+.stat-pill{background:rgba(255,255,255,.1);border:1px solid rgba(199,205,212,.45);color:#FFFFFF;border-radius:8px;padding:9px 13px;font-size:12.5px;font-weight:700}
+main{max-width:1180px;margin:20px auto;padding:0 16px}
+.toolkit-note{display:none;background:var(--gold-soft);border:1.5px solid var(--gold);border-left:5px solid var(--gold);color:#5E4408;border-radius:10px;padding:12px 15px;margin-bottom:16px;font-size:13px}
+body.show-toolkit .toolkit-note{display:block}
+.search-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.search-bar input{flex:1;min-width:240px;padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;background:var(--white);color:var(--navy);font-size:14px}
+.search-bar input:focus{outline:2px solid var(--gold);border-color:var(--navy)}
+.week-card{background:var(--white);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 6px 20px -12px rgba(15,35,58,.12)}
+.week-hd{background:var(--stone);border-bottom:1.5px solid var(--border-light);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.week-pill{background:var(--navy);color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.week-hd h2{margin:0;font-size:16px;color:var(--navy);flex:1;min-width:200px}
+.week-count{background:var(--olive-soft);color:#2F3B2A;border:1px solid #B9C6B2;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.lab-list{display:flex;flex-direction:column}
+.lab-row{padding:12px 16px;border-top:1px solid var(--border-light)}
+.lab-row:first-child{border-top:0}
+.lab-main{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;font-weight:800;background:var(--gold-soft);color:var(--gold-ink);border:1px solid #E5C982;border-radius:7px;padding:4px 8px;min-width:58px;text-align:center}
+.lab-info{flex:1;min-width:220px}
+.lab-title{font-weight:700;color:var(--navy);font-size:14.5px}
+.lab-file{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:var(--muted);margin-top:2px}
+.btn-open{display:inline-flex;align-items:center;text-decoration:none;background:var(--navy);color:#FFFFFF;font-weight:700;font-size:13px;padding:8px 14px;border-radius:8px;white-space:nowrap}
+.btn-open:hover{background:var(--navy-700)}
+.toolkit-row{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);gap:8px;align-items:center;flex-wrap:wrap}
+body.show-toolkit .toolkit-row{display:flex}
+.toolkit-row input{flex:1;min-width:240px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;padding:6px 9px;border:1px solid var(--border);border-radius:6px;background:var(--stone);color:var(--navy)}
+.btn-copy{background:var(--white);color:var(--navy);border:1.5px solid var(--border);border-radius:7px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn-copy:hover{background:var(--gold-soft);border-color:var(--gold)}
+.btn-embed{background:var(--olive-soft);color:#2F3B2A;border-color:#9FB097}
+.btn-embed:hover{background:#DCE5D8;border-color:var(--olive)}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#FFFFFF;border:2px solid var(--gold);border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;opacity:0;transform:translateY(8px);transition:.18s ease;pointer-events:none;z-index:999}
+#toast.show{opacity:1;transform:translateY(0)}
+.ip-box{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:20px;font-size:12.5px;color:var(--muted)}
+.ip-box strong{color:var(--navy)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="badge">EEV1230 · Low Voltage Systems</span>
+      <h1>Interactive Lab &amp; Simulator Hub</h1>
+      <p>Browser-based intrusion detection, access control, networking, and CCTV labs — ready to open directly inside Canvas LMS with zero downloads.</p>
+    </div>
+    <div class="hero-actions">
+      <span class="stat-pill">21 Interactive Labs · Weeks 1–8</span>
+      <button type="button" class="btn-toggle" id="toolkitBtn" aria-pressed="false">Instructor Canvas Toolkit</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="toolkit-note">
+    <strong>Instructor Canvas LMS Toolkit Active:</strong> Click <strong>Copy URL</strong> to add any lab as a Canvas <em>External URL</em> module item (check <em>Load in a new tab</em> for 3D labs), or click <strong>Copy Canvas &lt;iframe&gt;</strong> and paste into the Canvas Rich Content Editor HTML view (<code>&lt;/&gt;</code>) to embed the lab inline.
+  </div>
+  <div class="search-bar">
+    <input type="search" id="searchInput" placeholder="Filter labs by topic, week, or filename (e.g., DEOL, Wiegand, PoE, Keypad, 3D)..." aria-label="Filter labs">
+  </div>
+  <div id="weeksContainer">
+    <section class="week-card">
+  <div class="week-hd">
+    <span class="week-pill">Week 1</span>
+    <h2>Intrusion Systems — Sensors, Coverage, DEOL &amp; Panel Wiring</h2>
+    <span class="week-count">4 labs</span>
+  </div>
+  <div class="lab-list">
+    <div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W1.01</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 1 · Lab 1 of 4 — Pressure Mat, Shock &amp; Capacitive Sensor Lab</div>
+      <div class="lab-file">week01/W1_01_Pressure_Mat_Shock_Capacitive_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week01/W1_01_Pressure_Mat_Shock_Capacitive_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week01/W1_01_Pressure_Mat_Shock_Capacitive_Lab.html" aria-label="Direct URL for Week 1 · Lab 1 of 4 — Pressure Mat, Shock &amp; Capacitive Sensor Lab">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week01/W1_01_Pressure_Mat_Shock_Capacitive_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week01/W1_01_Pressure_Mat_Shock_Capacitive_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W1.02</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 1 · Lab 2 of 4 — Sensor Coverage &amp; Annunciation Lab</div>
+      <div class="lab-file">week01/W1_02_Sensor_Coverage_Annunciation_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week01/W1_02_Sensor_Coverage_Annunciation_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week01/W1_02_Sensor_Coverage_Annunciation_Lab.html" aria-label="Direct URL for Week 1 · Lab 2 of 4 — Sensor Coverage &amp; Annunciation Lab">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week01/W1_02_Sensor_Coverage_Annunciation_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week01/W1_02_Sensor_Coverage_Annunciation_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W1.03</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 1 · Lab 3 of 4 — Zone Supervision &amp; DEOL Door Contact Lab</div>
+      <div class="lab-file">week01/W1_03_Zone_Supervision_DEOL_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week01/W1_03_Zone_Supervision_DEOL_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week01/W1_03_Zone_Supervision_DEOL_Lab.html" aria-label="Direct URL for Week 1 · Lab 3 of 4 — Zone Supervision &amp; DEOL Door Contact Lab">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week01/W1_03_Zone_Supervision_DEOL_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week01/W1_03_Zone_Supervision_DEOL_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W1.04</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 1 · Lab 4 of 4 — DSC Panel Wiring Bench Lab</div>
+      <div class="lab-file">week01/W1_04_Panel_Wiring_Bench_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week01/W1_04_Panel_Wiring_Bench_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week01/W1_04_Panel_Wiring_Bench_Lab.html" aria-label="Direct URL for Week 1 · Lab 4 of 4 — DSC Panel Wiring Bench Lab">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week01/W1_04_Panel_Wiring_Bench_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week01/W1_04_Panel_Wiring_Bench_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div>
+  </div>
+</section><section class="week-card">
+  <div class="week-hd">
+    <span class="week-pill">Week 2</span>
+    <h2>Power Sizing, RF Link Budget, Monitoring &amp; Keypad Programming</h2>
+    <span class="week-count">4 labs</span>
+  </div>
+  <div class="lab-list">
+    <div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W2.01</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 2 · Lab 1 of 4 — Standby Battery Sizing Lab</div>
+      <div class="lab-file">week02/W2_01_Standby_Battery_Calculator_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week02/W2_01_Standby_Battery_Calculator_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week02/W2_01_Standby_Battery_Calculator_Lab.html" aria-label="Direct URL for Week 2 · Lab 1 of 4 — Standby Battery Sizing Lab">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week02/W2_01_Standby_Battery_Calculator_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week02/W2_01_Standby_Battery_Calculator_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W2.02</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 2 · Lab 2 of 4 — RF Link Budget Lab</div>
+      <div class="lab-file">week02/W2_02_RF_Link_Budget_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week02/W2_02_RF_Link_Budget_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week02/W2_02_RF_Link_Budget_Lab.html" aria-label="Direct URL for Week 2 · Lab 2 of 4 — RF Link Budget Lab">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week02/W2_02_RF_Link_Budget_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week02/W2_02_RF_Link_Budget_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W2.03</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 2 · Lab 3 of 4 — Comms, Contact ID &amp; CP-01 FACT</div>
+      <div class="lab-file">week02/W2_03_Alarm_Comms_Monitoring_FACT_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week02/W2_03_Alarm_Comms_Monitoring_FACT_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week02/W2_03_Alarm_Comms_Monitoring_FACT_Lab.html" aria-label="Direct URL for Week 2 · Lab 3 of 4 — Comms, Contact ID &amp; CP-01 FACT">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week02/W2_03_Alarm_Comms_Monitoring_FACT_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week02/W2_03_Alarm_Comms_Monitoring_FACT_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W2.04</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 2 · Lab 4 of 4 — DSC Keypad Programming (Lab #2)</div>
+      <div class="lab-file">week02/W2_04_DSC_Keypad_Programming_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week02/W2_04_DSC_Keypad_Programming_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week02/W2_04_DSC_Keypad_Programming_Lab.html" aria-label="Direct URL for Week 2 · Lab 4 of 4 — DSC Keypad Programming (Lab #2)">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week02/W2_04_DSC_Keypad_Programming_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week02/W2_04_DSC_Keypad_Programming_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div>
+  </div>
+</section><section class="week-card">
+  <div class="week-hd">
+    <span class="week-pill">Week 3</span>
+    <h2>IDS 3D Commissioning &amp; DMM Troubleshooting</h2>
+    <span class="week-count">2 labs</span>
+  </div>
+  <div class="lab-list">
+    <div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W3.01</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 3 · Lab 1 of 2 — 3D Intrusion Security Room</div>
+      <div class="lab-file">week03/W3_01_IDS_3D_Security_Room_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week03/W3_01_IDS_3D_Security_Room_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week03/W3_01_IDS_3D_Security_Room_Lab.html" aria-label="Direct URL for Week 3 · Lab 1 of 2 — 3D Intrusion Security Room">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week03/W3_01_IDS_3D_Security_Room_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week03/W3_01_IDS_3D_Security_Room_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W3.02</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 3 · Lab 2 of 2 — IDS Troubleshooting &amp; DMM (Lab #3)</div>
+      <div class="lab-file">week03/W3_02_IDS_Troubleshooting_DMM_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week03/W3_02_IDS_Troubleshooting_DMM_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week03/W3_02_IDS_Troubleshooting_DMM_Lab.html" aria-label="Direct URL for Week 3 · Lab 2 of 2 — IDS Troubleshooting &amp; DMM (Lab #3)">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week03/W3_02_IDS_Troubleshooting_DMM_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week03/W3_02_IDS_Troubleshooting_DMM_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div>
+  </div>
+</section><section class="week-card">
+  <div class="week-hd">
+    <span class="week-pill">Week 4</span>
+    <h2>Access Control — Readers, Locks, Life Safety &amp; 3D Vestibule</h2>
+    <span class="week-count">3 labs</span>
+  </div>
+  <div class="lab-list">
+    <div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W4.01</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 4 · Lab 1 of 3 — Access Readers, Wiegand &amp; OSDP</div>
+      <div class="lab-file">week04/W4_01_Access_Readers_Wiegand_OSDP_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week04/W4_01_Access_Readers_Wiegand_OSDP_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week04/W4_01_Access_Readers_Wiegand_OSDP_Lab.html" aria-label="Direct URL for Week 4 · Lab 1 of 3 — Access Readers, Wiegand &amp; OSDP">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week04/W4_01_Access_Readers_Wiegand_OSDP_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week04/W4_01_Access_Readers_Wiegand_OSDP_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W4.02</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 4 · Lab 2 of 3 — Locks, Relays &amp; Life Safety (Lab #4)</div>
+      <div class="lab-file">week04/W4_02_Access_Door_Locks_LifeSafety_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week04/W4_02_Access_Door_Locks_LifeSafety_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week04/W4_02_Access_Door_Locks_LifeSafety_Lab.html" aria-label="Direct URL for Week 4 · Lab 2 of 3 — Locks, Relays &amp; Life Safety (Lab #4)">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week04/W4_02_Access_Door_Locks_LifeSafety_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week04/W4_02_Access_Door_Locks_LifeSafety_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W4.03</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 4 · Lab 3 of 3 — 3D Access Doorway Vestibule</div>
+      <div class="lab-file">week04/W4_03_Access_3D_Doorway_Vestibule_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week04/W4_03_Access_3D_Doorway_Vestibule_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week04/W4_03_Access_3D_Doorway_Vestibule_Lab.html" aria-label="Direct URL for Week 4 · Lab 3 of 3 — 3D Access Doorway Vestibule">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week04/W4_03_Access_3D_Doorway_Vestibule_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week04/W4_03_Access_3D_Doorway_Vestibule_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div>
+  </div>
+</section><section class="week-card">
+  <div class="week-hd">
+    <span class="week-pill">Week 5</span>
+    <h2>IDS Midterm Review &amp; Access Controller / iVMS Programming</h2>
+    <span class="week-count">2 labs</span>
+  </div>
+  <div class="lab-list">
+    <div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W5.01</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 5 · Lab 1 of 2 — IDS Midterm Review (50-Q Quiz)</div>
+      <div class="lab-file">week05/W5_01_IDS_Midterm_Review_Quiz50_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week05/W5_01_IDS_Midterm_Review_Quiz50_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week05/W5_01_IDS_Midterm_Review_Quiz50_Lab.html" aria-label="Direct URL for Week 5 · Lab 1 of 2 — IDS Midterm Review (50-Q Quiz)">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week05/W5_01_IDS_Midterm_Review_Quiz50_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week05/W5_01_IDS_Midterm_Review_Quiz50_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W5.02</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 5 · Lab 2 of 2 — Access Controller &amp; iVMS (Lab #5)</div>
+      <div class="lab-file">week05/W5_02_Access_Controller_iVMS_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week05/W5_02_Access_Controller_iVMS_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week05/W5_02_Access_Controller_iVMS_Lab.html" aria-label="Direct URL for Week 5 · Lab 2 of 2 — Access Controller &amp; iVMS (Lab #5)">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week05/W5_02_Access_Controller_iVMS_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week05/W5_02_Access_Controller_iVMS_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div>
+  </div>
+</section><section class="week-card">
+  <div class="week-hd">
+    <span class="week-pill">Week 6</span>
+    <h2>Networking, PoE, CCTV Architecture &amp; Coax Signal Lab</h2>
+    <span class="week-count">3 labs</span>
+  </div>
+  <div class="lab-list">
+    <div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W6.01</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 6 · Lab 1 of 3 — Cat6, TCP/IP &amp; PoE Network Lab</div>
+      <div class="lab-file">week06/W6_01_Cat6_TCPIP_PoE_Network_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week06/W6_01_Cat6_TCPIP_PoE_Network_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week06/W6_01_Cat6_TCPIP_PoE_Network_Lab.html" aria-label="Direct URL for Week 6 · Lab 1 of 3 — Cat6, TCP/IP &amp; PoE Network Lab">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week06/W6_01_Cat6_TCPIP_PoE_Network_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week06/W6_01_Cat6_TCPIP_PoE_Network_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W6.02</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 6 · Lab 2 of 3 — CCTV Bandwidth, PoE &amp; Storage</div>
+      <div class="lab-file">week06/W6_02_CCTV_Architecture_Bandwidth_Storage_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week06/W6_02_CCTV_Architecture_Bandwidth_Storage_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week06/W6_02_CCTV_Architecture_Bandwidth_Storage_Lab.html" aria-label="Direct URL for Week 6 · Lab 2 of 3 — CCTV Bandwidth, PoE &amp; Storage">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week06/W6_02_CCTV_Architecture_Bandwidth_Storage_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week06/W6_02_CCTV_Architecture_Bandwidth_Storage_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W6.03</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 6 · Lab 3 of 3 — CCTV Optics, DORI &amp; 75Ω Coax (Lab #6)</div>
+      <div class="lab-file">week06/W6_03_CCTV_Optics_Coax_Signal_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week06/W6_03_CCTV_Optics_Coax_Signal_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week06/W6_03_CCTV_Optics_Coax_Signal_Lab.html" aria-label="Direct URL for Week 6 · Lab 3 of 3 — CCTV Optics, DORI &amp; 75Ω Coax (Lab #6)">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week06/W6_03_CCTV_Optics_Coax_Signal_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week06/W6_03_CCTV_Optics_Coax_Signal_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div>
+  </div>
+</section><section class="week-card">
+  <div class="week-hd">
+    <span class="week-pill">Week 7</span>
+    <h2>CCTV Lighting / WDR Floorplan &amp; 3D Facility Lab</h2>
+    <span class="week-count">2 labs</span>
+  </div>
+  <div class="lab-list">
+    <div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W7.01</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 7 · Lab 1 of 2 — CCTV Lighting, WDR &amp; Floorplan (Lab #7)</div>
+      <div class="lab-file">week07/W7_01_CCTV_Lighting_WDR_Floorplan_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week07/W7_01_CCTV_Lighting_WDR_Floorplan_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week07/W7_01_CCTV_Lighting_WDR_Floorplan_Lab.html" aria-label="Direct URL for Week 7 · Lab 1 of 2 — CCTV Lighting, WDR &amp; Floorplan (Lab #7)">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week07/W7_01_CCTV_Lighting_WDR_Floorplan_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week07/W7_01_CCTV_Lighting_WDR_Floorplan_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div><div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W7.02</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 7 · Lab 2 of 2 — 3D Multi-Camera CCTV Facility</div>
+      <div class="lab-file">week07/W7_02_CCTV_3D_Facility_Lab.html</div>
+    </div>
+    <a class="btn-open" href="week07/W7_02_CCTV_3D_Facility_Lab.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week07/W7_02_CCTV_3D_Facility_Lab.html" aria-label="Direct URL for Week 7 · Lab 2 of 2 — 3D Multi-Camera CCTV Facility">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week07/W7_02_CCTV_3D_Facility_Lab.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week07/W7_02_CCTV_3D_Facility_Lab.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div>
+  </div>
+</section><section class="week-card">
+  <div class="week-hd">
+    <span class="week-pill">Week 8</span>
+    <h2>EEV1230 Final Exam &amp; Troubleshooting Arena</h2>
+    <span class="week-count">1 lab</span>
+  </div>
+  <div class="lab-list">
+    <div class="lab-row">
+  <div class="lab-main">
+    <div class="lab-code">W8.01</div>
+    <div class="lab-info">
+      <div class="lab-title">Week 8 · Final Lab — Midterm &amp; Final Mastery Arena</div>
+      <div class="lab-file">week08/W8_01_EEV1230_Exam_Troubleshooting_Arena.html</div>
+    </div>
+    <a class="btn-open" href="week08/W8_01_EEV1230_Exam_Troubleshooting_Arena.html" target="_blank" rel="noopener">Open Lab →</a>
+  </div>
+  <div class="toolkit-row">
+    <input type="text" readonly value="https://jaer9004.github.io/eev1230-labs/week08/W8_01_EEV1230_Exam_Troubleshooting_Arena.html" aria-label="Direct URL for Week 8 · Final Lab — Midterm &amp; Final Mastery Arena">
+    <button type="button" class="btn-copy" data-copy="https://jaer9004.github.io/eev1230-labs/week08/W8_01_EEV1230_Exam_Troubleshooting_Arena.html">Copy URL</button>
+    <button type="button" class="btn-copy btn-embed" data-copy="&lt;iframe src=&quot;https://jaer9004.github.io/eev1230-labs/week08/W8_01_EEV1230_Exam_Troubleshooting_Arena.html&quot; width=&quot;100%&quot; height=&quot;920&quot; style=&quot;border:1px solid #C7CDD4;border-radius:8px;&quot; loading=&quot;lazy&quot; allowfullscreen&gt;&lt;/iframe&gt;">Copy Canvas &lt;iframe&gt;</button>
+  </div>
+</div>
+  </div>
+</section>
+  </div>
+  <div class="ip-box">
+    <strong>Copyright &amp; Authorized Use:</strong> Copyright © 2026 Jose Angel Espinosa. All Rights Reserved. These interactive simulators are provided solely for authorized educational use in EEV1230 courses taught by Jose Angel Espinosa. Copying, redistribution, public mirroring, modification, or commercial use without prior written permission is strictly prohibited.
+  </div>
+</main>
+<footer class="eev-ip-footer" style="max-width:1380px;margin:18px auto 12px;padding:10px 16px;border-top:1px solid #C7CDD4;color:#46515C;font:600 11.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:transparent"><span>© 2026 Jose Angel Espinosa · All Rights Reserved</span><span>EEV1230 Low Voltage Systems · Authorized Educational Use Only</span></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var btn = document.getElementById('toolkitBtn');
+  btn.addEventListener('click', function(){
+    var on = document.body.classList.toggle('show-toolkit');
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? 'Hide Instructor Toolkit' : 'Instructor Canvas Toolkit';
+  });
+  var toast = document.getElementById('toast'), timer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function(){ toast.classList.remove('show'); }, 1900);
+  }
+  document.addEventListener('click', function(e){
+    var c = e.target.closest('.btn-copy');
+    if(!c) return;
+    var val = c.getAttribute('data-copy');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(val).then(function(){
+        showToast(c.classList.contains('btn-embed') ? 'Copied Canvas <iframe> embed code!' : 'Copied direct lab URL!');
+      }, function(){ fallbackCopy(val, c); });
+    } else {
+      fallbackCopy(val, c);
+    }
+  });
+  function fallbackCopy(val, btn){
+    var ta = document.createElement('textarea');
+    ta.value = val; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); showToast(btn.classList.contains('btn-embed') ? 'Copied Canvas <iframe> embed code!' : 'Copied direct lab URL!'); }
+    catch(err){ showToast('Select the URL box and press Ctrl/Cmd+C'); }
+    document.body.removeChild(ta);
+  }
+  var q = document.getElementById('searchInput');
+  q.addEventListener('input', function(){
+    var term = q.value.trim().toLowerCase();
+    document.querySelectorAll('.week-card').forEach(function(sec){
+      var visible = 0;
+      sec.querySelectorAll('.lab-row').forEach(function(row){
+        var hit = !term || row.textContent.toLowerCase().indexOf(term) !== -1;
+        row.style.display = hit ? '' : 'none';
+        if(hit) visible++;
+      });
+      sec.style.display = visible ? '' : 'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>

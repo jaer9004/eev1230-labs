@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Jose Angel Espinosa. All Rights Reserved. Unauthorized copying, redistribution, hosting, or commercial use is strictly prohibited. -->
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"><meta name="author" content="Jose Angel Espinosa"><meta name="copyright" content="Copyright © 2026 Jose Angel Espinosa. All Rights Reserved.">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4 · Lab 2 of 3 — Locks, Relays & Life Safety (Lab #4) | EEV1230</title>
+<style>:root{--bg:#EEF2F6;--card:#FFFFFF;--subtle:#F8FAFC;--border:#CBD5E1;--ink:#0F172A;--muted:#475569;--inst:#0F172A;--inst2:#0B1120;--sky:#0EA5E9;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--mono:"SF Mono","Fira Code",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+body.proj{zoom:1.12}
+.topbar{position:sticky;top:0;z-index:50;background:var(--inst);color:#F8FAFC;border-bottom:2px solid var(--sky);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar-l,.topbar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hub-btn{color:#38BDF8;text-decoration:none;font-weight:700;padding:5px 10px;border:1px solid rgba(56,189,248,.4);border-radius:6px;background:rgba(14,165,233,.12);font-size:12px}
+.badge{background:#1E293B;color:#94A3B8;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #334155;text-transform:uppercase}
+.btn{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.btn:hover{background:#334155}
+.btn-sky{background:#0284C7;border-color:#38BDF8;color:#fff}
+.btn-green{background:#059669;border-color:#34D399;color:#fff}
+.btn-red{background:#DC2626;border-color:#F87171;color:#fff}
+.wrap{max-width:1460px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.tab-btn.active{background:var(--inst);color:#fff;border-color:var(--inst)}
+.grid-2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+@media(max-width:980px){.grid-2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.inst-box{background:var(--inst2);color:#E2E8F0;border-radius:10px;padding:14px;border:1px solid #1E293B;font-family:var(--mono);font-size:12.5px}
+.ctrl{background:var(--subtle);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+select{width:100%;padding:7px;border:1px solid var(--border);border-radius:6px;font-size:13px}
+.mission-item{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;font-size:12px;background:var(--subtle)}
+.mission-item.done{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-card{background:#fff;color:var(--ink);border-radius:12px;max-width:580px;width:100%;border:2px solid var(--inst);overflow:hidden}
+.modal-hd{background:var(--inst);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal-bd{padding:16px}
+:root{
+--hl-navy:#0F233A; --hl-navy-700:#163150; --hl-gold:#C9A24B; --hl-gold-600:#B58E39;
+--hl-gold-soft:#FBF6EA; --hl-gold-ink:#7A5C14; --hl-olive:#5A6754; --hl-olive-soft:#EEF1EC;
+--hl-silver:#C7CDD4; --hl-stone:#F6F7F8; --hl-ink:#232B33; --hl-muted:#46515C;
+--bg:#F6F7F8!important; --bg-page:#F6F7F8!important; --card:#FFFFFF!important; --surface:#FFFFFF!important;
+--surface-2:#F0F2F5!important; --surface-3:#E3E7EB!important; --subtle:#F6F7F8!important;
+--border:#C7CDD4!important; --line:#C7CDD4!important; --ink:#232B33!important; --muted:#46515C!important;
+--inst:#0F233A!important; --inst2:#F6F7F8!important; --accent:#0F233A!important;
+--sky:#0F233A!important; --green:#2F3B2A!important; --amber:#7A5C14!important; --red:#8A1C12!important;
+--card2:#F0F2F5!important; --line2:#C7CDD4!important; --text:#232B33!important; --blue:#0369A1!important; --input:#FFFFFF!important;
+}
+html[data-scale="1"]{font-size:14.5px}
+html[data-scale="2"]{font-size:16px}
+html[data-scale="3"]{font-size:18px}
+body{background:#F6F7F8!important;color:#232B33!important}
+#cbt-bar{display:none!important}
+.topbar{position:static!important;top:auto!important;z-index:1!important;background:#FFFFFF!important;color:#0F233A!important;border-bottom:1.5px solid #C7CDD4!important;box-shadow:none!important;padding:9px 16px!important}
+.topbar .title,.topbar .brand-title,.topbar h1,.topbar h2{color:#0F233A!important}
+.topbar .badge,.topbar .sub,.topbar .brand-sub{background:#EEF1EC!important;color:#2F3B2A!important;border:1px solid #B9C6B2!important}
+.topbar .btn,.topbar button{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.topbar .btn:hover,.topbar button:hover{background:#FBF6EA!important;border-color:#C9A24B!important}
+.topbar .btn-sky{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.topbar .btn-green{background:#5A6754!important;color:#FFFFFF!important;border-color:#5A6754!important}
+.eev-canvas-bar{position:sticky;top:0;z-index:99990;background:#0F233A;color:#FFFFFF;border-bottom:3px solid #C9A24B;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;box-shadow:0 4px 16px rgba(15,35,58,.18)}
+.eev-cb-l,.eev-cb-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.eev-cb-badge{background:#C9A24B;color:#0F233A;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.eev-cb-title{font-weight:700;font-size:13px;color:#FFFFFF}
+.eev-cb-btn{background:#163150;color:#FFFFFF;border:1px solid rgba(199,205,212,.45);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:system-ui,sans-serif;min-height:30px}
+.eev-cb-btn:hover{background:#21436A}
+.eev-cb-hw{background:#C9A24B;border-color:#B58E39;color:#0F233A}
+.eev-cb-hw:hover{background:#B58E39}
+.eev-cb-check{background:#C9A24B;border-color:#B58E39;color:#0F233A;font-weight:800}
+.eev-cb-check:hover{background:#B58E39}
+.eev-cb-check.dirty{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-scale{display:inline-flex;background:#163150;border:1px solid rgba(199,205,212,.4);border-radius:7px;padding:2px;gap:2px}
+.eev-scale button{border:0;background:transparent;color:#E3E7EB;font-weight:700;font-size:11px;padding:3px 7px;border-radius:5px;cursor:pointer}
+.eev-scale button.active{background:#C9A24B;color:#0F233A}
+.eev-pending{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#163150;color:#E3E7EB;border:1px solid rgba(199,205,212,.4)}
+.eev-pending.dirty{background:#FBF1D9;color:#5E4408;border-color:#C9A24B}
+.eev-pending.ok{background:#E8EEE5;color:#2F3B2A;border-color:#5A6754}
+.eev-verdict{max-width:1380px;margin:10px auto;padding:11px 15px;border-radius:10px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;border-left:5px solid #0F233A;background:#FFFFFF;color:#232B33;display:none;box-shadow:0 4px 12px rgba(15,35,58,.08)}
+.eev-verdict.show{display:block}
+.eev-verdict.pass{background:#E8EEE5;border-color:#5A6754;color:#2F3B2A}
+.eev-verdict.warn{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-verdict.fail{background:#FBE6E3;border-color:#DC2626;color:#8A1C12}
+.eev-verdict ul{margin:5px 0 0;padding-left:18px}
+.card,.panel,.box,.ctrl,.section{background:#FFFFFF!important;border-color:#C7CDD4!important;color:#232B33!important;box-shadow:0 6px 18px -10px rgba(15,35,58,.08)}
+.card h2,.card h3,h1,h2,h3{color:#0F233A}
+.inst-box{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.inst-box *{color:#0F233A}
+.form .title{background:#0F233A!important;color:#FFFFFF!important;border-bottom:2px solid #C9A24B!important;letter-spacing:.04em}
+.path-card{background:#FFFFFF!important;border:1.5px solid #C7CDD4!important;color:#0F233A!important}
+.path-card strong,.path-card div,.path-card span{color:#0F233A}
+.path-card select{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.path-card .btn{background:#0F233A!important;color:#FFFFFF!important;border:1px solid #0F233A!important}
+.path-card .btn-red{background:#B91C1C!important;color:#FFFFFF!important;border-color:#991B1B!important}
+.pill-ok{background:#E8EEE5!important;color:#2F3B2A!important;border:1px solid #5A6754!important}
+.pill-bad{background:#FBE6E3!important;color:#8A1C12!important;border:1px solid #DC2626!important}
+.pill-warn{background:#FBF1D9!important;color:#5E4408!important;border:1px solid #C9A24B!important}
+.probe-btn{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.probe-btn:hover{background:#FBF6EA!important;border-color:#C9A24B!important;color:#0F233A!important}
+input,select,textarea{background:#FFFFFF;color:#0F233A;border-color:#C7CDD4}
+.tab-btn.active,.pill.active,.sensor-pill.active{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.mission-item{background:#F6F7F8!important;color:#232B33!important;border-color:#C7CDD4!important}
+.mission-item.done{background:#E8EEE5!important;color:#2F3B2A!important;border-color:#5A6754!important}
+details.eev-hw{max-width:1380px;margin:16px auto;background:#FFFFFF;color:#232B33;border:1.5px solid #C7CDD4;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px -12px rgba(15,35,58,.12);font-family:system-ui,-apple-system,sans-serif}
+details.eev-hw>summary{list-style:none;cursor:pointer;padding:11px 16px;background:linear-gradient(90deg,#0F233A,#163150);color:#FFFFFF;border-bottom:2px solid #C9A24B;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+details.eev-hw>summary::-webkit-details-marker{display:none}
+details.eev-hw>summary::after{content:"▼ Hide";font-size:11.5px;color:#E5C982}
+details.eev-hw:not([open])>summary::after{content:"▶ Show"}
+.eev-hw-body{padding:14px 16px;display:grid;grid-template-columns:1fr 1.18fr;gap:14px;align-items:start}
+@media(max-width:860px){.eev-hw-body{grid-template-columns:1fr}}
+.eev-photo-box{background:#F6F7F8;border:1px solid #C7CDD4;border-radius:10px;padding:8px;text-align:center}
+.eev-photo-box img{width:100%;height:auto;max-height:270px;object-fit:cover;border-radius:7px;cursor:zoom-in;display:block;border:1px solid #C7CDD4}
+.eev-photo-box .eev-art-svg{width:100%;height:auto;border-radius:7px;display:block;border:1.5px solid #C7CDD4;background:#F8FAFC}
+.eev-cap{font-size:11.5px;color:#46515C;margin-top:6px}
+.eev-wire-svg{width:100%;height:auto;background:#F8FAFC;border:1.5px solid #C7CDD4;border-radius:9px;display:block}
+.eev-art-svg rect[fill="#0F172A"],.eev-art-svg rect[fill="#020617"],.eev-wire-svg rect[fill="#1E293B"]{fill:#FFFFFF!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#14532D"]{fill:#EEF1EC!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#334155"]{fill:#E3E7EB!important;stroke:#46515C!important}
+.eev-art-svg rect[fill="#475569"]{fill:#CBD5E1!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#065F46"]{fill:#E8EEE5!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#7F1D1D"]{fill:#FBE6E3!important;stroke:#8A1C12!important}
+.eev-art-svg circle[fill="#020617"]{fill:#E3E7EB!important;stroke:#0F233A!important}
+.eev-art-svg circle[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg text[fill="#E2E8F0"],.eev-art-svg text[fill="#CBD5E1"],.eev-art-svg text[fill="#94A3B8"],.eev-art-svg text[fill="#F8FAFC"],.eev-art-svg text[fill="#7DD3FC"],.eev-art-svg text[fill="#38BDF8"],.eev-art-svg text[fill="#93C5FD"],.eev-art-svg text[fill="#BBF7D0"],.eev-art-svg text[fill="#ECFDF5"],.eev-wire-svg text[fill="#E2E8F0"],.eev-wire-svg text[fill="#CBD5E1"],.eev-wire-svg text[fill="#94A3B8"],.eev-wire-svg text[fill="#7DD3FC"],.eev-wire-svg text[fill="#F8FAFC"]{fill:#0F233A!important}
+.eev-art-svg text[fill="#FDE68A"],.eev-art-svg text[fill="#FDBA74"],.eev-wire-svg text[fill="#FDE68A"]{fill:#7A5C14!important}
+.eev-art-svg text[fill="#86EFAC"],.eev-art-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#86EFAC"],.eev-wire-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#34D399"]{fill:#2F3B2A!important}
+.eev-art-svg text[fill="#FCA5A5"],.eev-art-svg text[fill="#FEF2F2"],.eev-wire-svg text[fill="#FCA5A5"],.eev-wire-svg text[fill="#EF4444"]{fill:#8A1C12!important}
+.eev-art-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#A855F7"]{fill:#4C1D95!important}
+.eev-wire-svg line[stroke="#FACC15"]{stroke:#B45309!important}
+.eev-wire-svg line[stroke="#F8FAFC"]{stroke:#475569!important}
+.eev-wire-svg line[stroke="#CBD5E1"]{stroke:#475569!important}
+.eev-steps{margin:9px 0;padding-left:18px;font-size:12.5px;line-height:1.48;color:#232B33}
+.eev-steps li{margin-bottom:4px}
+.eev-warn{background:#FBF1D9;border-left:4px solid #C9A24B;color:#5E4408;padding:8px 11px;border-radius:0 7px 7px 0;font-size:12px;line-height:1.42}
+.eev-modal{position:fixed;inset:0;z-index:99995;background:rgba(15,35,58,.72);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}
+.eev-modal.open{display:flex}
+.eev-mcard{background:#FFFFFF;color:#232B33;border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid #0F233A;box-shadow:0 24px 60px rgba(15,35,58,.35)}
+.eev-mhd{background:#0F233A;color:#FFFFFF;border-bottom:2px solid #C9A24B;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.eev-mbd{padding:16px;font-size:13.5px;line-height:1.5}
+.eev-gstep{border-left:4px solid #C9A24B;background:#FBF6EA;padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:8px;font-size:13px;color:#232B33}
+table.eev-ws{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+table.eev-ws th,table.eev-ws td{border:1px solid #C7CDD4;padding:6px 8px;text-align:left}
+table.eev-ws th{background:#F6F7F8;color:#0F233A;font-size:11px;text-transform:uppercase}
+table.eev-ws input{width:100%;padding:4px 6px;border:1px solid #C7CDD4;border-radius:4px;font-family:monospace}
+#eev-lb{position:fixed;inset:0;z-index:99999;background:rgba(15,35,58,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:18px}
+#eev-lb.open{display:flex}
+#eev-lb img{max-width:94vw;max-height:82vh;border-radius:10px;border:3px solid #C9A24B}
+#eev-lb-cap{color:#FFFFFF;font-size:14px;font-weight:600;text-align:center;max-width:72ch}
+#eev-lb button{position:absolute;top:14px;right:18px;background:#C9A24B;color:#0F233A;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+.hub-btn,.cbt-hub-link{display:none!important}
+@media print{
+.eev-canvas-bar,details.eev-hw,#eev-lb,.eev-no-print{display:none!important}
+.eev-modal.open{position:static;background:#fff;display:block;padding:0}
+.eev-mcard{border:0;max-width:none;max-height:none;box-shadow:none}
+}</style>
+</head>
+<body>
+<div class="eev-canvas-bar">
+<div class="eev-cb-l">
+<span class="eev-cb-badge">Week 4 · Lab 2 of 3</span>
+<span class="eev-cb-title">Locks, Relays & Life Safety (Lab #4)</span>
+</div>
+<div class="eev-cb-r">
+<span class="eev-scale" role="group" aria-label="Text size">
+<button type="button" onclick="eevSetScale(1)">A</button>
+<button type="button" class="active" onclick="eevSetScale(2)">A+</button>
+<button type="button" onclick="eevSetScale(3)">A++</button>
+</span>
+<span class="eev-pending ok" id="eev-pending">✓ Ready to check</span>
+<button type="button" class="eev-cb-btn eev-cb-check" id="eev-check-btn" onclick="eevRunCheck()">▶ Check Changes / Test</button>
+<button type="button" class="eev-cb-btn" onclick="eevOpenModal('eev-guide-modal')">Methodology</button>
+<button type="button" class="eev-cb-btn" onclick="if(typeof window.cbtOpenTicket==='function')window.cbtOpenTicket();else eevOpenModal('eev-ws-modal')">Bench Delta / Ticket</button>
+</div>
+</div>
+<div class="eev-verdict" id="eev-verdict"></div>
+<header class="topbar">
+<div class="topbar-l">
+<a class="hub-btn" href="#top" onclick="return false;">← EEV1230 Hub</a>
+<span class="badge">Week 4 · Class 1 · Lab #4</span>
+<span style="font-weight:700;font-size:15px">Sim #07 — Door Locking Devices, Fire Drop-Out & Mantraps</span>
+</div>
+<div class="topbar-r">
+<button class="btn" onclick="toggleLang()">EN / ES</button>
+<button class="btn" onclick="document.body.classList.toggle('proj')">Projector Mode</button>
+<button class="btn btn-sky" id="ticket-btn" onclick="openModal('ticket-modal')">Bench Ticket (<span id="m-count">0/5</span>)</button>
+</div>
+</header>
+<main class="wrap">
+<div class="tabs">
+<button class="tab-btn active" id="tab0" onclick="switchTab(0)">1. Relay Wiring, Strikes/Maglocks & NFPA 101 Life Safety</button>
+<button class="tab-btn" id="tab1" onclick="switchTab(1)">2. Mantrap Interlock & Entry Barrier Lab</button>
+</div>
+<section id="pane0" class="grid-2">
+<div class="card">
+<h2><span>Door Hardware & Controller Relay Circuit</span><span id="code-badge" class="badge">CHECKING CODE...</span></h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+<div class="ctrl"><label>Locking Hardware</label>
+<select id="lock-type" onchange="evalDoor()">
+<option value="strike_fsec">Electric Strike — Fail-Secure (Unlock w/ Power)</option>
+<option value="strike_fsaf">Electric Strike — Fail-Safe (Lock w/ Power)</option>
+<option value="maglock">Electromagnetic Maglock (1200 lb Fail-Safe)</option>
+<option value="bolt">Electric Deadbolt (Fail-Safe)</option>
+</select>
+</div>
+<div class="ctrl"><label>Controller Relay Contact Used</label>
+<select id="relay-wire" onchange="evalDoor()">
+<option value="NO">COM → NO (Normally Open — Powers on Grant)</option>
+<option value="NC">COM → NC (Normally Closed — Breaks on Grant)</option>
+</select>
+</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<button class="btn btn-sky" onclick="grantAccess()">🪪 Valid Badge Swipe</button>
+<button class="btn" onclick="triggerRex()">🚶 Press REX / Motion</button>
+<button class="btn" id="facp-wire-btn" onclick="facpWired=!facpWired;evalDoor()">🔥 FACP Fire Drop-Out Relay: WIRED</button>
+<button class="btn btn-red" id="fire-btn" onclick="fireActive=!fireActive;evalDoor()">🚨 Simulate Fire Alarm</button>
+<button class="btn" id="pwr-btn" onclick="acOff=!acOff;evalDoor()">⚡ Simulate Power Loss</button>
+<button class="btn" id="dps-btn" onclick="doorProp=!doorProp;evalDoor()">🚪 Door Physical: CLOSED</button>
+</div>
+<svg id="door-svg" viewBox="0 0 740 280" style="width:100%;height:auto;background:#0B1120;border-radius:10px;border:1px solid #1E293B"></svg>
+<div class="inst-box" id="door-diag" style="margin-top:10px;line-height:1.6"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="card">
+<h2>NFPA 101 / IBC Life-Safety Inspector</h2>
+<div id="nfpa-box" style="padding:12px;border-radius:8px;font-size:13px;line-height:1.55"></div>
+</div>
+<div class="card">
+<h2>Lab #4 Gate Mission</h2>
+<div id="mission-list"></div>
+</div>
+</div>
+</section>
+<section id="pane1" class="grid-2 hidden">
+<div class="card">
+<h2>2-Door High-Security Mantrap (Sluice) Interlock</h2>
+<p style="font-size:12.5px;color:var(--muted);margin-top:0">Both doors cannot unlock simultaneously unless a Fire Alarm Override triggers free egress.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+<div class="inst-box" style="text-align:center">
+<div style="color:#38BDF8;font-weight:700">DOOR A (EXTERIOR)</div>
+<div id="mt-a-state" style="font-size:18px;margin:8px 0;font-weight:700">LOCKED & CLOSED</div>
+<button class="btn btn-sky" onclick="mtBadge('A')">🪪 Badge Door A</button>
+<button class="btn" onclick="mtOpen('A')" id="mt-oa">Open/Close A</button>
+</div>
+<div class="inst-box" style="text-align:center">
+<div style="color:#38BDF8;font-weight:700">DOOR B (VAULT / SERVER)</div>
+<div id="mt-b-state" style="font-size:18px;margin:8px 0;font-weight:700">LOCKED & CLOSED</div>
+<button class="btn btn-sky" onclick="mtBadge('B')">🪪 Badge Door B</button>
+<button class="btn" onclick="mtOpen('B')" id="mt-ob">Open/Close B</button>
+</div>
+</div>
+<button class="btn btn-red" onclick="mtFire=!mtFire;renderMantrap()">🔥 Toggle Fire Alarm Override</button>
+</div>
+<div class="card">
+<h2>Mantrap Logic & Event Log</h2>
+<div class="inst-box" id="mt-log" style="min-height:200px;line-height:1.6"></div>
+</div>
+</section>
+</main>
+<div class="modal" id="ticket-modal">
+<div class="modal-card">
+<div class="modal-hd"><strong>EEV1230 — Bench Readiness Gate Ticket (Sim #07 / Lab #4)</strong><button class="btn" onclick="closeModal('ticket-modal')">✕</button></div>
+<div class="modal-bd">
+<label style="font-size:12px;font-weight:700">Student Name:</label>
+<input type="text" id="stu-name" placeholder="Enter full name" style="width:100%;padding:8px;border:1px solid #94A3B8;border-radius:6px;margin:4px 0 12px">
+<div id="ticket-tasks"></div>
+<div id="ticket-stamp" style="display:none;background:#ECFDF5;border:1px solid #10B981;color:#065F46;padding:10px;border-radius:8px;margin-top:10px;font-size:12px;font-weight:700"></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+<button class="btn" onclick="window.print()">Print / PDF</button>
+<button class="btn btn-sky" onclick="saveTicket()">Save Ticket</button>
+</div>
+</div>
+</div>
+</div>
+<script id="eev-safe-storage">(function(){
+var __m = {};
+window.safeStorage = {
+getItem: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return Object.prototype.hasOwnProperty.call(__m,k) ? __m[k] : null; } },
+setItem: function(k,v){ try { window.localStorage.setItem(k, String(v)); } catch(e){ __m[k] = String(v); } },
+removeItem: function(k){ try { window.localStorage.removeItem(k); } catch(e){ delete __m[k]; } }
+};
+})();</script>
+
+<script>const SIM_ID = 'sim07_access_locks';
+let lang = safeStorage.getItem('eev1230_lang') || 'en';
+let facpWired = true, fireActive = false, acOff = false, doorProp = false, accessGrant = false, rexActive = false;
+let mtOpenA=false, mtOpenB=false, mtUnlkA=false, mtUnlkB=false, mtFire=false;
+const MISSIONS = [
+{id:'m1', en:'Wire Fail-Secure Electric Strike with COM→NO and verify it stays LOCKED during power loss.', es:'Cablea Contrachapa Fail-Secure con COM→NO y verifica que permanezca CERRADA sin energía.', done:false},
+{id:'m2', en:'Select Electromagnetic Maglock and wire COM→NC so a badge swipe breaks power and unlocks it.', es:'Selecciona Electroimán (Maglock) y cablea COM→NC para que el pase corte energía y desbloquee.', done:false},
+{id:'m3', en:'Unwire FACP Fire Drop-Out on a Maglock to spot the NFPA 101 violation, then rewire & trigger Fire Alarm to verify free egress.', es:'Desconecta el relevador FACP en el Maglock para ver la falta NFPA 101, luego reconéctalo y prueba Alarma de Fuego.', done:false},
+{id:'m4', en:'Test REX (Request-to-Exit) so exiting never triggers a Door Forced Open (DFO) alarm.', es:'Prueba el REX para confirmar que salir no dispara alarma de Puerta Forzada (DFO).', done:false},
+{id:'m5', en:'In Tab 2, prove Mantrap interlock blocks Door B from unlocking while Door A is open.', es:'En la Pestaña 2, comprueba que la Esclusa (Mantrap) bloquea la Puerta B mientras la Puerta A está abierta.', done:false}
+];
+function switchTab(i){
+document.getElementById('pane0').classList.toggle('hidden', i!==0);
+document.getElementById('pane1').classList.toggle('hidden', i!==1);
+document.getElementById('tab0').classList.toggle('active', i===0);
+document.getElementById('tab1').classList.toggle('active', i===1);
+if(i===1) renderMantrap(); else evalDoor();
+}
+function grantAccess(){ accessGrant = true; evalDoor(); setTimeout(()=>{ accessGrant=false; evalDoor(); }, 1800); }
+function triggerRex(){ rexActive = true; completeMission('m4'); evalDoor(); setTimeout(()=>{ rexActive=false; evalDoor(); }, 1800); }
+function evalDoor(){
+const ltype = document.getElementById('lock-type').value;
+const rwire = document.getElementById('relay-wire').value;
+const isFailSafe = (ltype !== 'strike_fsec');
+const trig = accessGrant || rexActive;
+document.getElementById('facp-wire-btn').textContent = facpWired ? '🔥 FACP Fire Drop-Out: WIRED' : '🔥 FACP Fire Drop-Out: BYPASSED!';
+document.getElementById('fire-btn').textContent = fireActive ? '🚨 Fire Alarm: ACTIVE' : '🚨 Simulate Fire Alarm';
+document.getElementById('pwr-btn').textContent = acOff ? '⚡ Power: OFF (Lost)' : '⚡ Simulate Power Loss';
+document.getElementById('dps-btn').textContent = doorProp ? '🚪 Door Physical: OPEN' : '🚪 Door Physical: CLOSED';
+let relayClosed = (rwire === 'NO') ? trig : !trig;
+if(acOff) relayClosed = false;
+if(fireActive && facpWired) relayClosed = false;
+const coilEnergized = relayClosed;
+const unlocked = isFailSafe ? !coilEnergized : coilEnergized;
+const correctWire = isFailSafe ? (rwire === 'NC') : (rwire === 'NO');
+const codeOk = (!isFailSafe) || (facpWired && correctWire);
+if(ltype==='strike_fsec' && rwire==='NO' && acOff && !unlocked) completeMission('m1');
+if(ltype==='maglock' && rwire==='NC' && accessGrant && unlocked) completeMission('m2');
+if(ltype==='maglock' && !facpWired) window.__sawFireViolation = true;
+if(ltype==='maglock' && facpWired && fireActive && unlocked && window.__sawFireViolation) completeMission('m3');
+const dfo = doorProp && !unlocked && !trig;
+const badge = document.getElementById('code-badge');
+badge.textContent = codeOk ? 'COMPLIANT WIRING' : 'LIFE-SAFETY / WIRING ERROR!';
+badge.style.background = codeOk ? '#059669' : '#DC2626';
+document.getElementById('nfpa-box').style.background = codeOk ? '#ECFDF5' : '#FEF2F2';
+document.getElementById('nfpa-box').style.border = '1px solid ' + (codeOk ? '#10B981' : '#EF4444');
+document.getElementById('nfpa-box').innerHTML = `
+    <strong>${codeOk ? '✅ NFPA 101 & Relay Logic Verified' : '⛔ CODE / WIRING VIOLATION DETECTED'}</strong><br>
+    ${!correctWire ? `• Relay mismatch: ${isFailSafe?'Fail-Safe locks (Maglock/Bolt)':'Fail-Secure Strikes'} MUST use <strong>${isFailSafe?'COM → NC':'COM → NO'}</strong>!<br>` : ''}
+    ${(ltype==='maglock'&&!facpWired) ? '• <strong>FATAL NFPA 101 VIOLATION:</strong> Electromagnetic lock has NO FACP Fire Alarm Drop-Out in power loop — occupants could be trapped during a fire!<br>' : ''}
+${codeOk ? '• Egress & power-loss behavior match NEC/NFPA 101 life-safety standards.' : ''}`;
+
+  document.getElementById('door-diag').innerHTML = `
+<div>Lock Type: <strong>${isFailSafe?'Fail-Safe (De-energize to Unlock)':'Fail-Secure (Energize to Unlock)'}</strong> · Coil: <strong>${coilEnergized?'12/24VDC ENERGIZED':'0V DE-ENERGIZED'}</strong></div>
+<div>Door Hardware State: <strong style="color:${unlocked?'#34D399':'#FBBF24'}">${unlocked ? 'UNLOCKED (FREE ENTRY/EGRESS)' : 'LOCKED SECURE'}</strong> ${dfo ? '· <strong style="color:#EF4444">🚨 DFO ALARM!</strong>' : ''}</div>`;
+
+  // Draw SVG
+  document.getElementById('door-svg').innerHTML = `
+<rect x="25" y="30" width="210" height="220" rx="8" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+<text x="40" y="55" fill="#94A3B8" font-size="11" font-family="monospace">CONTROLLER RELAY</text>
+<circle cx="70" cy="110" r="8" fill="#38BDF8"/><text x="58" y="135" fill="#CBD5E1" font-size="11" font-family="monospace">COM</text>
+<circle cx="170" cy="85" r="8" fill="${rwire==='NO'?'#10B981':'#475569'}"/><text x="184" y="90" fill="#CBD5E1" font-size="11" font-family="monospace">NO</text>
+<circle cx="170" cy="145" r="8" fill="${rwire==='NC'?'#10B981':'#475569'}"/><text x="184" y="150" fill="#CBD5E1" font-size="11" font-family="monospace">NC</text>
+<line x1="78" y1="110" x2="162" y2="${trig?85:145}" stroke="#FBBF24" stroke-width="4"/>
+<rect x="275" y="45" width="160" height="80" rx="8" fill="#1E293B" stroke="${facpWired?(fireActive?'#EF4444':'#10B981'):'#EF4444'}" stroke-width="2"/>
+<text x="290" y="72" fill="#E2E8F0" font-size="11" font-family="monospace">FACP FIRE DROP-OUT</text>
+<text x="290" y="96" fill="${facpWired?'#34D399':'#FCA5A5'}" font-size="12" font-family="monospace" font-weight="bold">${facpWired?(fireActive?'TRIPPED (OPEN)':'IN SERIES (OK)'):'BYPASSED (UNSAFE)'}</text>
+<line x1="235" y1="115" x2="275" y2="85" stroke="${coilEnergized?'#EF4444':'#475569'}" stroke-width="3"/>
+<line x1="435" y1="85" x2="495" y2="115" stroke="${coilEnergized?'#EF4444':'#475569'}" stroke-width="3"/>
+<rect x="495" y="30" width="220" height="220" rx="8" fill="#1E293B" stroke="${unlocked?'#10B981':'#F59E0B'}" stroke-width="3"/>
+<text x="515" y="60" fill="#94A3B8" font-size="11" font-family="monospace">LOCK & DOOR FRAME</text>
+<rect x="545" y="95" width="120" height="44" rx="6" fill="${unlocked?'#064E3B':'#78350F'}" stroke="${unlocked?'#34D399':'#FBBF24'}" stroke-width="2"/>
+<text x="605" y="122" text-anchor="middle" fill="#fff" font-size="13" font-family="monospace" font-weight="bold">${unlocked?'UNLOCKED':'LOCKED'}</text>
+<text x="605" y="180" text-anchor="middle" fill="#CBD5E1" font-size="11" font-family="monospace">DPS: ${doorProp?'DOOR OPEN':'DOOR CLOSED'}</text>
+<text x="605" y="205" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="monospace">PSU: ${acOff?'0V (OUT)':'12/24VDC'}</text>`;
+  renderMissions(); saveTicket();
+}
+
+function mtBadge(door){
+  const log = document.getElementById('mt-log');
+  if(door==='A'){
+    if(mtOpenB && !mtFire){ log.innerHTML = `<div style="color:#FCA5A5">⛔ INTERLOCK DENIED Door A: Door B is still OPEN!</div>` + log.innerHTML; return; }
+    mtUnlkA = true; log.innerHTML = `<div style="color:#34D399">✔ Door A UNLOCKED</div>` + log.innerHTML;
+  } else {
+    if(mtOpenA && !mtFire){ completeMission('m5'); log.innerHTML = `<div style="color:#FCA5A5">⛔ INTERLOCK DENIED Door B: Door A is still OPEN! Close Door A first.</div>` + log.innerHTML; return; }
+    mtUnlkB = true; log.innerHTML = `<div style="color:#34D399">✔ Door B UNLOCKED</div>` + log.innerHTML;
+  }
+  renderMantrap();
+}
+function mtOpen(door){
+  if(door==='A'){ if(!mtUnlkA && !mtOpenA && !mtFire) return; mtOpenA=!mtOpenA; if(!mtOpenA) mtUnlkA=false; }
+  else { if(!mtUnlkB && !mtOpenB && !mtFire) return; mtOpenB=!mtOpenB; if(!mtOpenB) mtUnlkB=false; }
+  renderMantrap();
+}
+function renderMantrap(){
+  document.getElementById('mt-a-state').textContent = (mtFire||mtUnlkA?'UNLOCKED':'LOCKED') + ' · ' + (mtOpenA?'OPEN':'CLOSED');
+  document.getElementById('mt-b-state').textContent = (mtFire||mtUnlkB?'UNLOCKED':'LOCKED') + ' · ' + (mtOpenB?'OPEN':'CLOSED');
+  if(mtFire) document.getElementById('mt-log').innerHTML = `<div style="color:#FBBF24">🔥 FIRE OVERRIDE ACTIVE: Both mantrap doors unlocked for emergency egress!</div>` + document.getElementById('mt-log').innerHTML;
+}
+
+function completeMission(id){const m=MISSIONS.find(x=>x.id===id);if(m&&!m.done){m.done=true;renderMissions();saveTicket();}}
+function renderMissions(){
+  const done=MISSIONS.filter(m=>m.done).length;
+  document.getElementById('m-count').textContent=done+'/'+MISSIONS.length;
+  document.getElementById('ticket-btn').className=done>=4?'btn btn-green':'btn btn-sky';
+  document.getElementById('mission-list').innerHTML=MISSIONS.map((m,i)=>`<div class="mission-item ${m.done?'done':''}"><span>${m.done?'✅':'⬜'}</span><div><strong>Task ${i+1}:</strong> ${lang==='es'?m.es:m.en}</div></div>`).join('');
+  document.getElementById('ticket-tasks').innerHTML=MISSIONS.map((m,i)=>`<label class="mission-item ${m.done?'done':''}" style="cursor:pointer"><input type="checkbox" ${m.done?'checked':''} onchange="MISSIONS[${i}].done=this.checked;renderMissions();saveTicket()"><span>${lang==='es'?m.es:m.en}</span></label>`).join('');
+}
+function toggleLang(){lang=lang==='en'?'es':'en';safeStorage.setItem('eev1230_lang',lang);renderMissions();}
+function openModal(id){document.getElementById(id).classList.add('open');document.getElementById('stu-name').value=safeStorage.getItem('eev1230_student_name')||'';saveTicket();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function saveTicket(){
+  const nm=(document.getElementById('stu-name').value||safeStorage.getItem('eev1230_student_name')||'').trim();
+  if(nm)safeStorage.setItem('eev1230_student_name',nm);
+  const done=MISSIONS.filter(m=>m.done).length,score=Math.round(done/MISSIONS.length*100);
+  let prog={};try{prog=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');}catch(e){}
+  prog[SIM_ID]={completed:score>=80,score,tasksDone:done,tasksTotal:MISSIONS.length,timestamp:new Date().toISOString(),summary:done+'/'+MISSIONS.length+' tasks'};
+  safeStorage.setItem('eev1230_progress_v1',JSON.stringify(prog));
+  const st=document.getElementById('ticket-stamp');
+  if(score>=80){st.style.display='block';st.textContent='CLEARED FOR LAB #4 BENCH — '+(nm||'Student')+' ('+score+'%)';}else st.style.display='none';
+}
+(function(){
+  try{const p=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');if(p[SIM_ID])for(let i=0;i<Math.min(MISSIONS.length,p[SIM_ID].tasksDone||0);i++)MISSIONS[i].done=true;}catch(e){}
+  evalDoor();
+})();</script>
+<details open class="eev-hw">
+<summary><span>📷 Hardware Guide & How to Connect: Maglock vs. Strike + FACP Drop-Out</span></summary>
+<div class="eev-hw-body">
+<div class="eev-photo-box"><svg class="eev-art-svg" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="280" fill="#0F172A"/>
+<rect x="28" y="24" width="166" height="44" rx="5" fill="#94A3B8" stroke="#E2E8F0" stroke-width="2"/>
+<text x="111" y="45" text-anchor="middle" fill="#0F172A" font-size="10" font-family="monospace" font-weight="bold">600 lb MAGLOCK</text>
+<text x="111" y="59" text-anchor="middle" fill="#1E293B" font-size="8.5" font-family="monospace">Fail-Safe (Power to LOCK)</text>
+<rect x="38" y="72" width="146" height="16" rx="2" fill="#475569" stroke="#CBD5E1"/>
+<text x="111" y="83" text-anchor="middle" fill="#E2E8F0" font-size="8" font-family="monospace">STEEL ARMATURE PLATE</text>
+<rect x="226" y="24" width="166" height="64" rx="5" fill="#475569" stroke="#CBD5E1" stroke-width="2"/>
+<rect x="242" y="38" width="26" height="36" rx="3" fill="#0F172A" stroke="#FBBF24"/>
+<text x="322" y="50" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-family="monospace" font-weight="bold">ELECTRIC STRIKE</text>
+<text x="322" y="66" text-anchor="middle" fill="#FDE68A" font-size="8" font-family="monospace">Fail-Secure (Power to OPEN)</text>
+<rect x="28" y="114" width="110" height="64" rx="7" fill="#065F46" stroke="#34D399" stroke-width="2"/>
+<text x="83" y="143" text-anchor="middle" fill="#ECFDF5" font-size="10" font-family="monospace" font-weight="bold">PUSH TO</text>
+<text x="83" y="158" text-anchor="middle" fill="#6EE7B7" font-size="10" font-family="monospace" font-weight="bold">EXIT (REX)</text>
+<rect x="155" y="114" width="110" height="64" rx="7" fill="#7F1D1D" stroke="#F87171" stroke-width="2"/>
+<text x="210" y="140" text-anchor="middle" fill="#FEF2F2" font-size="9.5" font-family="monospace" font-weight="bold">FACP FIRE</text>
+<text x="210" y="156" text-anchor="middle" fill="#FCA5A5" font-size="9" font-family="monospace">DROP-OUT</text>
+<rect x="282" y="114" width="110" height="64" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+<text x="337" y="140" text-anchor="middle" fill="#7DD3FC" font-size="9.5" font-family="monospace" font-weight="bold">DPS CONTACT</text>
+<text x="337" y="156" text-anchor="middle" fill="#CBD5E1" font-size="8.5" font-family="monospace">DHO / DFO</text>
+<rect x="28" y="198" width="364" height="58" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="210" y="220" text-anchor="middle" fill="#FDE68A" font-size="10" font-family="monospace" font-weight="bold">NFPA 101 LIFE SAFETY REQUIREMENT</text>
+<text x="210" y="238" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="monospace">Maglock power MUST drop immediately on Fire Alarm + REX!</text>
+</svg><div class="eev-cap">Overhead 600 lb Fail-Safe Maglock, Fail-Secure Electric Strike, Push-to-Exit (REX), and NFPA 101 FACP Fire Drop-Out. <em>(High-res vector cutaway — sharp at any projector zoom)</em></div></div>
+<div>
+<svg class="eev-wire-svg" viewBox="0 0 440 162" xmlns="http://www.w3.org/2000/svg">
+<text x="220" y="18" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace" font-weight="bold">FAIL-SAFE MAGLOCK + FACP DROP-OUT</text>
+<rect x="14" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+<text x="70" y="44" text-anchor="middle" fill="#7DD3FC" font-size="9" font-family="monospace" font-weight="bold">LOCK PSU (+12V)</text>
+<rect x="314" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#34D399" stroke-width="2"/>
+<text x="370" y="44" text-anchor="middle" fill="#6EE7B7" font-size="9" font-family="monospace" font-weight="bold">MAGLOCK (600 lb)</text>
+<text x="118" y="62" text-anchor="end" fill="#EF4444" font-size="9" font-family="monospace" font-weight="bold">+12V → FACP NC</text><line x1="126" y1="58" x2="314" y2="58" stroke="#EF4444" stroke-width="3"/><text x="322" y="62" fill="#EF4444" font-size="9" font-family="monospace" font-weight="bold">FIRE RELAY NC</text><text x="118" y="84" text-anchor="end" fill="#FACC15" font-size="9" font-family="monospace" font-weight="bold">→ REX NC</text><line x1="126" y1="80" x2="314" y2="80" stroke="#FACC15" stroke-width="3"/><text x="322" y="84" fill="#FACC15" font-size="9" font-family="monospace" font-weight="bold">REX BREAK</text><text x="118" y="106" text-anchor="end" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">→ CTRL COM/NC</text><line x1="126" y1="102" x2="314" y2="102" stroke="#22C55E" stroke-width="3"/><text x="322" y="106" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">MAGLOCK +</text><text x="118" y="128" text-anchor="end" fill="#CBD5E1" font-size="9" font-family="monospace" font-weight="bold">GND (-) DIRECT</text><line x1="126" y1="124" x2="314" y2="124" stroke="#CBD5E1" stroke-width="3"/><text x="322" y="128" fill="#CBD5E1" font-size="9" font-family="monospace" font-weight="bold">MAGLOCK -</text>
+<text x="220" y="150" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-family="monospace">Power loss OR Fire Alarm OR REX button MUST drop Maglock power instantly!</text>
+</svg>
+<ol class="eev-steps"><li><b>Maglock (Fail-Safe):</b> Wire on <code>COM / NC</code> relay — power required to LOCK (must unlock on power loss!).</li><li><b>Electric Strike (Fail-Secure):</b> Wire on <code>COM / NO</code> relay — power required to UNLOCK (stays latched on power loss).</li><li>Series the <b>FACP Fire Alarm relay</b> and pneumatic/crash <b>REX</b> in the Maglock positive feed per <b>NFPA 101</b>.</li><li>Install a flyback diode across DC lock coils to protect controller relay contacts.</li></ol>
+<div class="eev-warn"><strong>⚠️ Common Mistake to Avoid:</strong> Wiring a Fail-Safe Maglock to the NO contact leaves the door UNLOCKED all day and locked only when someone badges!</div>
+</div>
+</div>
+</details>
+<div class="eev-modal" id="eev-guide-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-guide-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>Week 4 · Lab 2 of 3 — 4-Step Methodology (Predict → Simulate → Prove)</strong><button type="button" class="eev-cb-btn" onclick="eevCloseModal('eev-guide-modal')">✕</button></div>
+<div class="eev-mbd">
+<div class="eev-gstep"><strong>1. Predict (Before Clicking):</strong> Does sending an unlock command prove the door actually opened?</div>
+<div class="eev-gstep"><strong>2. Try on Simulator:</strong> Wire both Strike (NO) and Maglock (NC + FACP drop-out) with zero code violations.</div>
+<div class="eev-gstep"><strong>3. Explain Why:</strong> Relay commands and Door Position Switch (DPS) feedback are separate electrical signals.</div>
+<div class="eev-gstep"><strong>4. Real Bench Verification:</strong> Test power-loss and fire-alarm drop-out live on the Lab #4 locking bench.</div>
+</div>
+</div>
+</div>
+<div class="eev-modal" id="eev-ws-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-ws-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>EEV1230 · Week 4 · Lab 2 of 3 — Sim-vs-Real Bench Delta Sheet</strong><button type="button" class="eev-cb-btn eev-no-print" onclick="eevCloseModal('eev-ws-modal')">✕</button></div>
+<div class="eev-mbd">
+<label style="font-weight:700;font-size:13px">Student Name: <input type="text" style="width:65%;padding:6px;border:1px solid #94A3B8;border-radius:6px;margin-left:6px" placeholder="Enter full name"></label>
+<table class="eev-ws" style="margin-top:12px">
+<thead><tr><th>Check / Measurement</th><th>Expected / Sim Ref</th><th>Real Bench Reading</th></tr></thead>
+<tbody><tr><td>Maglock Relay</td><td><code>COM / NC (Fail-Safe)</code></td><td><input type="text" placeholder="verified"></td></tr><tr><td>Strike Relay</td><td><code>COM / NO (Fail-Secure)</code></td><td><input type="text" placeholder="verified"></td></tr><tr><td>FACP Fire Drop-Out</td><td><code>0 V on Alarm</code></td><td><input type="text" placeholder="measured V"></td></tr></tbody>
+</table>
+<p style="font-size:12px;color:#475569;margin-top:10px">Instructor Sign-Off: ____________________________ Date: ____________</p>
+<div class="eev-no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+<button type="button" class="eev-cb-btn eev-cb-check" onclick="window.print()">Print / Save PDF for Canvas</button>
+</div>
+</div>
+</div>
+</div>
+<div id="eev-lb" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseZoom()">
+<button type="button" onclick="eevCloseZoom()">✕ Close</button>
+<img id="eev-lb-img" src="" alt="">
+<div id="eev-lb-cap"></div>
+</div>
+<script id="eev-upgrade-js">(function(){
+window.eevOpenModal = function(id){ var el=document.getElementById(id); if(el) el.classList.add('open'); };
+window.eevCloseModal = function(id){ var el=document.getElementById(id); if(el) el.classList.remove('open'); };
+window.eevZoom = function(el){
+var lb=document.getElementById('eev-lb'), im=document.getElementById('eev-lb-img'), cp=document.getElementById('eev-lb-cap');
+if(!lb||!im) return; im.src=el.src; im.alt=el.alt||''; cp.textContent=el.getAttribute('data-caption')||el.alt||''; lb.classList.add('open');
+};
+window.eevCloseZoom = function(){ var lb=document.getElementById('eev-lb'); if(lb) lb.classList.remove('open'); };
+window.eevSetScale = function(n){
+document.documentElement.dataset.scale = String(n);
+try{ window.safeStorage.setItem('eev1230_scale', String(n)); }catch(e){}
+document.querySelectorAll('.eev-scale button').forEach(function(b,i){ b.classList.toggle('active', i+1===n); });
+};
+function markDirty(){
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending dirty'; p.textContent='● Changes made — click Check'; }
+if(b) b.classList.add('dirty');
+}
+window.eevRunCheck = function(){
+var res = (function(){
+var done = document.querySelectorAll('.mission-item.done').length;
+var tot = document.querySelectorAll('.mission-item').length || 1;
+var pct = Math.round(done/tot*100);
+return {cls:pct>=80?'pass':(pct>=40?'warn':'fail'), html:'<strong>'+(pct>=80?'✅ Life-Safety Lab #4 Gate Passed ('+done+'/'+tot+')':'⚠️ Check Code Violations ('+done+'/'+tot+')')+'</strong><ul><li>Verify <strong>0 NFPA 101 violations</strong>: Maglock MUST be Fail-Safe (NC) and drop on Fire Alarm!</li></ul>'};
+})();
+var v=document.getElementById('eev-verdict');
+if(v){ v.className='eev-verdict show '+res.cls; v.innerHTML=res.html; v.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending '+(res.cls==='pass'?'ok':'dirty'); p.textContent=res.cls==='pass'?'✓ Check passed':'● Review notes above'; }
+if(b) b.classList.remove('dirty');
+};
+document.addEventListener('input', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('change', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ window.eevCloseZoom(); document.querySelectorAll('.eev-modal.open').forEach(function(m){m.classList.remove('open');}); } });
+var sc = Number((window.safeStorage && window.safeStorage.getItem('eev1230_scale')) || 2);
+window.eevSetScale(sc);
+})();</script>
+
+<footer class="eev-ip-footer" style="max-width:1380px;margin:18px auto 12px;padding:10px 16px;border-top:1px solid #C7CDD4;color:#46515C;font:600 11.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:transparent"><span>© 2026 Jose Angel Espinosa · All Rights Reserved</span><span>EEV1230 Low Voltage Systems · Authorized Educational Use Only</span></footer>
+</body>
+</html>

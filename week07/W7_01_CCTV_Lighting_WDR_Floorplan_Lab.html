@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Jose Angel Espinosa. All Rights Reserved. Unauthorized copying, redistribution, hosting, or commercial use is strictly prohibited. -->
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"><meta name="author" content="Jose Angel Espinosa"><meta name="copyright" content="Copyright © 2026 Jose Angel Espinosa. All Rights Reserved.">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 7 · Lab 1 of 2 — CCTV Lighting, WDR & Floorplan (Lab #7) | EEV1230</title>
+<style>:root{--bg:#EEF2F6;--card:#FFFFFF;--subtle:#F8FAFC;--border:#CBD5E1;--ink:#0F172A;--muted:#475569;--inst:#0F172A;--inst2:#0B1120;--sky:#0EA5E9;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--mono:"SF Mono","Fira Code",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+body.proj{zoom:1.12}
+.topbar{position:sticky;top:0;z-index:50;background:var(--inst);color:#F8FAFC;border-bottom:2px solid var(--sky);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar-l,.topbar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hub-btn{color:#38BDF8;text-decoration:none;font-weight:700;padding:5px 10px;border:1px solid rgba(56,189,248,.4);border-radius:6px;background:rgba(14,165,233,.12);font-size:12px}
+.badge{background:#1E293B;color:#94A3B8;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #334155;text-transform:uppercase}
+.btn{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.btn:hover{background:#334155}
+.btn-sky{background:#0284C7;border-color:#38BDF8;color:#fff}
+.btn-green{background:#059669;border-color:#34D399;color:#fff}
+.wrap{max-width:1460px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.tab-btn.active{background:var(--inst);color:#fff;border-color:var(--inst)}
+.grid-2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+@media(max-width:980px){.grid-2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.inst-box{background:var(--inst2);color:#E2E8F0;border-radius:10px;padding:12px;border:1px solid #1E293B;font-family:var(--mono);font-size:12px}
+canvas{display:block;width:100%;border-radius:8px;background:#08101D;border:1px solid #1E293B}
+.ctrl{background:var(--subtle);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px}
+input[type=range]{width:100%;accent-color:#0284C7}
+.mission-item{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;font-size:12px;background:var(--subtle)}
+.mission-item.done{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-card{background:#fff;color:var(--ink);border-radius:12px;max-width:580px;width:100%;border:2px solid var(--inst);overflow:hidden}
+.modal-hd{background:var(--inst);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal-bd{padding:16px}
+:root{
+--hl-navy:#0F233A; --hl-navy-700:#163150; --hl-gold:#C9A24B; --hl-gold-600:#B58E39;
+--hl-gold-soft:#FBF6EA; --hl-gold-ink:#7A5C14; --hl-olive:#5A6754; --hl-olive-soft:#EEF1EC;
+--hl-silver:#C7CDD4; --hl-stone:#F6F7F8; --hl-ink:#232B33; --hl-muted:#46515C;
+--bg:#F6F7F8!important; --bg-page:#F6F7F8!important; --card:#FFFFFF!important; --surface:#FFFFFF!important;
+--surface-2:#F0F2F5!important; --surface-3:#E3E7EB!important; --subtle:#F6F7F8!important;
+--border:#C7CDD4!important; --line:#C7CDD4!important; --ink:#232B33!important; --muted:#46515C!important;
+--inst:#0F233A!important; --inst2:#F6F7F8!important; --accent:#0F233A!important;
+--sky:#0F233A!important; --green:#2F3B2A!important; --amber:#7A5C14!important; --red:#8A1C12!important;
+--card2:#F0F2F5!important; --line2:#C7CDD4!important; --text:#232B33!important; --blue:#0369A1!important; --input:#FFFFFF!important;
+}
+html[data-scale="1"]{font-size:14.5px}
+html[data-scale="2"]{font-size:16px}
+html[data-scale="3"]{font-size:18px}
+body{background:#F6F7F8!important;color:#232B33!important}
+#cbt-bar{display:none!important}
+.topbar{position:static!important;top:auto!important;z-index:1!important;background:#FFFFFF!important;color:#0F233A!important;border-bottom:1.5px solid #C7CDD4!important;box-shadow:none!important;padding:9px 16px!important}
+.topbar .title,.topbar .brand-title,.topbar h1,.topbar h2{color:#0F233A!important}
+.topbar .badge,.topbar .sub,.topbar .brand-sub{background:#EEF1EC!important;color:#2F3B2A!important;border:1px solid #B9C6B2!important}
+.topbar .btn,.topbar button{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.topbar .btn:hover,.topbar button:hover{background:#FBF6EA!important;border-color:#C9A24B!important}
+.topbar .btn-sky{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.topbar .btn-green{background:#5A6754!important;color:#FFFFFF!important;border-color:#5A6754!important}
+.eev-canvas-bar{position:sticky;top:0;z-index:99990;background:#0F233A;color:#FFFFFF;border-bottom:3px solid #C9A24B;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;box-shadow:0 4px 16px rgba(15,35,58,.18)}
+.eev-cb-l,.eev-cb-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.eev-cb-badge{background:#C9A24B;color:#0F233A;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.eev-cb-title{font-weight:700;font-size:13px;color:#FFFFFF}
+.eev-cb-btn{background:#163150;color:#FFFFFF;border:1px solid rgba(199,205,212,.45);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:system-ui,sans-serif;min-height:30px}
+.eev-cb-btn:hover{background:#21436A}
+.eev-cb-hw{background:#C9A24B;border-color:#B58E39;color:#0F233A}
+.eev-cb-hw:hover{background:#B58E39}
+.eev-cb-check{background:#C9A24B;border-color:#B58E39;color:#0F233A;font-weight:800}
+.eev-cb-check:hover{background:#B58E39}
+.eev-cb-check.dirty{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-scale{display:inline-flex;background:#163150;border:1px solid rgba(199,205,212,.4);border-radius:7px;padding:2px;gap:2px}
+.eev-scale button{border:0;background:transparent;color:#E3E7EB;font-weight:700;font-size:11px;padding:3px 7px;border-radius:5px;cursor:pointer}
+.eev-scale button.active{background:#C9A24B;color:#0F233A}
+.eev-pending{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#163150;color:#E3E7EB;border:1px solid rgba(199,205,212,.4)}
+.eev-pending.dirty{background:#FBF1D9;color:#5E4408;border-color:#C9A24B}
+.eev-pending.ok{background:#E8EEE5;color:#2F3B2A;border-color:#5A6754}
+.eev-verdict{max-width:1380px;margin:10px auto;padding:11px 15px;border-radius:10px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;border-left:5px solid #0F233A;background:#FFFFFF;color:#232B33;display:none;box-shadow:0 4px 12px rgba(15,35,58,.08)}
+.eev-verdict.show{display:block}
+.eev-verdict.pass{background:#E8EEE5;border-color:#5A6754;color:#2F3B2A}
+.eev-verdict.warn{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-verdict.fail{background:#FBE6E3;border-color:#DC2626;color:#8A1C12}
+.eev-verdict ul{margin:5px 0 0;padding-left:18px}
+.card,.panel,.box,.ctrl,.section{background:#FFFFFF!important;border-color:#C7CDD4!important;color:#232B33!important;box-shadow:0 6px 18px -10px rgba(15,35,58,.08)}
+.card h2,.card h3,h1,h2,h3{color:#0F233A}
+.inst-box{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.inst-box *{color:#0F233A}
+.form .title{background:#0F233A!important;color:#FFFFFF!important;border-bottom:2px solid #C9A24B!important;letter-spacing:.04em}
+.path-card{background:#FFFFFF!important;border:1.5px solid #C7CDD4!important;color:#0F233A!important}
+.path-card strong,.path-card div,.path-card span{color:#0F233A}
+.path-card select{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.path-card .btn{background:#0F233A!important;color:#FFFFFF!important;border:1px solid #0F233A!important}
+.path-card .btn-red{background:#B91C1C!important;color:#FFFFFF!important;border-color:#991B1B!important}
+.pill-ok{background:#E8EEE5!important;color:#2F3B2A!important;border:1px solid #5A6754!important}
+.pill-bad{background:#FBE6E3!important;color:#8A1C12!important;border:1px solid #DC2626!important}
+.pill-warn{background:#FBF1D9!important;color:#5E4408!important;border:1px solid #C9A24B!important}
+.probe-btn{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.probe-btn:hover{background:#FBF6EA!important;border-color:#C9A24B!important;color:#0F233A!important}
+input,select,textarea{background:#FFFFFF;color:#0F233A;border-color:#C7CDD4}
+.tab-btn.active,.pill.active,.sensor-pill.active{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.mission-item{background:#F6F7F8!important;color:#232B33!important;border-color:#C7CDD4!important}
+.mission-item.done{background:#E8EEE5!important;color:#2F3B2A!important;border-color:#5A6754!important}
+details.eev-hw{max-width:1380px;margin:16px auto;background:#FFFFFF;color:#232B33;border:1.5px solid #C7CDD4;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px -12px rgba(15,35,58,.12);font-family:system-ui,-apple-system,sans-serif}
+details.eev-hw>summary{list-style:none;cursor:pointer;padding:11px 16px;background:linear-gradient(90deg,#0F233A,#163150);color:#FFFFFF;border-bottom:2px solid #C9A24B;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+details.eev-hw>summary::-webkit-details-marker{display:none}
+details.eev-hw>summary::after{content:"▼ Hide";font-size:11.5px;color:#E5C982}
+details.eev-hw:not([open])>summary::after{content:"▶ Show"}
+.eev-hw-body{padding:14px 16px;display:grid;grid-template-columns:1fr 1.18fr;gap:14px;align-items:start}
+@media(max-width:860px){.eev-hw-body{grid-template-columns:1fr}}
+.eev-photo-box{background:#F6F7F8;border:1px solid #C7CDD4;border-radius:10px;padding:8px;text-align:center}
+.eev-photo-box img{width:100%;height:auto;max-height:270px;object-fit:cover;border-radius:7px;cursor:zoom-in;display:block;border:1px solid #C7CDD4}
+.eev-photo-box .eev-art-svg{width:100%;height:auto;border-radius:7px;display:block;border:1.5px solid #C7CDD4;background:#F8FAFC}
+.eev-cap{font-size:11.5px;color:#46515C;margin-top:6px}
+.eev-wire-svg{width:100%;height:auto;background:#F8FAFC;border:1.5px solid #C7CDD4;border-radius:9px;display:block}
+.eev-art-svg rect[fill="#0F172A"],.eev-art-svg rect[fill="#020617"],.eev-wire-svg rect[fill="#1E293B"]{fill:#FFFFFF!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#14532D"]{fill:#EEF1EC!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#334155"]{fill:#E3E7EB!important;stroke:#46515C!important}
+.eev-art-svg rect[fill="#475569"]{fill:#CBD5E1!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#065F46"]{fill:#E8EEE5!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#7F1D1D"]{fill:#FBE6E3!important;stroke:#8A1C12!important}
+.eev-art-svg circle[fill="#020617"]{fill:#E3E7EB!important;stroke:#0F233A!important}
+.eev-art-svg circle[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg text[fill="#E2E8F0"],.eev-art-svg text[fill="#CBD5E1"],.eev-art-svg text[fill="#94A3B8"],.eev-art-svg text[fill="#F8FAFC"],.eev-art-svg text[fill="#7DD3FC"],.eev-art-svg text[fill="#38BDF8"],.eev-art-svg text[fill="#93C5FD"],.eev-art-svg text[fill="#BBF7D0"],.eev-art-svg text[fill="#ECFDF5"],.eev-wire-svg text[fill="#E2E8F0"],.eev-wire-svg text[fill="#CBD5E1"],.eev-wire-svg text[fill="#94A3B8"],.eev-wire-svg text[fill="#7DD3FC"],.eev-wire-svg text[fill="#F8FAFC"]{fill:#0F233A!important}
+.eev-art-svg text[fill="#FDE68A"],.eev-art-svg text[fill="#FDBA74"],.eev-wire-svg text[fill="#FDE68A"]{fill:#7A5C14!important}
+.eev-art-svg text[fill="#86EFAC"],.eev-art-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#86EFAC"],.eev-wire-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#34D399"]{fill:#2F3B2A!important}
+.eev-art-svg text[fill="#FCA5A5"],.eev-art-svg text[fill="#FEF2F2"],.eev-wire-svg text[fill="#FCA5A5"],.eev-wire-svg text[fill="#EF4444"]{fill:#8A1C12!important}
+.eev-art-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#A855F7"]{fill:#4C1D95!important}
+.eev-wire-svg line[stroke="#FACC15"]{stroke:#B45309!important}
+.eev-wire-svg line[stroke="#F8FAFC"]{stroke:#475569!important}
+.eev-wire-svg line[stroke="#CBD5E1"]{stroke:#475569!important}
+.eev-steps{margin:9px 0;padding-left:18px;font-size:12.5px;line-height:1.48;color:#232B33}
+.eev-steps li{margin-bottom:4px}
+.eev-warn{background:#FBF1D9;border-left:4px solid #C9A24B;color:#5E4408;padding:8px 11px;border-radius:0 7px 7px 0;font-size:12px;line-height:1.42}
+.eev-modal{position:fixed;inset:0;z-index:99995;background:rgba(15,35,58,.72);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}
+.eev-modal.open{display:flex}
+.eev-mcard{background:#FFFFFF;color:#232B33;border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid #0F233A;box-shadow:0 24px 60px rgba(15,35,58,.35)}
+.eev-mhd{background:#0F233A;color:#FFFFFF;border-bottom:2px solid #C9A24B;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.eev-mbd{padding:16px;font-size:13.5px;line-height:1.5}
+.eev-gstep{border-left:4px solid #C9A24B;background:#FBF6EA;padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:8px;font-size:13px;color:#232B33}
+table.eev-ws{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+table.eev-ws th,table.eev-ws td{border:1px solid #C7CDD4;padding:6px 8px;text-align:left}
+table.eev-ws th{background:#F6F7F8;color:#0F233A;font-size:11px;text-transform:uppercase}
+table.eev-ws input{width:100%;padding:4px 6px;border:1px solid #C7CDD4;border-radius:4px;font-family:monospace}
+#eev-lb{position:fixed;inset:0;z-index:99999;background:rgba(15,35,58,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:18px}
+#eev-lb.open{display:flex}
+#eev-lb img{max-width:94vw;max-height:82vh;border-radius:10px;border:3px solid #C9A24B}
+#eev-lb-cap{color:#FFFFFF;font-size:14px;font-weight:600;text-align:center;max-width:72ch}
+#eev-lb button{position:absolute;top:14px;right:18px;background:#C9A24B;color:#0F233A;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+.hub-btn,.cbt-hub-link{display:none!important}
+@media print{
+.eev-canvas-bar,details.eev-hw,#eev-lb,.eev-no-print{display:none!important}
+.eev-modal.open{position:static;background:#fff;display:block;padding:0}
+.eev-mcard{border:0;max-width:none;max-height:none;box-shadow:none}
+}</style>
+</head>
+<body>
+<div class="eev-canvas-bar">
+<div class="eev-cb-l">
+<span class="eev-cb-badge">Week 7 · Lab 1 of 2</span>
+<span class="eev-cb-title">CCTV Lighting, WDR & Floorplan (Lab #7)</span>
+</div>
+<div class="eev-cb-r">
+<span class="eev-scale" role="group" aria-label="Text size">
+<button type="button" onclick="eevSetScale(1)">A</button>
+<button type="button" class="active" onclick="eevSetScale(2)">A+</button>
+<button type="button" onclick="eevSetScale(3)">A++</button>
+</span>
+<span class="eev-pending ok" id="eev-pending">✓ Ready to check</span>
+<button type="button" class="eev-cb-btn eev-cb-check" id="eev-check-btn" onclick="eevRunCheck()">▶ Check Changes / Test</button>
+<button type="button" class="eev-cb-btn" onclick="eevOpenModal('eev-guide-modal')">Methodology</button>
+<button type="button" class="eev-cb-btn" onclick="if(typeof window.cbtOpenTicket==='function')window.cbtOpenTicket();else eevOpenModal('eev-ws-modal')">Bench Delta / Ticket</button>
+</div>
+</div>
+<div class="eev-verdict" id="eev-verdict"></div>
+<header class="topbar">
+<div class="topbar-l">
+<a class="hub-btn" href="#top" onclick="return false;">← EEV1230 Hub</a>
+<span class="badge">Week 7 · Class 1 & 2 · Lab #7</span>
+<span style="font-weight:700;font-size:15px">Sim #11 — CCTV Lighting/WDR Calibration & Floor-Plan Studio</span>
+</div>
+<div class="topbar-r">
+<button class="btn" onclick="toggleLang()">EN / ES</button>
+<button class="btn" onclick="document.body.classList.toggle('proj')">Projector Mode</button>
+<button class="btn btn-sky" id="ticket-btn" onclick="openModal('ticket-modal')">Bench Ticket (<span id="m-count">0/5</span>)</button>
+</div>
+</header>
+<main class="wrap">
+<div class="tabs">
+<button class="tab-btn active" id="tab0" onclick="switchTab(0)">1. Lighting, Lux, IR Beam, WDR & Calibration Lab</button>
+<button class="tab-btn" id="tab1" onclick="switchTab(1)">2. Lab #7 Interactive Floor-Plan Camera Designer</button>
+</div>
+<section id="pane0" class="grid-2">
+<div class="card">
+<h2><span>Live Simulated Camera Viewport</span><span id="cam-mode-badge" class="badge">DAY COLOR</span></h2>
+<canvas id="scene-canvas" width="740" height="360"></canvas>
+<div class="inst-box" id="lux-readout" style="margin-top:10px;line-height:1.55"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="card">
+<h2>Illumination & Camera DSP Controls</h2>
+<div class="ctrl"><label><span>Ambient Light (Lux)</span><span id="lux-v">500 Lux (Office)</span></label><input type="range" id="lux-r" min="0" max="100" value="65" oninput="drawScene()"></div>
+<div class="ctrl"><label><span>Scene Reflectivity (%)</span><span id="ref-v">45% (Concrete)</span></label><input type="range" id="ref-r" min="10" max="85" value="45" oninput="drawScene()"></div>
+<div class="ctrl"><label><span>Doorway Sun Backlight Intensity</span><span id="bk-v">0%</span></label><input type="range" id="bk-r" min="0" max="100" value="0" oninput="drawScene()"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div class="ctrl"><label>Backlight Compensation</label>
+<select id="wdr-s" onchange="drawScene()">
+<option value="off">Off (Silhouette Risk)</option>
+<option value="blc">BLC (Blows Out Background)</option>
+<option value="hlc">HLC (Masks Bright Headlights)</option>
+<option value="wdr">True WDR (120 dB Dual Exposure)</option>
+</select>
+</div>
+<div class="ctrl"><label>Video Sync & Calibration</label>
+<select id="sync-s" onchange="drawScene()">
+<option value="linelock">Line-Lock / Genlock (Stable)</option>
+<option value="unsync">Internal Async Drift (Vertical Roll)</option>
+<option value="bars">SMPTE Color-Bar Calibration Chart</option>
+</select>
+</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" id="ir-btn" onclick="irOn=!irOn;drawScene()">🔦 IR Illuminator: OFF</button>
+<div style="flex:1;min-width:160px"><label style="font-size:11px;font-weight:700">IR Beam Angle (<span id="irb-v">60°</span>)</label><input type="range" id="irb-r" min="20" max="100" value="60" oninput="drawScene()"></div>
+</div>
+</div>
+<div class="card">
+<h2>Lab #7 Gate Mission</h2>
+<div id="mission-list"></div>
+</div>
+</div>
+</section>
+<section id="pane1" class="grid-2 hidden">
+<div class="card">
+<h2><span>Lab #7 Commercial Facility Floor Plan (Raycast Wall-Occluded FOV)</span><span id="fp-cov" class="badge">0 CAMERAS</span></h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
+<button class="btn btn-sky" onclick="addCam()">+ Add Camera</button>
+<button class="btn" onclick="rotateCam(-15)">⟲ Rotate -15°</button>
+<button class="btn" onclick="rotateCam(15)">⟳ Rotate +15°</button>
+<select id="fp-lens" onchange="setCamLens(this.value)" style="width:auto;padding:5px 8px;font-size:12px">
+<option value="2.8">2.8 mm (Wide 102°)</option>
+<option value="4.0">4.0 mm (Standard 82°)</option>
+<option value="6.0">6.0 mm (Corridor 54°)</option>
+<option value="12.0">12.0 mm (Choke Point 28°)</option>
+</select>
+<button class="btn" onclick="delCam()">🗑 Remove Selected</button>
+<button class="btn" onclick="window.print()">🖨 Print Lab #7 BOM</button>
+</div>
+<canvas id="fp-canvas" width="760" height="440" style="cursor:crosshair"></canvas>
+<div style="font-size:12px;color:var(--muted);margin-top:6px">Click a camera to select, drag to move it onto any wall/corner, and rotate angle to eliminate blind spots at Entry Lobby, Cash Desk, Hallway & Server Door.</div>
+</div>
+<div class="card">
+<h2>Lab #7 Camera Schedule & Cable BOM</h2>
+<div class="inst-box" id="bom-box" style="line-height:1.6;min-height:360px"></div>
+</div>
+</section>
+</main>
+<div class="modal" id="ticket-modal">
+<div class="modal-card">
+<div class="modal-hd"><strong>EEV1230 — Bench Readiness Gate Ticket (Sim #11 / Lab #7)</strong><button class="btn" onclick="closeModal('ticket-modal')">✕</button></div>
+<div class="modal-bd">
+<label style="font-size:12px;font-weight:700">Student Name:</label>
+<input type="text" id="stu-name" placeholder="Enter full name" style="width:100%;padding:8px;border:1px solid #94A3B8;border-radius:6px;margin:4px 0 12px">
+<div id="ticket-tasks"></div>
+<div id="ticket-stamp" style="display:none;background:#ECFDF5;border:1px solid #10B981;color:#065F46;padding:10px;border-radius:8px;margin-top:10px;font-size:12px;font-weight:700"></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+<button class="btn" onclick="window.print()">Print / PDF</button>
+<button class="btn btn-sky" onclick="saveTicket()">Save Ticket</button>
+</div>
+</div>
+</div>
+</div>
+<script id="eev-safe-storage">(function(){
+var __m = {};
+window.safeStorage = {
+getItem: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return Object.prototype.hasOwnProperty.call(__m,k) ? __m[k] : null; } },
+setItem: function(k,v){ try { window.localStorage.setItem(k, String(v)); } catch(e){ __m[k] = String(v); } },
+removeItem: function(k){ try { window.localStorage.removeItem(k); } catch(e){ delete __m[k]; } }
+};
+})();</script>
+
+<script>const SIM_ID = 'sim11_cctv_lighting_plan';
+let lang = safeStorage.getItem('eev1230_lang') || 'en';
+let irOn = false;
+const WALLS = [
+[20,20,740,20],[740,20,740,420],[740,420,20,420],[20,420,20,20], // outer
+[250,20,250,180],[250,240,250,420], // lobby divider w/ door gap 180-240
+[250,220,520,220],[580,220,740,220], // hallway wall w/ server door gap 520-580
+[500,20,500,150] // cash desk partition
+];
+let cams = [
+{id:1, x:40, y:45, ang:35, fl:2.8, label:'Cam 1 (Lobby)'},
+{id:2, x:720, y:45, ang:145, fl:4.0, label:'Cam 2 (Cash Desk)'}
+];
+let selCam = 0, dragCam = false;
+const MISSIONS = [
+{id:'m1', en:'Drop Ambient Light below 1 Lux and enable IR Illuminator (with wide ≥60° beam) to recover night scene.', es:'Baja la Luz Ambiental bajo 1 Lux y activa el Iluminador IR (haz ≥60°) para recuperar la escena nocturna.', done:false},
+{id:'m2', en:'Raise Doorway Backlight ≥ 80% and switch from Off/BLC to True WDR to clearly see the person\'s face AND outdoor background.', es:'Sube Contraluz ≥ 80% y cambia a WDR Real para ver claramente el rostro y el exterior.', done:false},
+{id:'m3', en:'Test SMPTE Color-Bar Calibration & observe Async Video Sync drift vs Line-Lock stability.', es:'Prueba la Carta SMPTE y observa la deriva de Sincronización Async vs Line-Lock estable.', done:false},
+{id:'m4', en:'In Tab 2 (Floor Plan), deploy at least 4 cameras covering Lobby, Cash Desk, Hallway, and Server Door.', es:'En Pestaña 2 (Plano), coloca al menos 4 cámaras cubriendo Vestíbulo, Caja, Pasillo y Servidor.', done:false},
+{id:'m5', en:'Use a 6.0mm or 12.0mm lens on a choke-point/hallway camera in the Lab #7 Floor Plan BOM.', es:'Usa un lente de 6.0mm o 12.0mm en una cámara de pasillo/acceso en el plano del Lab #7.', done:false}
+];
+function switchTab(i){
+document.getElementById('pane0').classList.toggle('hidden', i!==0);
+document.getElementById('pane1').classList.toggle('hidden', i!==1);
+document.getElementById('tab0').classList.toggle('active', i===0);
+document.getElementById('tab1').classList.toggle('active', i===1);
+if(i===1) drawFP(); else drawScene();
+}
+function drawScene(){
+const luxRaw = Number(document.getElementById('lux-r').value);
+const lux = Math.pow(10, (luxRaw/100)*4.7 - 1.5); // ~0.03 to 15000 lux
+const refl = Number(document.getElementById('ref-r').value);
+const bk = Number(document.getElementById('bk-r').value);
+const wdr = document.getElementById('wdr-s').value;
+const sync = document.getElementById('sync-s').value;
+const irBeam = Number(document.getElementById('irb-r').value);
+document.getElementById('lux-v').textContent = (lux<10?lux.toFixed(2):Math.round(lux)) + ' Lux';
+document.getElementById('ref-v').textContent = refl + '%';
+document.getElementById('bk-v').textContent = bk + '%';
+document.getElementById('irb-v').textContent = irBeam + '°';
+document.getElementById('ir-btn').textContent = irOn ? '🔦 IR Illuminator: ON (850nm)' : '🔦 IR Illuminator: OFF';
+const nightMode = lux < 2.0;
+document.getElementById('cam-mode-badge').textContent = sync==='bars'?'SMPTE COLOR BARS':(nightMode?(irOn?'NIGHT B&W + IR':'DARK / UNDEREXPOSED'):'DAY COLOR');
+if(nightMode && irOn && irBeam >= 60) completeMission('m1');
+if(bk >= 80 && wdr === 'wdr') completeMission('m2');
+if(sync === 'bars') window.__sawBars = true;
+if(sync === 'unsync') window.__sawUnsync = true;
+if(window.__sawBars && window.__sawUnsync) completeMission('m3');
+const c = document.getElementById('scene-canvas'), ctx = c.getContext('2d');
+ctx.clearRect(0,0,740,360);
+if(sync === 'bars'){
+const cols = ['#E2E8F0','#FACC15','#22D3EE','#4ADE80','#E879F9','#EF4444','#3B82F6'];
+cols.forEach((col,idx)=>{ ctx.fillStyle=col; ctx.fillRect(idx*(740/7), 0, 740/7+1, 270); });
+ctx.fillStyle='#0F172A'; ctx.fillRect(0,270,740,90);
+ctx.fillStyle='#fff'; ctx.font='bold 14px monospace'; ctx.fillText('SMPTE CALIBRATION PATTERN — VERIFY CHROMA, CONTRAST & BLACK LEVEL', 80, 320);
+return;
+}
+let exp = Math.min(1, Math.max(0.06, Math.log10(lux*10+1)/3.5 * (0.5 + refl/110)));
+if(nightMode && irOn) exp = Math.max(exp, 0.72);
+if(wdr === 'blc' && bk > 50) exp = Math.min(1.2, exp + 0.35);
+const bw = nightMode && irOn;
+function tone(r,g,b, mult=1){
+const m = Math.min(1.3, exp * mult);
+if(bw){ const lum=Math.min(255,Math.round((0.3*r+0.6*g+0.1*b)*m)); return `rgb(${lum},${lum},${lum})`; }
+return `rgb(${Math.min(255,Math.round(r*m))},${Math.min(255,Math.round(g*m))},${Math.min(255,Math.round(b*m))})`;
+}
+ctx.fillStyle = tone(90,105,125); ctx.fillRect(0,0,740,240);
+ctx.fillStyle = tone(65,75,85); ctx.fillRect(0,240,740,120);
+const doorBri = Math.min(255, 80 + bk * 1.9 + (wdr==='blc'?90:0) - (wdr==='wdr'?40:0));
+ctx.fillStyle = bw ? `rgb(${doorBri},${doorBri},${doorBri})` : `rgb(${Math.round(doorBri*0.95)},${Math.round(doorBri*0.98)},${Math.min(255,Math.round(doorBri*1.05))})`;
+ctx.fillRect(260, 45, 220, 195);
+ctx.strokeStyle='#1E293B'; ctx.lineWidth=6; ctx.strokeRect(260, 45, 220, 195);
+let faceBrightness = 1.0;
+if(bk > 40){
+if(wdr === 'off') faceBrightness = Math.max(0.12, 1 - bk/110); // silhouette!
+else if(wdr === 'blc') faceBrightness = 1.15;
+else if(wdr === 'hlc') faceBrightness = 0.65;
+else if(wdr === 'wdr') faceBrightness = 1.1;
+}
+ctx.fillStyle = tone(45,70,115, faceBrightness); ctx.fillRect(330, 145, 80, 120);
+ctx.fillStyle = tone(225,180,150, faceBrightness); ctx.beginPath(); ctx.arc(370, 115, 26, 0, Math.PI*2); ctx.fill();
+ctx.fillStyle = tone(35,35,45, faceBrightness);
+ctx.fillRect(358,108,6,4); ctx.fillRect(376,108,6,4); ctx.fillRect(362,124,16,3);
+if(nightMode && irOn && irBeam < 50){
+const grad = ctx.createRadialGradient(370,180,40,370,180,320);
+grad.addColorStop(0,'rgba(255,255,255,0.28)'); grad.addColorStop(1,'rgba(0,0,0,0.85)');
+ctx.fillStyle = grad; ctx.fillRect(0,0,740,360);
+}
+if(sync === 'unsync'){
+ctx.fillStyle='rgba(0,0,0,0.78)'; ctx.fillRect(0,155,740,32);
+ctx.fillStyle='#FCA5A5'; ctx.font='bold 12px monospace'; ctx.fillText('VERTICAL SYNC ROLL (Enable Line-Lock / Genlock)', 195, 175);
+}
+document.getElementById('lux-readout').innerHTML = `
+    <div><strong>Effective Scene Illumination:</strong> ${lux.toFixed(2)} Lux · <strong>Reflectivity:</strong> ${refl}% · <strong>Mode:</strong> ${nightMode?(irOn?'Night B&W (IR Active)':'Underexposed — Enable IR!'):'Day Color'}</div>
+    <div><strong>Backlight Audit (${bk}%):</strong> ${bk>50?(wdr==='wdr'?'✅ TRUE WDR: Both backlit face AND outdoor doorway detail preserved!':(wdr==='blc'?'⚠ BLC: Face visible, but doorway blown out white!':'❌ SILHOUETTE: Face too dark — switch to True WDR!')):'Normal front lighting.'}</div>`;
+}
+function rayWallDist(ox, oy, angRad){
+const dx = Math.cos(angRad), dy = Math.sin(angRad);
+let minT = 480;
+for(const [x1,y1,x2,y2] of WALLS){
+const sx = x2-x1, sy = y2-y1;
+const denom = dx*sy - dy*sx;
+if(Math.abs(denom) < 1e-6) continue;
+const t = ((x1-ox)*sy - (y1-oy)*sx) / denom;
+const u = ((x1-ox)*dy - (y1-oy)*dx) / denom;
+if(t > 0 && u >= 0 && u <= 1 && t < minT) minT = t;
+}
+return minT;
+}
+function drawFP(){
+const c = document.getElementById('fp-canvas'), ctx = c.getContext('2d');
+ctx.clearRect(0,0,760,440);
+ctx.fillStyle='#1E293B'; ctx.font='bold 12px monospace';
+ctx.fillText('ENTRY LOBBY', 60, 210);
+ctx.fillText('CASH DESK', 330, 80);
+ctx.fillText('MAIN HALLWAY', 350, 320);
+ctx.fillText('SERVER / MDF (NVR)', 560, 120);
+ctx.strokeStyle='#CBD5E1'; ctx.lineWidth=5;
+WALLS.forEach(([x1,y1,x2,y2])=>{ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); });
+ctx.fillStyle='#0284C7'; ctx.fillRect(685, 45, 36, 36);
+ctx.fillStyle='#fff'; ctx.font='bold 10px monospace'; ctx.fillText('NVR', 693, 67);
+cams.forEach((cam, idx) => {
+const hfov = 2 * Math.atan(5.5 / (2 * cam.fl));
+const halfDeg = (hfov * 180 / Math.PI) / 2;
+const col = cam.fl >= 6 ? 'rgba(16,185,129,0.24)' : 'rgba(56,189,248,0.22)';
+const stroke = idx===selCam ? '#FBBF24' : '#38BDF8';
+ctx.beginPath(); ctx.moveTo(cam.x, cam.y);
+for(let d=-halfDeg; d<=halfDeg; d+=2){
+const r = (cam.ang + d) * Math.PI / 180;
+const dist = Math.min(340, rayWallDist(cam.x, cam.y, r));
+ctx.lineTo(cam.x + Math.cos(r)*dist, cam.y + Math.sin(r)*dist);
+}
+ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth=1.5; ctx.stroke();
+ctx.fillStyle = idx===selCam ? '#FBBF24' : '#EF4444';
+ctx.beginPath(); ctx.arc(cam.x, cam.y, 9, 0, Math.PI*2); ctx.fill();
+ctx.fillStyle='#fff'; ctx.font='bold 10px monospace'; ctx.fillText('C'+cam.id, cam.x-7, cam.y+3);
+});
+let totalCable = 0;
+let bomHtml = `<strong style="color:#38BDF8">LAB #7 INSTALLATION SCHEDULE & CABLE BOM</strong><br><br>`;
+cams.forEach((cam,i) => {
+const runFt = Math.round(Math.hypot(703 - cam.x, 63 - cam.y) * 0.25 + 25);
+totalCable += runFt;
+bomHtml += `<div>${i===selCam?'▶ ':''}<strong>C${cam.id}</strong> | Lens: ${cam.fl}mm | Aim: ${cam.ang}° | Cat6 Run: ~${runFt} ft</div>`;
+});
+bomHtml += `<hr style="border:0;border-top:1px solid #1E293B;margin:10px 0">
+    <div>Total Cameras: <strong>${cams.length}</strong> · Total Cat6/RG59 Cable: <strong>${totalCable} ft</strong> (+15% slack = ${Math.round(totalCable*1.15)} ft)</div>`;
+document.getElementById('bom-box').innerHTML = bomHtml;
+document.getElementById('fp-cov').textContent = cams.length + ' CAMERAS PLACED';
+if(cams.length >= 4) completeMission('m4');
+if(cams.some(cm => cm.fl >= 6)) completeMission('m5');
+}
+function addCam(){
+if(cams.length >= 8) return;
+const id = cams.length + 1;
+cams.push({id, x:380, y:260, ang:90, fl:4.0, label:'Cam '+id});
+selCam = cams.length - 1; drawFP();
+}
+function rotateCam(deg){ if(!cams[selCam]) return; cams[selCam].ang = (cams[selCam].ang + deg + 360) % 360; drawFP(); }
+function setCamLens(v){ if(!cams[selCam]) return; cams[selCam].fl = Number(v); drawFP(); }
+function delCam(){ if(cams.length<=1) return; cams.splice(selCam,1); selCam = 0; drawFP(); }
+const fpCan = document.getElementById('fp-canvas');
+fpCan.addEventListener('mousedown', e => {
+const r = fpCan.getBoundingClientRect();
+const x = (e.clientX-r.left)*(760/r.width), y = (e.clientY-r.top)*(440/r.height);
+const idx = cams.findIndex(cm => Math.hypot(cm.x-x, cm.y-y) < 18);
+if(idx !== -1){ selCam = idx; dragCam = true; document.getElementById('fp-lens').value = String(cams[selCam].fl); drawFP(); }
+});
+window.addEventListener('mousemove', e => {
+if(!dragCam || !cams[selCam]) return;
+const r = fpCan.getBoundingClientRect();
+cams[selCam].x = Math.max(26, Math.min(734, (e.clientX-r.left)*(760/r.width)));
+cams[selCam].y = Math.max(26, Math.min(414, (e.clientY-r.top)*(440/r.height)));
+drawFP();
+});
+window.addEventListener('mouseup', () => dragCam = false);
+function completeMission(id){const m=MISSIONS.find(x=>x.id===id);if(m&&!m.done){m.done=true;renderMissions();saveTicket();}}
+function renderMissions(){
+const done=MISSIONS.filter(m=>m.done).length;
+document.getElementById('m-count').textContent=done+'/'+MISSIONS.length;
+document.getElementById('ticket-btn').className=done>=4?'btn btn-green':'btn btn-sky';
+document.getElementById('mission-list').innerHTML=MISSIONS.map((m,i)=>`<div class="mission-item ${m.done?'done':''}"><span>${m.done?'✅':'⬜'}</span><div><strong>Task ${i+1}:</strong> ${lang==='es'?m.es:m.en}</div></div>`).join('');
+document.getElementById('ticket-tasks').innerHTML=MISSIONS.map((m,i)=>`<label class="mission-item ${m.done?'done':''}" style="cursor:pointer"><input type="checkbox" ${m.done?'checked':''} onchange="MISSIONS[${i}].done=this.checked;renderMissions();saveTicket()"><span>${lang==='es'?m.es:m.en}</span></label>`).join('');
+}
+function toggleLang(){lang=lang==='en'?'es':'en';safeStorage.setItem('eev1230_lang',lang);renderMissions();}
+function openModal(id){document.getElementById(id).classList.add('open');document.getElementById('stu-name').value=safeStorage.getItem('eev1230_student_name')||'';saveTicket();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function saveTicket(){
+const nm=(document.getElementById('stu-name').value||safeStorage.getItem('eev1230_student_name')||'').trim();
+if(nm)safeStorage.setItem('eev1230_student_name',nm);
+const done=MISSIONS.filter(m=>m.done).length,score=Math.round(done/MISSIONS.length*100);
+let prog={};try{prog=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');}catch(e){}
+prog[SIM_ID]={completed:score>=80,score,tasksDone:done,tasksTotal:MISSIONS.length,timestamp:new Date().toISOString(),summary:done+'/'+MISSIONS.length+' tasks'};
+safeStorage.setItem('eev1230_progress_v1',JSON.stringify(prog));
+const st=document.getElementById('ticket-stamp');
+if(score>=80){st.style.display='block';st.textContent='CLEARED FOR LAB #7 BENCH — '+(nm||'Student')+' ('+score+'%)';}else st.style.display='none';
+}
+(function(){
+try{const p=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');if(p[SIM_ID])for(let i=0;i<Math.min(MISSIONS.length,p[SIM_ID].tasksDone||0);i++)MISSIONS[i].done=true;}catch(e){}
+drawScene(); renderMissions();
+})();</script>
+<details open class="eev-hw">
+<summary><span>📷 Hardware Guide & How to Connect: Exterior IR Dome & WDR Setup</span></summary>
+<div class="eev-hw-body">
+<div class="eev-photo-box"><svg class="eev-art-svg" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="280" fill="#0F172A"/>
+<rect x="30" y="24" width="360" height="28" rx="4" fill="#475569" stroke="#94A3B8"/>
+<text x="210" y="42" text-anchor="middle" fill="#E2E8F0" font-size="9.5" font-family="monospace" font-weight="bold">WEATHERPROOF JUNCTION BOX / OVERHANG</text>
+<rect x="130" y="52" width="160" height="28" rx="6" fill="#CBD5E1" stroke="#64748B"/>
+<path d="M138 80 A72 64 0 0 0 282 80 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+<circle cx="210" cy="108" r="30" fill="#020617" stroke="#38BDF8" stroke-width="2.5"/>
+<circle cx="210" cy="108" r="14" fill="#1E293B" stroke="#7DD3FC" stroke-width="2"/>
+<circle cx="188" cy="96" r="4" fill="#EF4444"/><circle cx="232" cy="96" r="4" fill="#EF4444"/>
+<circle cx="188" cy="120" r="4" fill="#EF4444"/><circle cx="232" cy="120" r="4" fill="#EF4444"/>
+<path d="M210 138 L80 218 L340 218 Z" fill="rgba(56,189,248,0.14)" stroke="#38BDF8" stroke-dasharray="5 4"/>
+<text x="210" y="196" text-anchor="middle" fill="#7DD3FC" font-size="10" font-family="monospace" font-weight="bold">TRUE WDR + SMART IR BEAM</text>
+<text x="210" y="212" text-anchor="middle" fill="#E2E8F0" font-size="8.5" font-family="monospace">Recovers backlit faces at glass doors</text>
+<rect x="30" y="232" width="360" height="32" rx="6" fill="#1E293B" stroke="#F59E0B"/>
+<text x="210" y="252" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-family="monospace">Night IR doubles current draw → check cable voltage drop (&ge;10.5V)!</text>
+</svg><div class="eev-cap">Vandal-resistant IR turret/dome camera cutaway with Smart IR LEDs and True WDR backlight recovery. <em>(High-res vector cutaway — sharp at any projector zoom)</em></div></div>
+<div>
+<svg class="eev-wire-svg" viewBox="0 0 440 162" xmlns="http://www.w3.org/2000/svg">
+<text x="220" y="18" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace" font-weight="bold">EXTERIOR DOME / TURRET COMMISSIONING</text>
+<rect x="14" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+<text x="70" y="44" text-anchor="middle" fill="#7DD3FC" font-size="9" font-family="monospace" font-weight="bold">MOUNT / J-BOX</text>
+<rect x="314" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#34D399" stroke-width="2"/>
+<text x="370" y="44" text-anchor="middle" fill="#6EE7B7" font-size="9" font-family="monospace" font-weight="bold">COMMISSIONED CAM</text>
+<text x="118" y="62" text-anchor="end" fill="#34D399" font-size="9" font-family="monospace" font-weight="bold">GASKET SEAL</text><line x1="126" y1="58" x2="314" y2="58" stroke="#34D399" stroke-width="3"/><text x="322" y="62" fill="#34D399" font-size="9" font-family="monospace" font-weight="bold">WEATHERPROOF</text><text x="118" y="84" text-anchor="end" fill="#38BDF8" font-size="9" font-family="monospace" font-weight="bold">DRIP LOOP</text><line x1="126" y1="80" x2="314" y2="80" stroke="#38BDF8" stroke-width="3"/><text x="322" y="84" fill="#38BDF8" font-size="9" font-family="monospace" font-weight="bold">RAIN PROTECT</text><text x="118" y="106" text-anchor="end" fill="#FBBF24" font-size="9" font-family="monospace" font-weight="bold">True WDR ON</text><line x1="126" y1="102" x2="314" y2="102" stroke="#FBBF24" stroke-width="3"/><text x="322" y="106" fill="#FBBF24" font-size="9" font-family="monospace" font-weight="bold">GLASS DOORS</text><text x="118" y="128" text-anchor="end" fill="#EF4444" font-size="9" font-family="monospace" font-weight="bold">SMART IR ON</text><line x1="126" y1="124" x2="314" y2="124" stroke="#EF4444" stroke-width="3"/><text x="322" y="128" fill="#EF4444" font-size="9" font-family="monospace" font-weight="bold">NO WHITEOUT</text>
+<text x="220" y="150" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-family="monospace">Use True WDR (not BLC!) on backlit glass doors to keep both face & lobby crisp!</text>
+</svg>
+<ol class="eev-steps"><li>Mount camera on a sealed junction box with a <b>drip loop</b> so water never runs down the cable.</li><li>Aim away from direct sun glare; clean dome bubble inside to prevent IR reflection halos.</li><li>Turn on <b>True WDR</b> for glass-door lobbies; adjust <b>Smart IR</b> so close faces don't wash out white.</li><li>Document camera positions, FOV cones, cable schedule, and zero blind spots on the Lab #7 floorplan.</li></ol>
+<div class="eev-warn"><strong>⚠️ Common Mistake to Avoid:</strong> Using BLC instead of True WDR blows out the bright doorway behind a person into pure white!</div>
+</div>
+</div>
+</details>
+<div class="eev-modal" id="eev-guide-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-guide-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>Week 7 · Lab 1 of 2 — 4-Step Methodology (Predict → Simulate → Prove)</strong><button type="button" class="eev-cb-btn" onclick="eevCloseModal('eev-guide-modal')">✕</button></div>
+<div class="eev-mbd">
+<div class="eev-gstep"><strong>1. Predict (Before Clicking):</strong> Why does a backlit lobby doorway turn a person's face into a dark silhouette?</div>
+<div class="eev-gstep"><strong>2. Try on Simulator:</strong> Lower ambient lux, add backlight, compare BLC vs True WDR, and eliminate floorplan blind spots.</div>
+<div class="eev-gstep"><strong>3. Explain Why:</strong> Light *direction* matters just as much as total lux intensity.</div>
+<div class="eev-gstep"><strong>4. Real Bench Verification:</strong> Measure real hallway lux with a handheld meter and tune OSD/WDR on Lab #7.</div>
+</div>
+</div>
+</div>
+<div class="eev-modal" id="eev-ws-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-ws-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>EEV1230 · Week 7 · Lab 1 of 2 — Sim-vs-Real Bench Delta Sheet</strong><button type="button" class="eev-cb-btn eev-no-print" onclick="eevCloseModal('eev-ws-modal')">✕</button></div>
+<div class="eev-mbd">
+<label style="font-weight:700;font-size:13px">Student Name: <input type="text" style="width:65%;padding:6px;border:1px solid #94A3B8;border-radius:6px;margin-left:6px" placeholder="Enter full name"></label>
+<table class="eev-ws" style="margin-top:12px">
+<thead><tr><th>Check / Measurement</th><th>Expected / Sim Ref</th><th>Real Bench Reading</th></tr></thead>
+<tbody><tr><td>Ambient Lux (lx)</td><td><code>hallway reading</code></td><td><input type="text" placeholder="measured lx"></td></tr><tr><td>Backlight Setting</td><td><code>True WDR ON</code></td><td><input type="text" placeholder="verified"></td></tr><tr><td>Blind Spots Found</td><td><code>0</code></td><td><input type="text" placeholder="floorplan check"></td></tr></tbody>
+</table>
+<p style="font-size:12px;color:#475569;margin-top:10px">Instructor Sign-Off: ____________________________ Date: ____________</p>
+<div class="eev-no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+<button type="button" class="eev-cb-btn eev-cb-check" onclick="window.print()">Print / Save PDF for Canvas</button>
+</div>
+</div>
+</div>
+</div>
+<div id="eev-lb" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseZoom()">
+<button type="button" onclick="eevCloseZoom()">✕ Close</button>
+<img id="eev-lb-img" src="" alt="">
+<div id="eev-lb-cap"></div>
+</div>
+<script id="eev-upgrade-js">(function(){
+window.eevOpenModal = function(id){ var el=document.getElementById(id); if(el) el.classList.add('open'); };
+window.eevCloseModal = function(id){ var el=document.getElementById(id); if(el) el.classList.remove('open'); };
+window.eevZoom = function(el){
+var lb=document.getElementById('eev-lb'), im=document.getElementById('eev-lb-img'), cp=document.getElementById('eev-lb-cap');
+if(!lb||!im) return; im.src=el.src; im.alt=el.alt||''; cp.textContent=el.getAttribute('data-caption')||el.alt||''; lb.classList.add('open');
+};
+window.eevCloseZoom = function(){ var lb=document.getElementById('eev-lb'); if(lb) lb.classList.remove('open'); };
+window.eevSetScale = function(n){
+document.documentElement.dataset.scale = String(n);
+try{ window.safeStorage.setItem('eev1230_scale', String(n)); }catch(e){}
+document.querySelectorAll('.eev-scale button').forEach(function(b,i){ b.classList.toggle('active', i+1===n); });
+};
+function markDirty(){
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending dirty'; p.textContent='● Changes made — click Check'; }
+if(b) b.classList.add('dirty');
+}
+window.eevRunCheck = function(){
+var res = (function(){
+var done = document.querySelectorAll('.mission-item.done').length;
+var tot = document.querySelectorAll('.mission-item').length || 1;
+var pct = Math.round(done/tot*100);
+return {cls:pct>=80?'pass':(pct>=40?'warn':'fail'), html:'<strong>'+(pct>=80?'✅ Lab #7 Lighting & Floorplan Ready ('+done+'/'+tot+')':'⚠️ Floorplan/WDR Tasks Remaining ('+done+'/'+tot+')')+'</strong><ul><li>Recover backlit face with <strong>True WDR</strong>, tune IR beam, and confirm 0 blind spots on the floorplan.</li></ul>'};
+})();
+var v=document.getElementById('eev-verdict');
+if(v){ v.className='eev-verdict show '+res.cls; v.innerHTML=res.html; v.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending '+(res.cls==='pass'?'ok':'dirty'); p.textContent=res.cls==='pass'?'✓ Check passed':'● Review notes above'; }
+if(b) b.classList.remove('dirty');
+};
+document.addEventListener('input', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('change', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ window.eevCloseZoom(); document.querySelectorAll('.eev-modal.open').forEach(function(m){m.classList.remove('open');}); } });
+var sc = Number((window.safeStorage && window.safeStorage.getItem('eev1230_scale')) || 2);
+window.eevSetScale(sc);
+})();</script>
+
+<footer class="eev-ip-footer" style="max-width:1380px;margin:18px auto 12px;padding:10px 16px;border-top:1px solid #C7CDD4;color:#46515C;font:600 11.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:transparent"><span>© 2026 Jose Angel Espinosa · All Rights Reserved</span><span>EEV1230 Low Voltage Systems · Authorized Educational Use Only</span></footer>
+</body>
+</html>

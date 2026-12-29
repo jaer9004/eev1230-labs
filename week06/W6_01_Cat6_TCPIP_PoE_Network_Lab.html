@@ -1,0 +1,3590 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Jose Angel Espinosa. All Rights Reserved. Unauthorized copying, redistribution, hosting, or commercial use is strictly prohibited. -->
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"><meta name="author" content="Jose Angel Espinosa"><meta name="copyright" content="Copyright © 2026 Jose Angel Espinosa. All Rights Reserved.">
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Week 6 · Lab 1 of 3 — Cat6, TCP/IP & PoE Network Lab | EEV1230</title>
+<style>:root {
+--bg-page: #EEF2F6;
+--bg-card: #FFFFFF;
+--bg-subtle: #F8FAFC;
+--bg-instrument: #0F172A;
+--bg-instrument-deep: #0B1120;
+--bg-tester: #111827;
+--border-bold: #1E293B;
+--border-card: #1E293B;
+--border-mid: #64748B;
+--border-light: #CBD5E1;
+--shadow-card: 0 4px 14px rgba(15, 23, 42, 0.08);
+--text-primary: #020617;
+--text-secondary: #1E293B;
+--text-muted: #475569;
+--royal-blue: #1D4ED8;
+--royal-blue-bg: #DBEAFE;
+--emerald: #047857;
+--emerald-bg: #D1FAE5;
+--burnt-amber: #D97706;
+--burnt-amber-bg: #FEF3C7;
+--crimson: #DC2626;
+--crimson-bg: #FEE2E2;
+--violet: #6D28D9;
+--violet-bg: #EDE9FE;
+--radius-lg: 12px;
+--radius-md: 8px;
+--radius-sm: 6px;
+--font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after {
+box-sizing: border-box;
+}
+html {
+font-size: 16px;
+scroll-behavior: smooth;
+}
+html.large-text {
+font-size: 18.4px;
+}
+body {
+margin: 0;
+background: var(--bg-page);
+color: var(--text-primary);
+font-family: var(--font-sans);
+line-height: 1.4;
+-webkit-font-smoothing: antialiased;
+}
+.topbar {
+position: sticky;
+top: 0;
+z-index: 40;
+background: var(--bg-instrument);
+color: #F8FAFC;
+border-bottom: 3px solid #1E293B;
+box-shadow: 0 6px 20px rgba(2, 6, 23, 0.28);
+}
+.topbar-inner {
+max-width: 1680px;
+margin: 0 auto;
+padding: 12px 18px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.brand-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+}
+.brand-left {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.brand-icon {
+width: 44px;
+height: 44px;
+border-radius: 10px;
+background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
+border: 2px solid #38BDF8;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+}
+.brand-title {
+margin: 0;
+font-size: 1.2rem;
+font-weight: 900;
+color: #FFFFFF;
+letter-spacing: -0.015em;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 8px;
+}
+.brand-badge {
+display: inline-block;
+padding: 3px 10px;
+border-radius: 6px;
+font-size: 0.7rem;
+font-weight: 900;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+background: #F59E0B;
+color: #0F172A;
+border: 1.5px solid #FDE68A;
+}
+.brand-sub {
+margin: 2px 0 0;
+font-size: 0.8rem;
+font-weight: 600;
+color: #CBD5E1;
+}
+.action-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 8px;
+}
+.tab-nav-bar {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+padding: 6px;
+background: #0B1120;
+border: 2px solid #334155;
+border-radius: 10px;
+}
+.tab-btn {
+flex: 1 1 190px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+padding: 9px 14px;
+border-radius: 7px;
+border: 2px solid transparent;
+background: transparent;
+color: #CBD5E1;
+font-size: 0.88rem;
+font-weight: 900;
+cursor: pointer;
+transition: all 0.14s ease;
+}
+.tab-btn:hover {
+background: #1E293B;
+color: #FFFFFF;
+}
+.tab-btn.active {
+background: #1D4ED8;
+color: #FFFFFF;
+border-color: #60A5FA;
+box-shadow: 0 0 14px rgba(59, 130, 246, 0.35);
+}
+.tab-panel {
+display: none;
+flex-direction: column;
+gap: 16px;
+}
+.tab-panel.active {
+display: flex;
+}
+.controls-strip {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 10px;
+padding-top: 10px;
+border-top: 1.5px solid #1E293B;
+}
+.ctrl-box {
+display: flex;
+align-items: center;
+gap: 8px;
+background: #1E293B;
+border: 1.5px solid #334155;
+border-radius: var(--radius-md);
+padding: 6px 10px;
+font-size: 0.84rem;
+color: #F8FAFC;
+}
+.ctrl-label {
+font-size: 0.72rem;
+font-weight: 900;
+text-transform: uppercase;
+letter-spacing: 0.04em;
+color: #94A3B8;
+white-space: nowrap;
+}
+select.ctrl-select {
+background: #0F172A;
+border: 1.5px solid #475569;
+border-radius: var(--radius-sm);
+padding: 4px 8px;
+font-size: 0.84rem;
+font-weight: 800;
+color: #F8FAFC;
+cursor: pointer;
+}
+select.ctrl-select:focus {
+outline: 2px solid #38BDF8;
+}
+input[type="text"].ctrl-input {
+background: #0F172A;
+border: 1.5px solid #475569;
+border-radius: var(--radius-sm);
+padding: 4px 8px;
+font-family: var(--font-mono);
+font-size: 0.86rem;
+font-weight: 800;
+color: #38BDF8;
+width: 135px;
+}
+input[type="text"].ctrl-input:focus {
+outline: 2px solid #38BDF8;
+}
+input[type="range"] {
+accent-color: #38BDF8;
+cursor: pointer;
+}
+.btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+padding: 7px 13px;
+border-radius: var(--radius-md);
+font-size: 0.84rem;
+font-weight: 800;
+border: 1.5px solid #475569;
+background: #1E293B;
+color: #F8FAFC;
+cursor: pointer;
+transition: background 0.12s ease, transform 0.08s ease;
+white-space: nowrap;
+}
+.btn:hover { background: #334155; }
+.btn:active { transform: scale(0.97); }
+.btn-light {
+background: #FFFFFF;
+color: var(--text-primary);
+border: 2px solid var(--border-bold);
+}
+.btn-light:hover { background: #E2E8F0; }
+.btn-royal {
+background: var(--royal-blue);
+color: #FFFFFF;
+border-color: #3B82F6;
+}
+.btn-royal:hover { background: #1E40AF; }
+.btn-amber {
+background: var(--burnt-amber);
+color: #FFFFFF;
+border-color: #F59E0B;
+}
+.btn-amber:hover { background: #B45309; }
+.btn-emerald {
+background: var(--emerald);
+color: #FFFFFF;
+border-color: #10B981;
+}
+.btn-emerald:hover { background: #065F46; }
+.btn-active-pill {
+background: #38BDF8 !important;
+color: #0F172A !important;
+border-color: #BAE6FD !important;
+}
+.workspace {
+max-width: 1680px;
+margin: 0 auto;
+padding: 16px 18px 32px;
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+.alert-banner {
+display: none;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+padding: 11px 16px;
+border-radius: var(--radius-md);
+font-size: 0.88rem;
+font-weight: 800;
+border: 2px solid;
+}
+.alert-banner.show { display: flex; }
+.alert-warn {
+background: var(--burnt-amber-bg);
+color: #92400E;
+border-color: var(--burnt-amber);
+}
+.alert-danger {
+background: var(--crimson-bg);
+color: #991B1B;
+border-color: var(--crimson);
+}
+.panel {
+background: var(--bg-card);
+border: 2px solid var(--border-card);
+border-radius: var(--radius-lg);
+padding: 16px 18px;
+box-shadow: var(--shadow-card);
+}
+.panel-dark {
+background: var(--bg-instrument);
+color: #F8FAFC;
+border: 2px solid #334155;
+border-radius: var(--radius-lg);
+padding: 16px 18px;
+box-shadow: 0 8px 22px rgba(2, 6, 23, 0.22);
+}
+.panel-header {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+margin-bottom: 14px;
+padding-bottom: 10px;
+border-bottom: 2px solid var(--border-light);
+}
+.panel-dark .panel-header {
+border-bottom-color: #1E293B;
+}
+.panel-title {
+margin: 0;
+font-size: 1.05rem;
+font-weight: 900;
+color: var(--text-primary);
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.panel-dark .panel-title {
+color: #FFFFFF;
+}
+.pill {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+padding: 3px 9px;
+border-radius: 999px;
+font-size: 0.72rem;
+font-weight: 900;
+border: 1.5px solid;
+white-space: nowrap;
+}
+.pill-blue { background: var(--royal-blue-bg); color: var(--royal-blue); border-color: var(--royal-blue); }
+.pill-green { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald); }
+.pill-amber { background: var(--burnt-amber-bg); color: #B45309; border-color: var(--burnt-amber); }
+.pill-red { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson); }
+.pill-dark-cyan { background: #0C4A6E; color: #38BDF8; border-color: #38BDF8; }
+.pill-dark-amber { background: #451A03; color: #FBBF24; border-color: #F59E0B; }
+.pill-dark-green { background: #064E3B; color: #34D399; border-color: #10B981; }
+.pill-dark-red { background: #450A0A; color: #F87171; border-color: #EF4444; }
+.tcpip-grid {
+display: grid;
+grid-template-columns: 1fr 1.15fr 1fr;
+gap: 14px;
+align-items: stretch;
+}
+.host-box {
+background: var(--bg-subtle);
+border: 2px solid var(--border-bold);
+border-radius: var(--radius-md);
+padding: 12px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.host-title {
+display: flex;
+align-items: center;
+justify-content: space-between;
+font-size: 0.85rem;
+font-weight: 900;
+color: var(--text-primary);
+padding-bottom: 6px;
+border-bottom: 1.5px solid var(--border-light);
+}
+.layer-btn {
+width: 100%;
+text-align: left;
+padding: 9px 11px;
+border-radius: var(--radius-sm);
+border: 2px solid var(--border-light);
+background: #FFFFFF;
+cursor: pointer;
+transition: all 0.12s ease;
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.layer-btn:hover {
+border-color: var(--royal-blue);
+background: #F0F7FF;
+}
+.layer-btn.selected {
+border-color: var(--royal-blue);
+background: var(--royal-blue-bg);
+box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+}
+.layer-btn.active-tx {
+border-color: var(--emerald);
+background: var(--emerald-bg);
+}
+.layer-btn.active-err {
+border-color: var(--crimson);
+background: var(--crimson-bg);
+}
+.layer-name {
+font-size: 0.82rem;
+font-weight: 900;
+color: var(--text-primary);
+display: flex;
+justify-content: space-between;
+}
+.layer-desc {
+font-size: 0.74rem;
+font-weight: 600;
+color: var(--text-muted);
+font-family: var(--font-mono);
+}
+.transit-center {
+background: var(--bg-subtle);
+border: 2px solid var(--border-bold);
+border-radius: var(--radius-md);
+padding: 12px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+gap: 10px;
+}
+.packet-track {
+position: relative;
+height: 68px;
+background: #FFFFFF;
+border: 2px solid var(--border-mid);
+border-radius: var(--radius-md);
+overflow: hidden;
+display: flex;
+align-items: center;
+}
+.packet-wire-line {
+position: absolute;
+left: 10px;
+right: 10px;
+height: 4px;
+background: #CBD5E1;
+border-radius: 2px;
+}
+.packet-chip {
+position: absolute;
+top: 50%;
+transform: translate(-50%, -50%);
+padding: 5px 10px;
+border-radius: 6px;
+font-family: var(--font-mono);
+font-size: 0.74rem;
+font-weight: 900;
+color: #FFFFFF;
+white-space: nowrap;
+box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+z-index: 2;
+}
+.inspector-box {
+background: var(--bg-instrument-deep);
+color: #E2E8F0;
+border: 2px solid #334155;
+border-radius: var(--radius-md);
+padding: 10px 12px;
+font-family: var(--font-mono);
+font-size: 0.76rem;
+}
+.byte-stream {
+display: flex;
+flex-wrap: wrap;
+gap: 4px;
+margin-top: 8px;
+max-height: 112px;
+overflow-y: auto;
+}
+.byte-pill {
+padding: 2px 5px;
+border-radius: 4px;
+background: #1E293B;
+color: #CBD5E1;
+border: 1px solid #334155;
+font-weight: 700;
+}
+.byte-pill.hl-app { background: #1E3A8A; color: #93C5FD; border-color: #3B82F6; }
+.byte-pill.hl-tcp { background: #064E3B; color: #6EE7B7; border-color: #10B981; }
+.byte-pill.hl-ip  { background: #4C1D95; color: #DDD6FE; border-color: #8B5CF6; }
+.byte-pill.hl-eth { background: #78350F; color: #FDE68A; border-color: #F59E0B; }
+.canvas-box {
+position: relative;
+width: 100%;
+background: #FFFFFF;
+border: 2px solid var(--border-bold);
+border-radius: var(--radius-md);
+overflow: hidden;
+}
+.cable-canvas-box { height: 375px; }
+canvas {
+display: block;
+width: 100%;
+height: 100%;
+}
+.schematic-box {
+display: none;
+width: 100%;
+background: #FFFFFF;
+border: 2px solid var(--border-bold);
+border-radius: var(--radius-md);
+padding: 14px;
+}
+.schematic-box.show { display: block; }
+.poe-controls-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 10px;
+margin-bottom: 14px;
+}
+.handshake-bar {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 10px;
+margin-bottom: 14px;
+}
+.hs-step {
+background: #1E293B;
+border: 2px solid #334155;
+border-radius: var(--radius-md);
+padding: 8px 12px;
+font-size: 0.78rem;
+font-weight: 800;
+color: #94A3B8;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+.hs-step.hs-active {
+background: #451A03;
+border-color: #F59E0B;
+color: #FDE68A;
+box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+}
+.hs-step.hs-done {
+background: #064E3B;
+border-color: #10B981;
+color: #A7F3D0;
+}
+.hs-step.hs-trip {
+background: #450A0A;
+border-color: #EF4444;
+color: #FECACA;
+}
+.poe-metrics-grid {
+display: grid;
+grid-template-columns: repeat(7, 1fr);
+gap: 8px;
+}
+.metric-card {
+background: var(--bg-instrument-deep);
+border: 2px solid #334155;
+border-radius: var(--radius-md);
+padding: 10px 8px;
+text-align: center;
+box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.metric-lbl {
+font-size: 0.66rem;
+font-weight: 800;
+text-transform: uppercase;
+color: #94A3B8;
+letter-spacing: 0.04em;
+}
+.metric-val {
+font-family: var(--font-mono);
+font-size: 1.08rem;
+font-weight: 900;
+color: #F8FAFC;
+margin-top: 4px;
+}
+.bottom-grid {
+display: grid;
+grid-template-columns: 1.25fr 1fr;
+gap: 16px;
+}
+.scope-bezel {
+background: var(--bg-instrument-deep);
+border: 3px solid #334155;
+border-radius: 10px;
+padding: 10px;
+box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+}
+.scope-canvas-box {
+height: 300px;
+background: #0B1120;
+border: 1.5px solid #334155;
+border-radius: 6px;
+overflow: hidden;
+}
+.fault-grid {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 8px;
+margin-bottom: 14px;
+}
+.fault-btn {
+padding: 9px 10px;
+border-radius: var(--radius-md);
+border: 2px solid #334155;
+background: #1E293B;
+color: #E2E8F0;
+font-size: 0.8rem;
+font-weight: 800;
+cursor: pointer;
+text-align: left;
+transition: all 0.12s ease;
+}
+.fault-btn:hover { background: #334155; }
+.fault-btn.selected {
+background: #DC2626;
+border-color: #FCA5A5;
+color: #FFFFFF;
+box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+}
+.fault-btn.selected-normal {
+background: #047857;
+border-color: #6EE7B7;
+color: #FFFFFF;
+}
+.tester-unit {
+background: var(--bg-tester);
+border: 3px solid #334155;
+border-radius: 12px;
+padding: 14px 16px;
+color: #F8FAFC;
+box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.led-row {
+display: grid;
+grid-template-columns: repeat(8, 1fr);
+gap: 6px;
+margin-top: 6px;
+}
+.led-cell {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+font-family: var(--font-mono);
+font-size: 0.78rem;
+font-weight: 900;
+color: #CBD5E1;
+}
+.led {
+width: 22px;
+height: 22px;
+border-radius: 50%;
+background: #1F2937;
+border: 2px solid #475569;
+transition: background 0.08s ease, box-shadow 0.08s ease;
+}
+.led-green { background: #10B981; border-color: #6EE7B7; box-shadow: 0 0 12px rgba(52, 211, 153, 0.9); }
+.led-amber { background: #F59E0B; border-color: #FDE68A; box-shadow: 0 0 12px rgba(251, 191, 36, 0.9); }
+.led-red   { background: #EF4444; border-color: #FCA5A5; box-shadow: 0 0 12px rgba(248, 113, 113, 0.95); }
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(2, 6, 23, 0.72);
+z-index: 100;
+display: none;
+align-items: center;
+justify-content: center;
+padding: 18px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+background: #FFFFFF;
+color: var(--text-primary);
+border: 3px solid var(--border-bold);
+border-radius: var(--radius-lg);
+max-width: 860px;
+width: 100%;
+max-height: 90vh;
+overflow-y: auto;
+padding: 22px 26px;
+box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+}
+.guide-table {
+width: 100%;
+border-collapse: collapse;
+margin: 12px 0;
+font-size: 0.84rem;
+}
+.guide-table th, .guide-table td {
+border: 1.5px solid var(--border-bold);
+padding: 7px 10px;
+text-align: left;
+}
+.guide-table th {
+background: #0F172A;
+color: #FFFFFF;
+}
+.device-selector-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 12px;
+margin-bottom: 14px;
+}
+.device-mode-btn {
+padding: 14px 16px;
+border-radius: var(--radius-md);
+border: 2.5px solid var(--border-bold);
+background: #FFFFFF;
+color: var(--text-primary);
+text-align: left;
+cursor: pointer;
+transition: all 0.14s ease;
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+.device-mode-btn:hover {
+background: #F1F5F9;
+transform: translateY(-1px);
+}
+.device-mode-btn.active-hub {
+background: #FEF3C7;
+border-color: #D97706;
+box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+}
+.device-mode-btn.active-switch {
+background: #D1FAE5;
+border-color: #047857;
+box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.2);
+}
+.device-mode-btn.active-router {
+background: #DBEAFE;
+border-color: #1D4ED8;
+box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.2);
+}
+.analogy-banner {
+padding: 12px 16px;
+border-radius: var(--radius-md);
+border: 2px solid var(--border-bold);
+background: #0F172A;
+color: #F8FAFC;
+font-size: 0.9rem;
+font-weight: 700;
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 14px;
+}
+.topo-controls-bar {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 10px;
+padding: 12px;
+background: #0F172A;
+border: 2px solid #334155;
+border-radius: var(--radius-md);
+margin-bottom: 14px;
+}
+.topo-split-grid {
+display: grid;
+grid-template-columns: 1.45fr 1fr;
+gap: 16px;
+align-items: stretch;
+}
+.topo-canvas-box {
+height: 455px;
+background: #FFFFFF;
+border: 2px solid var(--border-bold);
+border-radius: var(--radius-md);
+overflow: hidden;
+}
+.hw-table {
+width: 100%;
+border-collapse: collapse;
+font-family: var(--font-mono);
+font-size: 0.78rem;
+margin-bottom: 12px;
+}
+.hw-table th, .hw-table td {
+border: 1px solid #334155;
+padding: 7px 8px;
+text-align: left;
+}
+.hw-table th {
+background: #1E293B;
+color: #94A3B8;
+text-transform: uppercase;
+font-size: 0.7rem;
+letter-spacing: 0.04em;
+}
+.hw-table td {
+color: #F8FAFC;
+font-weight: 700;
+}
+.hw-table tr.row-hl td {
+background: rgba(56, 189, 248, 0.22);
+color: #38BDF8;
+}
+.event-log-box {
+background: #0B1120;
+border: 1.5px solid #334155;
+border-radius: var(--radius-sm);
+padding: 10px;
+height: 205px;
+overflow-y: auto;
+font-family: var(--font-mono);
+font-size: 0.75rem;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+.log-entry {
+padding: 5px 8px;
+border-radius: 4px;
+background: #1E293B;
+border-left: 3px solid #38BDF8;
+color: #E2E8F0;
+line-height: 1.35;
+}
+.log-entry.log-warn { border-left-color: #F59E0B; color: #FDE68A; }
+.log-entry.log-err  { border-left-color: #EF4444; color: #FECACA; }
+.log-entry.log-ok   { border-left-color: #10B981; color: #A7F3D0; }
+.quiz-progress-track {
+width: 100%;
+height: 12px;
+background: #CBD5E1;
+border-radius: 999px;
+overflow: hidden;
+border: 1.5px solid var(--border-bold);
+margin-bottom: 16px;
+}
+.quiz-progress-fill {
+height: 100%;
+background: linear-gradient(90deg, #1D4ED8 0%, #047857 100%);
+transition: width 0.25s ease;
+}
+.quiz-question-text {
+font-size: 1.25rem;
+font-weight: 900;
+color: var(--text-primary);
+margin: 0 0 16px;
+line-height: 1.38;
+}
+.quiz-options-grid {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+margin-bottom: 16px;
+}
+.quiz-opt-btn {
+display: flex;
+align-items: flex-start;
+gap: 12px;
+padding: 14px 16px;
+border-radius: var(--radius-md);
+border: 2.5px solid var(--border-bold);
+background: #FFFFFF;
+color: var(--text-primary);
+font-size: 0.96rem;
+font-weight: 800;
+text-align: left;
+cursor: pointer;
+transition: all 0.12s ease;
+}
+.quiz-opt-btn:hover:not(:disabled) {
+background: #EFF6FF;
+border-color: var(--royal-blue);
+}
+.quiz-opt-btn:disabled { cursor: default; }
+.quiz-opt-btn.opt-correct {
+background: #D1FAE5;
+border-color: #047857;
+color: #064E3B;
+}
+.quiz-opt-btn.opt-wrong {
+background: #FEE2E2;
+border-color: #DC2626;
+color: #7F1D1D;
+}
+.quiz-letter {
+width: 30px;
+height: 30px;
+border-radius: 6px;
+background: #0F172A;
+color: #FFFFFF;
+font-family: var(--font-mono);
+font-weight: 900;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+.quiz-explanation {
+display: none;
+padding: 14px 16px;
+border-radius: var(--radius-md);
+background: #FEF3C7;
+border: 2px solid #D97706;
+color: #78350F;
+font-size: 0.94rem;
+font-weight: 700;
+margin-bottom: 16px;
+line-height: 1.45;
+}
+.quiz-explanation.show { display: block; }
+.quiz-summary-card {
+text-align: center;
+padding: 26px 20px;
+background: #0F172A;
+color: #F8FAFC;
+border: 3px solid #38BDF8;
+border-radius: var(--radius-lg);
+}
+@media (max-width: 1180px) {
+.tcpip-grid { grid-template-columns: 1fr; }
+.poe-metrics-grid { grid-template-columns: repeat(4, 1fr); }
+.bottom-grid { grid-template-columns: 1fr; }
+.topo-split-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+.device-selector-grid { grid-template-columns: 1fr; }
+.quiz-options-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+.poe-metrics-grid { grid-template-columns: repeat(2, 1fr); }
+.handshake-bar { grid-template-columns: 1fr; }
+.fault-grid { grid-template-columns: 1fr; }
+}
+@media print {
+body * { visibility: hidden; }
+#guideModal, #guideModal * { visibility: visible; }
+#guideModal { position: absolute; inset: 0; background: #FFF; padding: 0; }
+.no-print { display: none !important; }
+}
+:root{
+--hl-navy:#0F233A; --hl-navy-700:#163150; --hl-gold:#C9A24B; --hl-gold-600:#B58E39;
+--hl-gold-soft:#FBF6EA; --hl-gold-ink:#7A5C14; --hl-olive:#5A6754; --hl-olive-soft:#EEF1EC;
+--hl-silver:#C7CDD4; --hl-stone:#F6F7F8; --hl-ink:#232B33; --hl-muted:#46515C;
+--bg:#F6F7F8!important; --bg-page:#F6F7F8!important; --card:#FFFFFF!important; --surface:#FFFFFF!important;
+--surface-2:#F0F2F5!important; --surface-3:#E3E7EB!important; --subtle:#F6F7F8!important;
+--border:#C7CDD4!important; --line:#C7CDD4!important; --ink:#232B33!important; --muted:#46515C!important;
+--inst:#0F233A!important; --inst2:#F6F7F8!important; --accent:#0F233A!important;
+--sky:#0F233A!important; --green:#2F3B2A!important; --amber:#7A5C14!important; --red:#8A1C12!important;
+--card2:#F0F2F5!important; --line2:#C7CDD4!important; --text:#232B33!important; --blue:#0369A1!important; --input:#FFFFFF!important;
+}
+html[data-scale="1"]{font-size:14.5px}
+html[data-scale="2"]{font-size:16px}
+html[data-scale="3"]{font-size:18px}
+body{background:#F6F7F8!important;color:#232B33!important}
+#cbt-bar{display:none!important}
+.topbar{position:static!important;top:auto!important;z-index:1!important;background:#FFFFFF!important;color:#0F233A!important;border-bottom:1.5px solid #C7CDD4!important;box-shadow:none!important;padding:9px 16px!important}
+.topbar .title,.topbar .brand-title,.topbar h1,.topbar h2{color:#0F233A!important}
+.topbar .badge,.topbar .sub,.topbar .brand-sub{background:#EEF1EC!important;color:#2F3B2A!important;border:1px solid #B9C6B2!important}
+.topbar .btn,.topbar button{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.topbar .btn:hover,.topbar button:hover{background:#FBF6EA!important;border-color:#C9A24B!important}
+.topbar .btn-sky{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.topbar .btn-green{background:#5A6754!important;color:#FFFFFF!important;border-color:#5A6754!important}
+.eev-canvas-bar{position:sticky;top:0;z-index:99990;background:#0F233A;color:#FFFFFF;border-bottom:3px solid #C9A24B;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;box-shadow:0 4px 16px rgba(15,35,58,.18)}
+.eev-cb-l,.eev-cb-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.eev-cb-badge{background:#C9A24B;color:#0F233A;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.eev-cb-title{font-weight:700;font-size:13px;color:#FFFFFF}
+.eev-cb-btn{background:#163150;color:#FFFFFF;border:1px solid rgba(199,205,212,.45);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:system-ui,sans-serif;min-height:30px}
+.eev-cb-btn:hover{background:#21436A}
+.eev-cb-hw{background:#C9A24B;border-color:#B58E39;color:#0F233A}
+.eev-cb-hw:hover{background:#B58E39}
+.eev-cb-check{background:#C9A24B;border-color:#B58E39;color:#0F233A;font-weight:800}
+.eev-cb-check:hover{background:#B58E39}
+.eev-cb-check.dirty{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-scale{display:inline-flex;background:#163150;border:1px solid rgba(199,205,212,.4);border-radius:7px;padding:2px;gap:2px}
+.eev-scale button{border:0;background:transparent;color:#E3E7EB;font-weight:700;font-size:11px;padding:3px 7px;border-radius:5px;cursor:pointer}
+.eev-scale button.active{background:#C9A24B;color:#0F233A}
+.eev-pending{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#163150;color:#E3E7EB;border:1px solid rgba(199,205,212,.4)}
+.eev-pending.dirty{background:#FBF1D9;color:#5E4408;border-color:#C9A24B}
+.eev-pending.ok{background:#E8EEE5;color:#2F3B2A;border-color:#5A6754}
+.eev-verdict{max-width:1380px;margin:10px auto;padding:11px 15px;border-radius:10px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;border-left:5px solid #0F233A;background:#FFFFFF;color:#232B33;display:none;box-shadow:0 4px 12px rgba(15,35,58,.08)}
+.eev-verdict.show{display:block}
+.eev-verdict.pass{background:#E8EEE5;border-color:#5A6754;color:#2F3B2A}
+.eev-verdict.warn{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-verdict.fail{background:#FBE6E3;border-color:#DC2626;color:#8A1C12}
+.eev-verdict ul{margin:5px 0 0;padding-left:18px}
+.card,.panel,.box,.ctrl,.section{background:#FFFFFF!important;border-color:#C7CDD4!important;color:#232B33!important;box-shadow:0 6px 18px -10px rgba(15,35,58,.08)}
+.card h2,.card h3,h1,h2,h3{color:#0F233A}
+.inst-box{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.inst-box *{color:#0F233A}
+.form .title{background:#0F233A!important;color:#FFFFFF!important;border-bottom:2px solid #C9A24B!important;letter-spacing:.04em}
+.path-card{background:#FFFFFF!important;border:1.5px solid #C7CDD4!important;color:#0F233A!important}
+.path-card strong,.path-card div,.path-card span{color:#0F233A}
+.path-card select{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.path-card .btn{background:#0F233A!important;color:#FFFFFF!important;border:1px solid #0F233A!important}
+.path-card .btn-red{background:#B91C1C!important;color:#FFFFFF!important;border-color:#991B1B!important}
+.pill-ok{background:#E8EEE5!important;color:#2F3B2A!important;border:1px solid #5A6754!important}
+.pill-bad{background:#FBE6E3!important;color:#8A1C12!important;border:1px solid #DC2626!important}
+.pill-warn{background:#FBF1D9!important;color:#5E4408!important;border:1px solid #C9A24B!important}
+.probe-btn{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.probe-btn:hover{background:#FBF6EA!important;border-color:#C9A24B!important;color:#0F233A!important}
+input,select,textarea{background:#FFFFFF;color:#0F233A;border-color:#C7CDD4}
+.tab-btn.active,.pill.active,.sensor-pill.active{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.mission-item{background:#F6F7F8!important;color:#232B33!important;border-color:#C7CDD4!important}
+.mission-item.done{background:#E8EEE5!important;color:#2F3B2A!important;border-color:#5A6754!important}
+details.eev-hw{max-width:1380px;margin:16px auto;background:#FFFFFF;color:#232B33;border:1.5px solid #C7CDD4;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px -12px rgba(15,35,58,.12);font-family:system-ui,-apple-system,sans-serif}
+details.eev-hw>summary{list-style:none;cursor:pointer;padding:11px 16px;background:linear-gradient(90deg,#0F233A,#163150);color:#FFFFFF;border-bottom:2px solid #C9A24B;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+details.eev-hw>summary::-webkit-details-marker{display:none}
+details.eev-hw>summary::after{content:"▼ Hide";font-size:11.5px;color:#E5C982}
+details.eev-hw:not([open])>summary::after{content:"▶ Show"}
+.eev-hw-body{padding:14px 16px;display:grid;grid-template-columns:1fr 1.18fr;gap:14px;align-items:start}
+@media(max-width:860px){.eev-hw-body{grid-template-columns:1fr}}
+.eev-photo-box{background:#F6F7F8;border:1px solid #C7CDD4;border-radius:10px;padding:8px;text-align:center}
+.eev-photo-box img{width:100%;height:auto;max-height:270px;object-fit:cover;border-radius:7px;cursor:zoom-in;display:block;border:1px solid #C7CDD4}
+.eev-photo-box .eev-art-svg{width:100%;height:auto;border-radius:7px;display:block;border:1.5px solid #C7CDD4;background:#F8FAFC}
+.eev-cap{font-size:11.5px;color:#46515C;margin-top:6px}
+.eev-wire-svg{width:100%;height:auto;background:#F8FAFC;border:1.5px solid #C7CDD4;border-radius:9px;display:block}
+.eev-art-svg rect[fill="#0F172A"],.eev-art-svg rect[fill="#020617"],.eev-wire-svg rect[fill="#1E293B"]{fill:#FFFFFF!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#14532D"]{fill:#EEF1EC!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#334155"]{fill:#E3E7EB!important;stroke:#46515C!important}
+.eev-art-svg rect[fill="#475569"]{fill:#CBD5E1!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#065F46"]{fill:#E8EEE5!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#7F1D1D"]{fill:#FBE6E3!important;stroke:#8A1C12!important}
+.eev-art-svg circle[fill="#020617"]{fill:#E3E7EB!important;stroke:#0F233A!important}
+.eev-art-svg circle[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg text[fill="#E2E8F0"],.eev-art-svg text[fill="#CBD5E1"],.eev-art-svg text[fill="#94A3B8"],.eev-art-svg text[fill="#F8FAFC"],.eev-art-svg text[fill="#7DD3FC"],.eev-art-svg text[fill="#38BDF8"],.eev-art-svg text[fill="#93C5FD"],.eev-art-svg text[fill="#BBF7D0"],.eev-art-svg text[fill="#ECFDF5"],.eev-wire-svg text[fill="#E2E8F0"],.eev-wire-svg text[fill="#CBD5E1"],.eev-wire-svg text[fill="#94A3B8"],.eev-wire-svg text[fill="#7DD3FC"],.eev-wire-svg text[fill="#F8FAFC"]{fill:#0F233A!important}
+.eev-art-svg text[fill="#FDE68A"],.eev-art-svg text[fill="#FDBA74"],.eev-wire-svg text[fill="#FDE68A"]{fill:#7A5C14!important}
+.eev-art-svg text[fill="#86EFAC"],.eev-art-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#86EFAC"],.eev-wire-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#34D399"]{fill:#2F3B2A!important}
+.eev-art-svg text[fill="#FCA5A5"],.eev-art-svg text[fill="#FEF2F2"],.eev-wire-svg text[fill="#FCA5A5"],.eev-wire-svg text[fill="#EF4444"]{fill:#8A1C12!important}
+.eev-art-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#A855F7"]{fill:#4C1D95!important}
+.eev-wire-svg line[stroke="#FACC15"]{stroke:#B45309!important}
+.eev-wire-svg line[stroke="#F8FAFC"]{stroke:#475569!important}
+.eev-wire-svg line[stroke="#CBD5E1"]{stroke:#475569!important}
+.eev-steps{margin:9px 0;padding-left:18px;font-size:12.5px;line-height:1.48;color:#232B33}
+.eev-steps li{margin-bottom:4px}
+.eev-warn{background:#FBF1D9;border-left:4px solid #C9A24B;color:#5E4408;padding:8px 11px;border-radius:0 7px 7px 0;font-size:12px;line-height:1.42}
+.eev-modal{position:fixed;inset:0;z-index:99995;background:rgba(15,35,58,.72);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}
+.eev-modal.open{display:flex}
+.eev-mcard{background:#FFFFFF;color:#232B33;border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid #0F233A;box-shadow:0 24px 60px rgba(15,35,58,.35)}
+.eev-mhd{background:#0F233A;color:#FFFFFF;border-bottom:2px solid #C9A24B;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.eev-mbd{padding:16px;font-size:13.5px;line-height:1.5}
+.eev-gstep{border-left:4px solid #C9A24B;background:#FBF6EA;padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:8px;font-size:13px;color:#232B33}
+table.eev-ws{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+table.eev-ws th,table.eev-ws td{border:1px solid #C7CDD4;padding:6px 8px;text-align:left}
+table.eev-ws th{background:#F6F7F8;color:#0F233A;font-size:11px;text-transform:uppercase}
+table.eev-ws input{width:100%;padding:4px 6px;border:1px solid #C7CDD4;border-radius:4px;font-family:monospace}
+#eev-lb{position:fixed;inset:0;z-index:99999;background:rgba(15,35,58,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:18px}
+#eev-lb.open{display:flex}
+#eev-lb img{max-width:94vw;max-height:82vh;border-radius:10px;border:3px solid #C9A24B}
+#eev-lb-cap{color:#FFFFFF;font-size:14px;font-weight:600;text-align:center;max-width:72ch}
+#eev-lb button{position:absolute;top:14px;right:18px;background:#C9A24B;color:#0F233A;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+.hub-btn,.cbt-hub-link{display:none!important}
+@media print{
+.eev-canvas-bar,details.eev-hw,#eev-lb,.eev-no-print{display:none!important}
+.eev-modal.open{position:static;background:#fff;display:block;padding:0}
+.eev-mcard{border:0;max-width:none;max-height:none;box-shadow:none}
+}</style>
+</head>
+<body>
+<div class="eev-canvas-bar">
+<div class="eev-cb-l">
+<span class="eev-cb-badge">Week 6 · Lab 1 of 3</span>
+<span class="eev-cb-title">Cat6, TCP/IP & PoE Network Lab</span>
+</div>
+<div class="eev-cb-r">
+<span class="eev-scale" role="group" aria-label="Text size">
+<button type="button" onclick="eevSetScale(1)">A</button>
+<button type="button" class="active" onclick="eevSetScale(2)">A+</button>
+<button type="button" onclick="eevSetScale(3)">A++</button>
+</span>
+<span class="eev-pending ok" id="eev-pending">✓ Ready to check</span>
+<button type="button" class="eev-cb-btn eev-cb-check" id="eev-check-btn" onclick="eevRunCheck()">▶ Check Changes / Test</button>
+<button type="button" class="eev-cb-btn" onclick="eevOpenModal('eev-guide-modal')">Methodology</button>
+<button type="button" class="eev-cb-btn" onclick="if(typeof window.cbtOpenTicket==='function')window.cbtOpenTicket();else eevOpenModal('eev-ws-modal')">Bench Delta / Ticket</button>
+</div>
+</div>
+<div class="eev-verdict" id="eev-verdict"></div>
+<style id="cbt-suite-bar-style">#cbt-bar{position:sticky;top:0;z-index:99999;background:#0F172A;color:#F8FAFC;border-bottom:2px solid #0EA5E9;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.25)}
+#cbt-bar .cbt-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#cbt-bar .cbt-hub-link{color:#38BDF8;text-decoration:none;font-weight:700;padding:4px 10px;border:1px solid rgba(56,189,248,0.4);border-radius:6px;background:rgba(14,165,233,0.12)}
+#cbt-bar .cbt-hub-link:hover{background:rgba(14,165,233,0.25)}
+#cbt-bar .cbt-badge{background:#1E293B;color:#94A3B8;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid #334155}
+#cbt-bar .cbt-title{font-weight:700;color:#F1F5F9;font-size:13px}
+#cbt-bar .cbt-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cbt-bar button{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
+#cbt-bar button:hover{background:#334155}
+#cbt-bar button.cbt-btn-primary{background:#0284C7;border-color:#38BDF8;color:#fff}
+#cbt-bar button.cbt-btn-done{background:#059669;border-color:#34D399;color:#fff}
+body.cbt-projector-on{zoom:1.15}
+#cbt-ticket-modal{position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,0.75);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#cbt-ticket-modal.open{display:flex}
+.cbt-modal-card{background:#FFFFFF;color:#0F172A;max-width:560px;width:100%;border-radius:12px;border:2px solid #0F172A;box-shadow:0 20px 50px rgba(0,0,0,0.45);overflow:hidden}
+.cbt-modal-hd{background:#0F172A;color:#F8FAFC;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.cbt-modal-bd{padding:18px}
+.cbt-modal-bd label.cbt-chk{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:13px;background:#F8FAFC}
+.cbt-modal-bd input[type=text]{width:100%;padding:8px 10px;border:1px solid #94A3B8;border-radius:6px;font-size:14px;margin:4px 0 12px}
+.cbt-ticket-stamp{background:#ECFDF5;border:1px solid #10B981;color:#065F46;padding:10px 12px;border-radius:8px;font-size:12px;margin-top:10px;display:none}
+@media print{#cbt-bar{display:none}#cbt-ticket-modal.open{position:static;background:#fff}}</style>
+<div id="cbt-bar">
+<div class="cbt-left">
+<a class="cbt-hub-link" href="#top" onclick="return false;">← EEV1230 Hub</a>
+<span class="cbt-badge">Week 5 · Class 2</span>
+<span class="cbt-title" id="cbt-bar-title">Cat6, TCP/IP, PoE & Network Devices Pro Simulator</span>
+</div>
+<div class="cbt-actions">
+<button type="button" id="cbt-lang-btn" onclick="cbtToggleLang()">EN / ES</button>
+<button type="button" id="cbt-proj-btn" onclick="cbtToggleProj()">Projector Mode</button>
+<button type="button" id="cbt-ticket-btn" class="cbt-btn-primary" onclick="cbtOpenTicket()">Bench Ticket (<span id="cbt-prog-txt">0/4</span>)</button>
+</div>
+</div>
+<div id="cbt-ticket-modal" role="dialog" aria-modal="true">
+<div class="cbt-modal-card">
+<div class="cbt-modal-hd">
+<strong id="cbt-m-hdr">EEV1230 — Bench Readiness Gate Ticket</strong>
+<button type="button" onclick="cbtCloseTicket()" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer">✕</button>
+</div>
+<div class="cbt-modal-bd">
+<div style="font-size:12px;color:#475569;margin-bottom:8px" id="cbt-m-sub">Week 5 · Class 2 · Cat6, TCP/IP, PoE & Network Devices Pro Simulator</div>
+<label style="font-size:12px;font-weight:700;color:#334155" id="cbt-m-namelbl">Student Name / Nombre del Estudiante:</label>
+<input type="text" id="cbt-student-input" placeholder="Enter full name / Ingrese nombre completo">
+<div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:6px" id="cbt-m-tasklbl">Simulator Gate Verification Tasks:</div>
+<div id="cbt-task-list"></div>
+<div id="cbt-ticket-stamp" class="cbt-ticket-stamp"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+<button type="button" onclick="window.print()" style="padding:7px 14px;border:1px solid #94A3B8;border-radius:6px;background:#F1F5F9;font-weight:600;cursor:pointer">Print / PDF</button>
+<button type="button" onclick="cbtSaveTicket()" style="padding:7px 14px;border:none;border-radius:6px;background:#0284C7;color:#fff;font-weight:700;cursor:pointer" id="cbt-m-save">Save Gate Ticket</button>
+</div>
+</div>
+</div>
+</div>
+<script id="eev-safe-storage">(function(){
+var __m = {};
+window.safeStorage = {
+getItem: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return Object.prototype.hasOwnProperty.call(__m,k) ? __m[k] : null; } },
+setItem: function(k,v){ try { window.localStorage.setItem(k, String(v)); } catch(e){ __m[k] = String(v); } },
+removeItem: function(k){ try { window.localStorage.removeItem(k); } catch(e){ delete __m[k]; } }
+};
+})();</script>
+
+<script>(function(){
+const SIM_ID = "existing_cat6_pro";
+const TITLE_EN = "Cat6, TCP/IP, PoE & Network Devices Pro Simulator";
+const TITLE_ES = "Simulador Pro de Cat6, TCP/IP, PoE y Dispositivos de Red";
+const TASKS_EN = ["Trace TCP/IP encapsulation & compare Cat6 (23 AWG) vs Cat5e PoE voltage drop", "Observe EMI common-mode noise rejection on the Differential Oscilloscope", "Inject and detect RJ45 split-pair / open / short faults on the Cable Tester", "Compare Hub vs Switch vs Router traffic isolation & pass Classroom Quiz"];
+const TASKS_ES = ["Rastrear encapsulaci\u00f3n TCP/IP y comparar ca\u00edda de voltaje PoE Cat6 vs Cat5e", "Observar rechazo de ruido EMI en el Osciloscopio Diferencial", "Inyectar y detectar fallas RJ45 (par dividido/abierto/corto) en el probador", "Comparar Hub vs Switch vs Router y aprobar el Quiz de Clase"];
+let lang = safeStorage.getItem('eev1230_lang') || 'en';
+let checked = new Array(TASKS_EN.length).fill(false);
+function loadState(){
+const nameEl = document.getElementById('cbt-student-input');
+if(nameEl) nameEl.value = safeStorage.getItem('eev1230_student_name') || '';
+try{
+const prog = JSON.parse(safeStorage.getItem('eev1230_progress_v1') || '{}');
+if(prog[SIM_ID] && Array.isArray(prog[SIM_ID].checks)){
+checked = prog[SIM_ID].checks.slice(0, TASKS_EN.length);
+}
+}catch(e){}
+renderTasks();
+updateBadge();
+}
+function renderTasks(){
+const list = document.getElementById('cbt-task-list');
+const tasks = lang === 'es' ? TASKS_ES : TASKS_EN;
+document.getElementById('cbt-bar-title').textContent = lang === 'es' ? TITLE_ES : TITLE_EN;
+document.getElementById('cbt-m-hdr').textContent = lang === 'es' ? 'EEV1230 — Pase de Preparación para Laboratorio' : 'EEV1230 — Bench Readiness Gate Ticket';
+document.getElementById('cbt-m-save').textContent = lang === 'es' ? 'Guardar Pase' : 'Save Gate Ticket';
+document.getElementById('cbt-proj-btn').textContent = lang === 'es' ? 'Modo Proyector' : 'Projector Mode';
+list.innerHTML = tasks.map((t, i) =>
+'<label class="cbt-chk"><input type="checkbox" ' + (checked[i] ? 'checked' : '') + ' onchange="window.__cbtChk(' + i + ', this.checked)"><span>' + t + '</span></label>'
+).join('');
+}
+function updateBadge(){
+const done = checked.filter(Boolean).length;
+const total = TASKS_EN.length;
+document.getElementById('cbt-prog-txt').textContent = done + '/' + total;
+const btn = document.getElementById('cbt-ticket-btn');
+if(done === total){ btn.className = 'cbt-btn-done'; } else { btn.className = 'cbt-btn-primary'; }
+const stamp = document.getElementById('cbt-ticket-stamp');
+const pct = Math.round((done/total)*100);
+if(pct >= 80){
+stamp.style.display = 'block';
+const nm = (document.getElementById('cbt-student-input').value || 'Student').trim();
+stamp.textContent = (lang==='es' ? 'APROBADO PARA LABORATORIO REAL — ' : 'CLEARED FOR REAL LAB BENCH — ') + nm + ' (' + pct + '%) · ' + new Date().toLocaleString();
+} else {
+stamp.style.display = 'none';
+}
+}
+window.__cbtChk = function(i, val){ checked[i] = val; updateBadge(); };
+window.cbtToggleLang = function(){ lang = lang === 'en' ? 'es' : 'en'; safeStorage.setItem('eev1230_lang', lang); renderTasks(); updateBadge(); };
+window.cbtToggleProj = function(){ document.body.classList.toggle('cbt-projector-on'); };
+window.cbtOpenTicket = function(){ loadState(); document.getElementById('cbt-ticket-modal').classList.add('open'); };
+window.cbtCloseTicket = function(){ document.getElementById('cbt-ticket-modal').classList.remove('open'); };
+window.cbtSaveTicket = function(){
+const nm = document.getElementById('cbt-student-input').value.trim();
+if(nm) safeStorage.setItem('eev1230_student_name', nm);
+const done = checked.filter(Boolean).length;
+const total = TASKS_EN.length;
+const score = Math.round((done/total)*100);
+let prog = {};
+try{ prog = JSON.parse(safeStorage.getItem('eev1230_progress_v1') || '{}'); }catch(e){}
+prog[SIM_ID] = {
+completed: score >= 80,
+score: score,
+tasksDone: done,
+tasksTotal: total,
+checks: checked,
+timestamp: new Date().toISOString(),
+summary: done + '/' + total + ' gate checks'
+};
+safeStorage.setItem('eev1230_progress_v1', JSON.stringify(prog));
+updateBadge();
+};
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadState);
+else loadState();
+})();</script>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="brand-row">
+<div class="brand-left">
+<div class="brand-icon" aria-hidden="true">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="3" width="16" height="12" rx="2"/>
+<path d="M8 15v5M12 15v5M16 15v5M7 7h10M7 11h10"/>
+</svg>
+</div>
+<div>
+<h1 class="brand-title">
+Cat6 Cable, TCP/IP, PoE &amp; Network Devices Simulator
+<span class="brand-badge">CBT PRO LAB · CAT6, POE &amp; NETWORKING</span>
+</h1>
+<p class="brand-sub">CBT Technology Institute · Lead Instructor: Jose Angel Espinosa · Pro Instrument Edition</p>
+</div>
+</div>
+<div class="action-row">
+<button id="btnPlayPause" class="btn btn-royal" type="button">⏸ Pause</button>
+<button id="btnStep" class="btn" type="button">⏭ Step Frame</button>
+<button id="btnTextSize" class="btn" type="button">🔍 Text: Normal</button>
+<button id="btnOpenGuide" class="btn btn-amber" type="button">📋 Student Guide</button>
+</div>
+</div>
+<nav class="tab-nav-bar" role="tablist" aria-label="Simulator Modules">
+<button class="tab-btn active" data-tab="tab-cat6" role="tab" aria-selected="true" type="button">🔌 Cat6, TCP/IP &amp; PoE Lab</button>
+<button class="tab-btn" data-tab="tab-devices" role="tab" aria-selected="false" type="button">🔀 Hub vs. Switch vs. Router</button>
+<button class="tab-btn" data-tab="tab-quiz" role="tab" aria-selected="false" type="button">📝 Classroom Quiz (10 Qs)</button>
+</nav>
+<div id="cat6ControlsStrip" class="controls-strip">
+<div class="ctrl-box">
+<span class="ctrl-label">Message</span>
+<input id="msgInput" class="ctrl-input" type="text" value="Hello CBT!" maxlength="24" />
+</div>
+<div class="ctrl-box">
+<span class="ctrl-label">Standard</span>
+<select id="phySelect" class="ctrl-select">
+<option value="100M">100BASE-TX (100 Mbps · 2 Pairs)</option>
+<option value="1G" selected>1000BASE-T (1 Gbps · 4 Pairs)</option>
+<option value="10G">10GBASE-T (10 Gbps · 4 Pairs)</option>
+</select>
+</div>
+<div class="ctrl-box">
+<span class="ctrl-label">Sim Speed</span>
+<input id="simSpeedSlider" type="range" min="0.25" max="2.5" step="0.25" value="1" style="width:82px;" />
+<span id="simSpeedLabel" style="font-family:var(--font-mono); font-weight:900; color:#38BDF8; min-width:36px;">1.0×</span>
+</div>
+<div class="ctrl-box" style="flex:1 1 250px; justify-content:space-between;">
+<span class="ctrl-label">Length</span>
+<div style="display:flex; flex-direction:column; flex:1; gap:2px; min-width:120px;">
+<input id="lengthSlider" type="range" min="1" max="100" step="1" value="35" />
+<div style="display:flex; justify-content:space-between; font-size:0.66rem; font-family:var(--font-mono); font-weight:800; color:#94A3B8;">
+<span>1 m</span>
+<span style="color:#FBBF24;">55 m (180 ft) Cat6 10G Limit</span>
+<span>100 m</span>
+</div>
+</div>
+<span id="lengthLabel" style="font-family:var(--font-mono); font-weight:900; color:#38BDF8; min-width:94px; text-align:right;">35 m (115 ft)</span>
+</div>
+<div class="ctrl-box">
+<span class="ctrl-label">Cable</span>
+<button id="btnTopGauge23" class="btn btn-active-pill" type="button" style="padding:4px 8px; font-size:0.74rem;">Cat6 23 AWG</button>
+<button id="btnTopGauge24" class="btn" type="button" style="padding:4px 8px; font-size:0.74rem;">Cat5e 24 AWG</button>
+</div>
+</div>
+</div>
+</header>
+<main class="workspace">
+<div id="tab-cat6" class="tab-panel active">
+<div id="alertBanner" class="alert-banner" role="status">
+<span id="alertText"></span>
+<span id="alertCode" class="pill pill-amber">NOTICE</span>
+</div>
+<section class="panel">
+<div class="panel-header">
+<h2 class="panel-title">
+1. TCP/IP Encapsulation &amp; Live Bitstream Inspector
+<span id="linkStatusPill" class="pill pill-green">LINK UP · 1000BASE-T</span>
+</h2>
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<span style="font-size:0.78rem; font-weight:800; color:var(--text-muted);">Inspector Format:</span>
+<button id="btnFmtHex" class="btn btn-royal" type="button" style="padding:4px 10px; font-size:0.76rem;">HEX</button>
+<button id="btnFmtBin" class="btn btn-light" type="button" style="padding:4px 10px; font-size:0.76rem;">BINARY</button>
+</div>
+</div>
+<div class="tcpip-grid">
+<div class="host-box">
+<div class="host-title">
+<span>Host A · Sender (PC / Switch)</span>
+<span class="pill pill-blue">192.168.10.10</span>
+</div>
+<button class="layer-btn selected" data-layer="app" type="button">
+<span class="layer-name"><span>4. Application Layer</span><span>DATA</span></span>
+<span class="layer-desc" id="hostAAppDesc">Payload: "Hello CBT!" (10 bytes)</span>
+</button>
+<button class="layer-btn" data-layer="tcp" type="button">
+<span class="layer-name"><span>3. Transport Layer (TCP)</span><span>SEG</span></span>
+<span class="layer-desc" id="hostATcpDesc">Src:51420 → Dst:80 | SEQ:1001</span>
+</button>
+<button class="layer-btn" data-layer="ip" type="button">
+<span class="layer-name"><span>2. Internet Layer (IPv4)</span><span>PKT</span></span>
+<span class="layer-desc">192.168.10.10 → 192.168.10.25</span>
+</button>
+<button class="layer-btn" data-layer="eth" type="button">
+<span class="layer-name"><span>1. Network Access (Ethernet)</span><span>FRM</span></span>
+<span class="layer-desc" id="hostAEthDesc">MAC + Type 0x0800 + CRC-32 FCS</span>
+</button>
+</div>
+<div class="transit-center">
+<div>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+<span style="font-size:0.78rem; font-weight:900; color:var(--text-secondary);">LIVE FRAME TRANSIT (CAT6 CHANNEL)</span>
+<span id="tcpStatsText" style="font-family:var(--font-mono); font-size:0.74rem; font-weight:800; color:var(--royal-blue);">TX: 1 | ACK: 0 | RETX: 0</span>
+</div>
+<div class="packet-track" id="packetTrack">
+<div class="packet-wire-line"></div>
+<div id="packetChip" class="packet-chip" style="left:15%; background:#1D4ED8;">TCP DATA [SEQ 1001]</div>
+</div>
+</div>
+<div class="inspector-box">
+<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:6px;">
+<span id="inspectorTitle" style="font-weight:900; color:#38BDF8;">HIGHLIGHTED: APPLICATION PAYLOAD</span>
+<span id="crcBadge" style="font-weight:900; color:#34D399;">CRC-32: VALID</span>
+</div>
+<div id="byteStream" class="byte-stream"></div>
+</div>
+</div>
+<div class="host-box">
+<div class="host-title">
+<span>Host B · Receiver (IP Cam / AP)</span>
+<span class="pill pill-green">192.168.10.25</span>
+</div>
+<button class="layer-btn" data-layer="app" type="button">
+<span class="layer-name"><span>4. Application Layer</span><span>RECV</span></span>
+<span class="layer-desc" id="hostBAppDesc">Waiting for valid frame...</span>
+</button>
+<button class="layer-btn" data-layer="tcp" type="button">
+<span class="layer-name"><span>3. Transport Layer (TCP)</span><span>ACK</span></span>
+<span class="layer-desc" id="hostBTcpDesc">Sends TCP ACK on clean receipt</span>
+</button>
+<button class="layer-btn" data-layer="ip" type="button">
+<span class="layer-name"><span>2. Internet Layer (IPv4)</span><span>CHK</span></span>
+<span class="layer-desc">Verifies Dst IP 192.168.10.25</span>
+</button>
+<button class="layer-btn" data-layer="eth" type="button">
+<span class="layer-name"><span>1. Network Access (Ethernet)</span><span>FCS</span></span>
+<span class="layer-desc" id="hostBEthDesc">Checks CRC-32 Frame Check Seq</span>
+</button>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-header">
+<h2 class="panel-title">
+2. Dual-Layer Cat6 &amp; T568B Physical Cable Visualizer
+<span class="pill pill-blue">AC Data (Blue)</span>
+<span class="pill pill-amber">PoE DC (Amber)</span>
+</h2>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button id="btnViewCable" class="btn btn-royal" type="button" style="padding:5px 11px; font-size:0.78rem;">Cable Cutaway View</button>
+<button id="btnViewSchematic" class="btn btn-light" type="button" style="padding:5px 11px; font-size:0.78rem;">⚡ Phantom Power Transformer Schematic</button>
+</div>
+</div>
+<div id="cableCanvasWrap" class="canvas-box cable-canvas-box">
+<canvas id="cableCanvas"></canvas>
+</div>
+<div id="schematicWrap" class="schematic-box">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+<strong style="font-size:0.95rem; color:var(--text-primary);">How AC Network Data &amp; 48V–54V DC PoE Share the Same Copper Pair</strong>
+<span class="pill pill-amber">Phantom Power · Center-Tapped Isolation Transformers</span>
+</div>
+<svg viewBox="0 0 920 265" style="width:100%; height:auto; display:block; background:#F8FAFC; border:1.5px solid #CBD5E1; border-radius:8px;">
+<rect x="20" y="25" width="210" height="215" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+<text x="125" y="48" text-anchor="middle" font-weight="900" font-size="13" fill="#0F172A">HOST A · PSE (PoE Switch)</text>
+<rect x="38" y="65" width="82" height="58" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+<text x="79" y="90" text-anchor="middle" font-weight="900" font-size="11" fill="#1D4ED8">Ethernet</text>
+<text x="79" y="106" text-anchor="middle" font-weight="800" font-size="10" fill="#1E40AF">AC PHY TX/RX</text>
+<path d="M120 78 H148 M120 110 H148" stroke="#1D4ED8" stroke-width="2.5"/>
+<path d="M148 74 C158 74 158 84 148 84 C158 84 158 94 148 94 C158 94 158 104 148 104 C158 104 158 114 148 114" fill="none" stroke="#1D4ED8" stroke-width="2.5"/>
+<line x1="164" y1="68" x2="164" y2="120" stroke="#0F172A" stroke-width="2.5"/>
+<line x1="170" y1="68" x2="170" y2="120" stroke="#0F172A" stroke-width="2.5"/>
+<path d="M186 74 C176 74 176 84 186 84 C176 84 176 94 186 94 C176 94 176 104 186 104 C176 104 176 114 186 114" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+<circle cx="180" cy="94" r="4" fill="#D97706"/>
+<path d="M180 94 V178 H125" fill="none" stroke="#D97706" stroke-width="3"/>
+<rect x="38" y="156" width="90" height="44" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+<text x="83" y="176" text-anchor="middle" font-weight="900" font-size="11" fill="#B45309">+54V DC PSE</text>
+<text x="83" y="191" text-anchor="middle" font-weight="800" font-size="10" fill="#92400E">Center-Tap Feed</text>
+<path d="M186 74 H734" stroke="#EA580C" stroke-width="3.5"/>
+<path d="M186 114 H734" stroke="#F97316" stroke-width="3.5" stroke-dasharray="10 6"/>
+<text x="460" y="64" text-anchor="middle" font-weight="900" font-size="12" fill="#0F172A">Cat6 Twisted Pair (e.g., Pair 2: Pins 1 &amp; 2)</text>
+<rect x="310" y="81" width="300" height="26" rx="5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+<text x="460" y="98" text-anchor="middle" font-weight="900" font-size="11" fill="#1D4ED8">AC Data (Differential V_A − V_B) + DC (+54V Common-Mode)</text>
+<rect x="275" y="162" width="370" height="58" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+<text x="460" y="184" text-anchor="middle" font-weight="900" font-size="12" fill="#92400E">Why Zero Interference?</text>
+<text x="460" y="201" text-anchor="middle" font-weight="700" font-size="11" fill="#78350F">1. DC splits equally on Wire A &amp; Wire B → magnetic flux cancels in transformer core.</text>
+<text x="460" y="215" text-anchor="middle" font-weight="700" font-size="11" fill="#78350F">2. AC data couples magnetically across the core; DC returns on the second pair.</text>
+<rect x="690" y="25" width="210" height="215" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+<text x="795" y="48" text-anchor="middle" font-weight="900" font-size="13" fill="#0F172A">HOST B · PD (IP Cam / AP)</text>
+<path d="M734 74 C744 74 744 84 734 84 C744 84 744 94 734 94 C744 94 744 104 734 104 C744 104 744 114 734 114" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+<line x1="750" y1="68" x2="750" y2="120" stroke="#0F172A" stroke-width="2.5"/>
+<line x1="756" y1="68" x2="756" y2="120" stroke="#0F172A" stroke-width="2.5"/>
+<path d="M772 74 C762 74 762 84 772 84 C762 84 762 94 772 94 C762 94 762 104 772 104 C762 104 762 114 772 114" fill="none" stroke="#1D4ED8" stroke-width="2.5"/>
+<path d="M772 78 H800 M772 110 H800" stroke="#1D4ED8" stroke-width="2.5"/>
+<rect x="800" y="65" width="82" height="58" rx="6" fill="#D1FAE5" stroke="#047857" stroke-width="2"/>
+<text x="841" y="90" text-anchor="middle" font-weight="900" font-size="11" fill="#047857">Ethernet</text>
+<text x="841" y="106" text-anchor="middle" font-weight="800" font-size="10" fill="#065F46">Clean AC Data</text>
+<circle cx="740" cy="94" r="4" fill="#D97706"/>
+<path d="M740 94 V178 H792" fill="none" stroke="#D97706" stroke-width="3"/>
+<rect x="792" y="156" width="90" height="44" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+<text x="837" y="176" text-anchor="middle" font-weight="900" font-size="11" fill="#B45309">PD DC Load</text>
+<text x="837" y="191" text-anchor="middle" font-weight="800" font-size="10" fill="#92400E">48V–54V Power</text>
+</svg>
+</div>
+</section>
+<section class="panel-dark">
+<div class="panel-header">
+<h2 class="panel-title">
+3. PoE Power Control &amp; Digital Multimeter Suite
+<span id="poeStatusPill" class="pill pill-dark-green">PoE POWERED ON</span>
+</h2>
+<button id="btnReplayHandshake" class="btn btn-amber" type="button">⚡ Replay PoE Handshake</button>
+</div>
+<div class="poe-controls-row">
+<div class="ctrl-box">
+<span class="ctrl-label">PoE Standard</span>
+<select id="poeStdSelect" class="ctrl-select">
+<option value="off">Off (Data Only · 0 W)</option>
+<option value="af">IEEE 802.3af (PoE · 15.4 W)</option>
+<option value="at" selected>IEEE 802.3at (PoE+ · 30 W)</option>
+<option value="bt3">IEEE 802.3bt Type 3 (PoE++ · 60 W)</option>
+<option value="bt4">IEEE 802.3bt Type 4 (PoE++ · 90 W)</option>
+</select>
+</div>
+<div class="ctrl-box">
+<span class="ctrl-label">PoE Mode</span>
+<select id="poeModeSelect" class="ctrl-select">
+<option value="A" selected>Mode A (Data Pairs 1-2, 3-6)</option>
+<option value="B">Mode B (Spare Pairs 4-5, 7-8)</option>
+<option value="4P">4PPoE (All 4 Pairs · 802.3bt)</option>
+</select>
+</div>
+<div class="ctrl-box">
+<span class="ctrl-label">Cable Gauge</span>
+<button id="btnGauge23" class="btn btn-active-pill" type="button" style="padding:4px 9px; font-size:0.76rem;">Cat6 (23 AWG)</button>
+<button id="btnGauge24" class="btn" type="button" style="padding:4px 9px; font-size:0.76rem;">Cat5e (24 AWG)</button>
+</div>
+</div>
+<div class="handshake-bar">
+<div id="hsStage1" class="hs-step hs-done">
+<span>Stage 1: Detection (25 kΩ)</span>
+<span id="hsStage1Badge">PASS</span>
+</div>
+<div id="hsStage2" class="hs-step hs-done">
+<span>Stage 2: Classification</span>
+<span id="hsStage2Badge">CLASS 4</span>
+</div>
+<div id="hsStage3" class="hs-step hs-done">
+<span>Stage 3: Powered On</span>
+<span id="hsStage3Badge">53.0V ON</span>
+</div>
+</div>
+<div class="poe-metrics-grid">
+<div class="metric-card">
+<div class="metric-lbl">PSE Voltage (V_PSE)</div>
+<div id="mVPse" class="metric-val" style="color:#FBBF24;">53.0 V</div>
+</div>
+<div class="metric-card">
+<div class="metric-lbl">Current / Pair</div>
+<div id="mCurrent" class="metric-val" style="color:#38BDF8;">566 mA</div>
+</div>
+<div class="metric-card">
+<div class="metric-lbl">Loop Resistance</div>
+<div id="mResist" class="metric-val" style="color:#F8FAFC;">2.29 Ω</div>
+</div>
+<div class="metric-card">
+<div class="metric-lbl">Voltage Drop (V_drop)</div>
+<div id="mVDrop" class="metric-val" style="color:#F87171;">1.30 V</div>
+</div>
+<div class="metric-card">
+<div class="metric-lbl">Delivered (V_PD)</div>
+<div id="mVPd" class="metric-val" style="color:#34D399;">51.70 V</div>
+</div>
+<div class="metric-card">
+<div class="metric-lbl">I²R Heat Loss</div>
+<div id="mHeat" class="metric-val" style="color:#FBBF24;">0.73 W</div>
+</div>
+<div class="metric-card">
+<div class="metric-lbl">Est. Temp Rise</div>
+<div id="mTemp" class="metric-val" style="color:#FBBF24;">+1.5 °C</div>
+</div>
+</div>
+</section>
+<div class="bottom-grid">
+<section class="panel-dark">
+<div class="panel-header">
+<h2 class="panel-title">
+4. Differential Signaling &amp; EMI Oscilloscope
+<span class="pill pill-dark-cyan">DSO-250M</span>
+</h2>
+<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+<select id="probePairSelect" class="ctrl-select" style="font-size:0.78rem;">
+<option value="pair2" selected>Pair 2 (Pins 1–2 · Orange)</option>
+<option value="pair3">Pair 3 (Pins 3–6 · Green)</option>
+<option value="pair1">Pair 1 (Pins 4–5 · Blue)</option>
+<option value="pair4">Pair 4 (Pins 7–8 · Brown)</option>
+</select>
+<div class="ctrl-box" style="padding:4px 8px;">
+<span class="ctrl-label">EMI Noise</span>
+<input id="emiSlider" type="range" min="0" max="100" step="5" value="20" style="width:76px;" />
+<span id="emiLabel" style="font-family:var(--font-mono); font-weight:900; color:#FBBF24; min-width:34px;">20%</span>
+</div>
+</div>
+</div>
+<div class="scope-bezel">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding:0 4px;">
+<span style="font-family:var(--font-mono); font-size:0.7rem; font-weight:900; color:#94A3B8;">CH1: V_A (CYAN) · CH2: V_B (AMBER) · MATH: V_A − V_B (EMERALD)</span>
+<span style="font-family:var(--font-mono); font-size:0.7rem; font-weight:900; color:#34D399;">● TRIG: AUTO</span>
+</div>
+<div class="scope-canvas-box">
+<canvas id="scopeCanvas"></canvas>
+</div>
+</div>
+</section>
+<section class="panel-dark">
+<div class="panel-header">
+<h2 class="panel-title">
+5. Fault Injector &amp; RJ45 Continuity Tester
+</h2>
+<label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:800; color:#CBD5E1; cursor:pointer;">
+<input id="autoMdixToggle" type="checkbox" checked style="accent-color:#34D399; width:16px; height:16px;" />
+Auto-MDIX
+</label>
+</div>
+<div class="fault-grid">
+<button class="fault-btn selected-normal" data-fault="none" type="button">✅ Normal (T568B Straight)</button>
+<button class="fault-btn" data-fault="open" type="button">✂️ Open Circuit (Pin 3)</button>
+<button class="fault-btn" data-fault="short" type="button">⚡ Short (Pins 1–2 · Trips OCP)</button>
+<button class="fault-btn" data-fault="split" type="button">🔀 Split Pair (Pins 3–4)</button>
+<button class="fault-btn" data-fault="crossover" type="button" style="grid-column: 1 / -1;">🔁 T568A on Host B (Crossover)</button>
+</div>
+<div class="tester-unit">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+<span style="font-size:0.72rem; font-family:var(--font-mono); font-weight:900; color:#94A3B8;">MAIN UNIT (HOST A · TX)</span>
+<span style="font-size:0.68rem; font-family:var(--font-mono); font-weight:900; color:#34D399;">● SCANNING 1–8</span>
+</div>
+<div id="txLedRow" class="led-row"></div>
+<div style="font-size:0.72rem; font-family:var(--font-mono); font-weight:900; color:#94A3B8; margin-top:12px;">REMOTE UNIT (HOST B · RX)</div>
+<div id="rxLedRow" class="led-row"></div>
+<div id="testerNote" style="font-size:0.78rem; font-family:var(--font-mono); font-weight:700; color:#E2E8F0; margin-top:12px; padding-top:8px; border-top:1.5px solid #334155;">
+PASS: Pins 1–8 light sequentially in T568B order. No opens, shorts, or split pairs.
+</div>
+</div>
+</section>
+</div>
+</div>
+<div id="tab-devices" class="tab-panel">
+<section class="panel">
+<div class="panel-header">
+<h2 class="panel-title">
+🔀 Network Devices Lab: Hub vs. Switch vs. Router
+<span id="deviceLayerPill" class="pill pill-amber">OSI LAYER 1 · PHYSICAL REPEATER</span>
+</h2>
+<span style="font-size:0.82rem; font-weight:800; color:var(--text-muted);">Compare how copper traffic behaves across Layer 1, Layer 2, and Layer 3 hardware</span>
+</div>
+<div class="device-selector-grid">
+<button id="btnModeHub" class="device-mode-btn active-hub" type="button">
+<strong style="font-size:1.02rem;">📢 HUB (Layer 1 — Physical Repeater)</strong>
+<span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Shared half-duplex bus · Floods ALL ports · 1 Collision Domain</span>
+</button>
+<button id="btnModeSwitch" class="device-mode-btn" type="button">
+<strong style="font-size:1.02rem;">🔀 SWITCH (Layer 2 — Smart MAC Switching)</strong>
+<span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Learns MAC Table · Private full-duplex paths · Dedicated port speed</span>
+</button>
+<button id="btnModeRouter" class="device-mode-btn" type="button">
+<strong style="font-size:1.02rem;">🌐 ROUTER (Layer 3 — IP Gateway / Subnets)</strong>
+<span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Connects separate IP subnets · Stops broadcasts · Rewrites MAC &amp; TTL</span>
+</button>
+</div>
+<div id="analogyBanner" class="analogy-banner">
+<span style="font-size:1.4rem;">⚡</span>
+<span id="analogyText"><strong>Electrical Analogy:</strong> Like a parallel wire-nut splice or jobsite megaphone — repeats every electrical signal out ALL ports blindly. Shared bandwidth, 1 collision domain.</span>
+</div>
+<div class="topo-controls-bar">
+<div class="ctrl-box">
+<span class="ctrl-label">Source</span>
+<select id="topoSrcSelect" class="ctrl-select"></select>
+</div>
+<div class="ctrl-box">
+<span class="ctrl-label">Destination</span>
+<select id="topoDstSelect" class="ctrl-select"></select>
+</div>
+<button id="btnTopoSend" class="btn btn-royal" type="button">▶ Send Packet</button>
+<button id="btnTopoCollision" class="btn btn-amber" type="button">💥 Simultaneous Send (Collision Test)</button>
+<button id="btnTopoReset" class="btn" type="button">🧹 Clear MAC Table / Reset</button>
+</div>
+<div class="topo-split-grid">
+<div class="topo-canvas-box">
+<canvas id="topoCanvas"></canvas>
+</div>
+<div class="panel-dark" style="padding:14px; display:flex; flex-direction:column; justify-content:space-between;">
+<div>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1.5px solid #1E293B;">
+<strong id="hwTableTitle" style="font-size:0.9rem; color:#38BDF8;">HUB COLLISION &amp; PORT MONITOR</strong>
+<span id="hwTableBadge" class="pill pill-dark-amber">HALF-DUPLEX</span>
+</div>
+<div id="hwTableWrap"></div>
+</div>
+<div>
+<div style="font-size:0.74rem; font-family:var(--font-mono); font-weight:900; color:#94A3B8; margin-bottom:6px;">LIVE HARDWARE DECISION LOG</div>
+<div id="topoEventLog" class="event-log-box"></div>
+</div>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-header">
+<h2 class="panel-title">📋 Electrician's Comparison Matrix: Hub vs. Switch vs. Router</h2>
+</div>
+<div style="overflow-x:auto;">
+<table class="guide-table" style="margin:0;">
+<thead>
+<tr>
+<th>Feature</th>
+<th>📢 Hub (Layer 1)</th>
+<th>🔀 Switch (Layer 2)</th>
+<th>🌐 Router (Layer 3)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OSI Layer</strong></td>
+<td>Layer 1 (Physical)</td>
+<td>Layer 2 (Data Link)</td>
+<td>Layer 3 (Network)</td>
+</tr>
+<tr>
+<td><strong>Addressing Used</strong></td>
+<td>None (raw electrical bits)</td>
+<td>Hardware MAC Address (e.g., AA:11)</td>
+<td>Logical IP Address &amp; Subnet Mask</td>
+</tr>
+<tr>
+<td><strong>Collision Domains</strong></td>
+<td>1 shared domain (collisions common)</td>
+<td>1 per port (zero collisions, full-duplex)</td>
+<td>1 per interface (zero collisions)</td>
+</tr>
+<tr>
+<td><strong>Broadcast Domains</strong></td>
+<td>1 (floods broadcasts everywhere)</td>
+<td>1 per VLAN (forwards broadcasts)</td>
+<td>Separates domains (BLOCKS broadcasts)</td>
+</tr>
+<tr>
+<td><strong>Duplex &amp; Speed</strong></td>
+<td>Half-duplex, shared bandwidth</td>
+<td>Full-duplex, dedicated wire speed</td>
+<td>Full-duplex, routes between networks</td>
+</tr>
+<tr>
+<td><strong>Real-World Jobsite Use</strong></td>
+<td>Obsolete (legacy troubleshooting only)</td>
+<td>PoE closet switches for IP cams, APs, PCs</td>
+<td>ISP gateway, VLAN routing, site-to-site</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<div id="tab-quiz" class="tab-panel">
+<section class="panel">
+<div class="panel-header">
+<h2 class="panel-title">
+📝 Classroom Whiteboard Quiz — Cat6, TCP/IP, PoE &amp; Network Devices
+</h2>
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<span id="quizCounterPill" class="pill pill-blue">Question 1 of 10</span>
+<span id="quizScorePill" class="pill pill-green">Score: 0 / 10</span>
+</div>
+</div>
+<div class="quiz-progress-track">
+<div id="quizProgressFill" class="quiz-progress-fill" style="width:10%;"></div>
+</div>
+<div id="quizActiveView">
+<p id="quizQuestionText" class="quiz-question-text"></p>
+<div id="quizOptionsGrid" class="quiz-options-grid"></div>
+<div id="quizExplanation" class="quiz-explanation"></div>
+</div>
+<div id="quizSummaryView" style="display:none;"></div>
+<div id="quizReviewView" style="display:none;"></div>
+<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding-top:12px; border-top:2px solid var(--border-light);">
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button id="btnQuizPrev" class="btn btn-light" type="button">← Previous</button>
+<button id="btnQuizNext" class="btn btn-royal" type="button">Next Question →</button>
+</div>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button id="btnQuizReview" class="btn btn-light" type="button">📋 Show All / Review</button>
+<button id="btnQuizReset" class="btn btn-amber" type="button">🔄 Reset Quiz</button>
+</div>
+</div>
+</section>
+</div>
+</main>
+<div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+<div class="modal-card">
+<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0F172A; padding-bottom:10px; margin-bottom:14px;">
+<div>
+<h2 id="guideModalTitle" style="margin:0; font-size:1.25rem; font-weight:900;">Electrician's Field Guide: Network Traffic &amp; PoE</h2>
+<p style="margin:2px 0 0; font-size:0.84rem; color:#475569; font-weight:700;">CBT Technology Institute · Lead Instructor: Jose Angel Espinosa</p>
+</div>
+<div class="no-print" style="display:flex; gap:8px;">
+<button id="btnPrintGuide" class="btn btn-royal" type="button">🖨 Print 1-Page Guide</button>
+<button id="btnCloseGuide" class="btn btn-light" type="button">✕ Close</button>
+</div>
+</div>
+<p style="font-size:0.9rem; margin-top:0;">
+As an electrician, you already know voltage, current, wire gauge, AC vs. DC, and overcurrent protection. This simulator translates those exact fundamentals into Cat6 structured cabling:
+</p>
+<table class="guide-table">
+<thead>
+<tr>
+<th>Electrical Concept</th>
+<th>Cat6 / Network Equivalent</th>
+<th>What to Watch in the Simulator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AC Signal vs. DC Power</strong></td>
+<td>Ethernet Data (AC) + PoE (48V–54V DC)</td>
+<td>Blue AC data pulses and Amber DC power share the same copper via center-tapped isolation transformers.</td>
+</tr>
+<tr>
+<td><strong>Wire Gauge &amp; Voltage Drop</strong></td>
+<td>Cat6 (23 AWG) vs. Cat5e (24 AWG)</td>
+<td>Under 90W 802.3bt PoE at 100 m, thinner 24 AWG causes higher V_drop and I²R heat loss.</td>
+</tr>
+<tr>
+<td><strong>EMI / Inductive Noise</strong></td>
+<td>Crosstalk (NEXT) &amp; Common-Mode Noise</td>
+<td>Twisted pairs cancel EMI when the receiver subtracts V_A − V_B. A Split Pair breaks this protection.</td>
+</tr>
+<tr>
+<td><strong>Circuit Breaker (OCP)</strong></td>
+<td>PoE Overcurrent Protection</td>
+<td>Injecting a Pins 1–2 short immediately trips the PSE breaker to protect the switch and cable.</td>
+</tr>
+<tr>
+<td><strong>Continuity Testing</strong></td>
+<td>1–8 LED Wire Map Tester</td>
+<td>A Split Pair lights LEDs 1–8 in order ("false pass") while destroying high-speed data.</td>
+</tr>
+</tbody>
+</table>
+<h3 style="margin:14px 0 6px; font-size:0.98rem;">Quick Classroom Check</h3>
+<ol style="margin:0; padding-left:20px; font-size:0.86rem; line-height:1.55;">
+<li>Why can AC data and 48V–54V DC PoE share the same twisted pair without interfering?</li>
+<li>At what distance does Cat6 drop from 10 Gbps down to 1 Gbps?</li>
+<li>Why does a Split Pair pass a basic 1–8 LED continuity test yet fail in real network traffic?</li>
+<li>Under 90W PoE at 100 m, why does Cat6 (23 AWG) run cooler than Cat5e (24 AWG)?</li>
+</ol>
+</div>
+</div>
+<script>(function () {
+'use strict';
+const T568B = [
+{ pin: 1, name: 'W/O',  pair: 'pair2', color: '#EA580C', stripe: true  },
+{ pin: 2, name: 'Org',  pair: 'pair2', color: '#EA580C', stripe: false },
+{ pin: 3, name: 'W/G',  pair: 'pair3', color: '#16A34A', stripe: true  },
+{ pin: 4, name: 'Blu',  pair: 'pair1', color: '#2563EB', stripe: false },
+{ pin: 5, name: 'W/Bl', pair: 'pair1', color: '#2563EB', stripe: true  },
+{ pin: 6, name: 'Grn',  pair: 'pair3', color: '#16A34A', stripe: false },
+{ pin: 7, name: 'W/Br', pair: 'pair4', color: '#78350F', stripe: true  },
+{ pin: 8, name: 'Brn',  pair: 'pair4', color: '#78350F', stripe: false }
+];
+const POE_SPECS = {
+off: { label: 'Off',       vPse: 0,    pMax: 0,    cls: 'NONE',  force4P: false },
+af:  { label: '802.3af',   vPse: 48.0, pMax: 15.4, cls: 'CLASS 3', force4P: false },
+at:  { label: '802.3at',   vPse: 53.0, pMax: 30.0, cls: 'CLASS 4', force4P: false },
+bt3: { label: '802.3bt T3',vPse: 54.0, pMax: 60.0, cls: 'CLASS 6', force4P: true  },
+bt4: { label: '802.3bt T4',vPse: 54.0, pMax: 90.0, cls: 'CLASS 8', force4P: true  }
+};
+const state = {
+activeTab: 'tab-cat6',
+playing: true,
+simSpeed: 1.0,
+simTime: 0,
+message: 'Hello CBT!',
+phySpeed: '1G',       // '100M', '1G', '10G'
+effectiveSpeed: '1G',
+lengthM: 35,
+gaugeAwg: 23,         // 23 (Cat6) or 24 (Cat5e)
+poeStd: 'at',         // 'off', 'af', 'at', 'bt3', 'bt4'
+poeMode: 'A',         // 'A', 'B', '4P'
+handshakeStage: 3,    // 0=off, 1=detect, 2=class, 3=on
+handshakeTimer: 0,
+ocpTripped: false,
+fault: 'none',        // 'none', 'open', 'short', 'split', 'crossover'
+autoMdix: true,
+emiLevel: 20,
+probePair: 'pair2',
+selectedLayer: 'app',
+inspectorFmt: 'hex',
+pktProgress: 0,
+pktDirection: 1,      // 1 = A->B (DATA), -1 = B->A (ACK)
+pktType: 'DATA',      // 'DATA', 'ACK', 'ERR'
+seqNum: 1001,
+txCount: 1,
+ackCount: 0,
+retxCount: 0,
+ledIndex: 0,
+ledTimer: 0,
+poeActivePairs: {},
+poeMetrics: { vPse: 53, iPairMa: 0, rLoop: 0, vDrop: 0, vPd: 0, heatW: 0, tempC: 0 },
+frameBytes: [],
+frameBits: []
+};
+const $ = (id) => document.getElementById(id);
+const dom = {
+btnPlayPause: $('btnPlayPause'),
+btnStep: $('btnStep'),
+btnTextSize: $('btnTextSize'),
+btnOpenGuide: $('btnOpenGuide'),
+btnCloseGuide: $('btnCloseGuide'),
+btnPrintGuide: $('btnPrintGuide'),
+guideModal: $('guideModal'),
+msgInput: $('msgInput'),
+phySelect: $('phySelect'),
+simSpeedSlider: $('simSpeedSlider'),
+simSpeedLabel: $('simSpeedLabel'),
+lengthSlider: $('lengthSlider'),
+lengthLabel: $('lengthLabel'),
+alertBanner: $('alertBanner'),
+alertText: $('alertText'),
+alertCode: $('alertCode'),
+linkStatusPill: $('linkStatusPill'),
+btnFmtHex: $('btnFmtHex'),
+btnFmtBin: $('btnFmtBin'),
+hostAAppDesc: $('hostAAppDesc'),
+hostATcpDesc: $('hostATcpDesc'),
+hostBAppDesc: $('hostBAppDesc'),
+hostBTcpDesc: $('hostBTcpDesc'),
+tcpStatsText: $('tcpStatsText'),
+packetChip: $('packetChip'),
+inspectorTitle: $('inspectorTitle'),
+crcBadge: $('crcBadge'),
+byteStream: $('byteStream'),
+btnViewCable: $('btnViewCable'),
+btnViewSchematic: $('btnViewSchematic'),
+cableCanvasWrap: $('cableCanvasWrap'),
+schematicWrap: $('schematicWrap'),
+cableCanvas: $('cableCanvas'),
+poeStatusPill: $('poeStatusPill'),
+btnReplayHandshake: $('btnReplayHandshake'),
+poeStdSelect: $('poeStdSelect'),
+poeModeSelect: $('poeModeSelect'),
+btnGauge23: $('btnGauge23'),
+btnGauge24: $('btnGauge24'),
+btnTopGauge23: $('btnTopGauge23'),
+btnTopGauge24: $('btnTopGauge24'),
+cat6ControlsStrip: $('cat6ControlsStrip'),
+hsStage1: $('hsStage1'), hsStage1Badge: $('hsStage1Badge'),
+hsStage2: $('hsStage2'), hsStage2Badge: $('hsStage2Badge'),
+hsStage3: $('hsStage3'), hsStage3Badge: $('hsStage3Badge'),
+mVPse: $('mVPse'), mCurrent: $('mCurrent'), mResist: $('mResist'),
+mVDrop: $('mVDrop'), mVPd: $('mVPd'), mHeat: $('mHeat'), mTemp: $('mTemp'),
+probePairSelect: $('probePairSelect'),
+emiSlider: $('emiSlider'),
+emiLabel: $('emiLabel'),
+scopeCanvas: $('scopeCanvas'),
+autoMdixToggle: $('autoMdixToggle'),
+txLedRow: $('txLedRow'),
+rxLedRow: $('rxLedRow'),
+testerNote: $('testerNote')
+};
+function buildFrameBytes() {
+const msg = state.message || 'CBT';
+const bytes = [];
+const ethHdr = [0x00, 0x1A, 0x2B, 0x3C, 0x4D, 0x5E, 0x00, 0xCB, 0x70, 0x10, 0x20, 0x30, 0x08, 0x00];
+ethHdr.forEach(b => bytes.push({ val: b, layer: 'eth' }));
+const ipHdr = [0x45, 0x00, 0x00, 0x3C, 0x1C, 0x46, 0xC0, 0xA8, 0x0A, 0x19];
+ipHdr.forEach(b => bytes.push({ val: b, layer: 'ip' }));
+const seqHi = (state.seqNum >> 8) & 0xFF;
+const seqLo = state.seqNum & 0xFF;
+const tcpHdr = [0xC8, 0xDC, 0x00, 0x50, seqHi, seqLo, 0x50, 0x18];
+tcpHdr.forEach(b => bytes.push({ val: b, layer: 'tcp' }));
+for (let i = 0; i < msg.length; i++) {
+bytes.push({ val: msg.charCodeAt(i) & 0xFF, layer: 'app' });
+}
+const fcs = [0xA4, 0xF1, 0x9C, 0x2E];
+fcs.forEach(b => bytes.push({ val: b, layer: 'eth' }));
+state.frameBytes = bytes;
+state.frameBits = [];
+bytes.forEach(b => {
+for (let bit = 7; bit >= 0; bit--) {
+state.frameBits.push((b.val >> bit) & 1);
+}
+});
+dom.hostAAppDesc.textContent = `Payload: "${msg}" (${msg.length} bytes)`;
+dom.hostATcpDesc.textContent = `Src:51420 → Dst:80 | SEQ:${state.seqNum}`;
+renderByteInspector();
+}
+function renderByteInspector() {
+const titles = {
+app: 'HIGHLIGHTED: APPLICATION PAYLOAD',
+tcp: 'HIGHLIGHTED: TCP HEADER (PORTS & SEQ)',
+ip:  'HIGHLIGHTED: IPv4 HEADER (SRC/DST IP)',
+eth: 'HIGHLIGHTED: ETHERNET MAC & CRC-32 FCS'
+};
+dom.inspectorTitle.textContent = titles[state.selectedLayer] || titles.app;
+const frag = document.createDocumentFragment();
+state.frameBytes.forEach(b => {
+const span = document.createElement('span');
+span.className = 'byte-pill' + (b.layer === state.selectedLayer ? ` hl-${b.layer}` : '');
+span.textContent = state.inspectorFmt === 'hex'
+? b.val.toString(16).toUpperCase().padStart(2, '0')
+: b.val.toString(2).padStart(8, '0');
+frag.appendChild(span);
+});
+dom.byteStream.innerHTML = '';
+dom.byteStream.appendChild(frag);
+}
+function updatePhysics() {
+const spec = POE_SPECS[state.poeStd];
+if (spec.force4P) {
+state.poeMode = '4P';
+dom.poeModeSelect.value = '4P';
+dom.poeModeSelect.disabled = true;
+} else {
+dom.poeModeSelect.disabled = false;
+}
+state.poeActivePairs = {};
+if (state.poeStd !== 'off') {
+if (state.poeMode === 'A') {
+state.poeActivePairs = { pair2: '+', pair3: '-' };
+} else if (state.poeMode === 'B') {
+state.poeActivePairs = { pair1: '+', pair4: '-' };
+} else {
+state.poeActivePairs = { pair2: '+', pair3: '-', pair1: '+', pair4: '-' };
+}
+}
+const shortHitsPoe = state.fault === 'short' && state.poeStd !== 'off' && (state.poeMode === 'A' || state.poeMode === '4P');
+state.ocpTripped = shortHitsPoe;
+state.effectiveSpeed = state.phySpeed;
+let bannerMsg = '';
+let bannerType = '';
+if (state.ocpTripped) {
+bannerMsg = '⚡ PoE OVERCURRENT PROTECTION (OCP) TRIPPED: Direct short on Pins 1–2! PSE shut down DC power to protect hardware.';
+bannerType = 'danger';
+} else if (state.fault === 'open') {
+bannerMsg = '✂️ OPEN CIRCUIT (PIN 3): Receive wire broken. Ethernet link is DOWN; TCP packets cannot reach Host B.';
+bannerType = 'danger';
+} else if (state.fault === 'short') {
+bannerMsg = '⚡ SHORT CIRCUIT (PINS 1–2): Pair 2 shorted. Differential signal collapsed to 0V; link DOWN.';
+bannerType = 'danger';
+} else if (state.fault === 'split') {
+bannerMsg = '🔀 SPLIT PAIR FAULT (PINS 3–4): Basic 1–8 LED tester shows FALSE PASS, but twisted-pair EMI cancellation is broken → CRC-32 errors!';
+bannerType = 'danger';
+} else if (state.fault === 'crossover' && !state.autoMdix) {
+bannerMsg = '🔁 T568A/T568B MISMATCH (Auto-MDIX OFF): TX collides with TX. Enable Auto-MDIX or re-terminate both ends to T568B.';
+bannerType = 'warn';
+} else if (state.phySpeed === '10G' && state.lengthM > 55) {
+state.effectiveSpeed = '1G';
+bannerMsg = `⚠️ CAT6 10G DISTANCE LIMIT EXCEEDED (${state.lengthM} m > 55 m / 180 ft): Link auto-negotiated down from 10GBASE-T to 1000BASE-T (1 Gbps).`;
+bannerType = 'warn';
+}
+if (bannerMsg) {
+dom.alertBanner.className = `alert-banner show ${bannerType === 'danger' ? 'alert-danger' : 'alert-warn'}`;
+dom.alertText.textContent = bannerMsg;
+dom.alertCode.textContent = bannerType === 'danger' ? 'FAULT' : 'LIMIT';
+dom.alertCode.className = `pill ${bannerType === 'danger' ? 'pill-red' : 'pill-amber'}`;
+} else {
+dom.alertBanner.className = 'alert-banner';
+}
+const linkDown = state.fault === 'open' || state.fault === 'short' || (state.fault === 'crossover' && !state.autoMdix);
+if (linkDown) {
+dom.linkStatusPill.textContent = 'LINK DOWN · NO CARRIER';
+dom.linkStatusPill.className = 'pill pill-red';
+} else if (state.fault === 'split') {
+dom.linkStatusPill.textContent = 'LINK DEGRADED · CRC ERRORS';
+dom.linkStatusPill.className = 'pill pill-amber';
+} else {
+const spLbl = state.effectiveSpeed === '100M' ? '100BASE-TX' : (state.effectiveSpeed === '1G' ? '1000BASE-T' : '10GBASE-T');
+dom.linkStatusPill.textContent = `LINK UP · ${spLbl}`;
+dom.linkStatusPill.className = 'pill pill-green';
+}
+const rPerM = state.gaugeAwg === 23 ? 0.0655 : 0.0842;
+const pairSets = state.poeMode === '4P' ? 2 : 1;
+const rLoop = (rPerM * state.lengthM) / pairSets;
+let vPse = 0, iTotalA = 0, iPairMa = 0, vDrop = 0, vPd = 0, heatW = 0, tempC = 0;
+if (state.poeStd !== 'off' && !state.ocpTripped && state.handshakeStage === 3) {
+vPse = spec.vPse;
+iTotalA = spec.pMax / vPse;
+iPairMa = (iTotalA / pairSets) * 1000;
+vDrop = iTotalA * rLoop;
+vPd = Math.max(0, vPse - vDrop);
+heatW = iTotalA * iTotalA * rLoop;
+tempC = heatW * (state.gaugeAwg === 24 ? 2.4 : 1.9);
+}
+state.poeMetrics = { vPse, iPairMa, rLoop, vDrop, vPd, heatW, tempC };
+dom.mVPse.textContent    = state.poeStd === 'off' ? '0.0 V' : (state.ocpTripped ? '0.0 V (OCP)' : `${vPse.toFixed(1)} V`);
+dom.mCurrent.textContent = `${Math.round(iPairMa)} mA`;
+dom.mResist.textContent  = `${rLoop.toFixed(2)} Ω`;
+dom.mVDrop.textContent   = `${vDrop.toFixed(2)} V`;
+dom.mVPd.textContent     = `${vPd.toFixed(2)} V`;
+dom.mHeat.textContent    = `${heatW.toFixed(2)} W`;
+dom.mTemp.textContent    = `+${tempC.toFixed(1)} °C`;
+dom.mVPd.style.color  = (state.poeStd !== 'off' && !state.ocpTripped && vPd < 42 && state.handshakeStage === 3) ? '#F87171' : '#34D399';
+dom.mTemp.style.color = tempC > 7.5 ? '#F87171' : '#FBBF24';
+updateHandshakeUI(spec);
+updateTesterNote();
+}
+function updateHandshakeUI(spec) {
+const s1 = dom.hsStage1, s2 = dom.hsStage2, s3 = dom.hsStage3;
+s1.className = s2.className = s3.className = 'hs-step';
+if (state.poeStd === 'off') {
+dom.hsStage1Badge.textContent = 'OFF';
+dom.hsStage2Badge.textContent = 'OFF';
+dom.hsStage3Badge.textContent = 'OFF';
+dom.poeStatusPill.textContent = 'PoE OFF (DATA ONLY)';
+dom.poeStatusPill.className = 'pill pill-dark-cyan';
+return;
+}
+if (state.ocpTripped) {
+s1.className = 'hs-step hs-trip';
+s2.className = 'hs-step hs-trip';
+s3.className = 'hs-step hs-trip';
+dom.hsStage1Badge.textContent = 'SHORT';
+dom.hsStage2Badge.textContent = 'ABORT';
+dom.hsStage3Badge.textContent = 'OCP TRIP';
+dom.poeStatusPill.textContent = 'OCP SHUTDOWN (SHORT)';
+dom.poeStatusPill.className = 'pill pill-dark-red';
+return;
+}
+if (state.handshakeStage === 1) {
+s1.className = 'hs-step hs-active';
+dom.hsStage1Badge.textContent = 'PROBING...';
+dom.hsStage2Badge.textContent = 'WAIT';
+dom.hsStage3Badge.textContent = 'WAIT';
+dom.poeStatusPill.textContent = 'DETECTING 25 kΩ PD...';
+dom.poeStatusPill.className = 'pill pill-dark-amber';
+} else if (state.handshakeStage === 2) {
+s1.className = 'hs-step hs-done';
+s2.className = 'hs-step hs-active';
+dom.hsStage1Badge.textContent = '25 kΩ OK';
+dom.hsStage2Badge.textContent = 'NEGOTIATING';
+dom.hsStage3Badge.textContent = 'WAIT';
+dom.poeStatusPill.textContent = `CLASSIFYING (${spec.cls})...`;
+dom.poeStatusPill.className = 'pill pill-dark-amber';
+} else {
+s1.className = 'hs-step hs-done';
+s2.className = 'hs-step hs-done';
+s3.className = 'hs-step hs-done';
+dom.hsStage1Badge.textContent = '25 kΩ OK';
+dom.hsStage2Badge.textContent = spec.cls;
+dom.hsStage3Badge.textContent = `${spec.vPse.toFixed(0)}V ON`;
+dom.poeStatusPill.textContent = `PoE ON · ${spec.label} (${spec.pMax}W)`;
+dom.poeStatusPill.className = 'pill pill-dark-green';
+}
+}
+function initTesterLeds() {
+dom.txLedRow.innerHTML = '';
+dom.rxLedRow.innerHTML = '';
+for (let i = 1; i <= 8; i++) {
+dom.txLedRow.innerHTML += `<div class="led-cell"><div id="txLed${i}" class="led"></div><span>${i}</span></div>`;
+dom.rxLedRow.innerHTML += `<div class="led-cell"><div id="rxLed${i}" class="led"></div><span>${i}</span></div>`;
+}
+}
+function updateTesterLeds() {
+const activePin = (state.ledIndex % 8) + 1;
+const crossMap = { 1: 3, 2: 6, 3: 1, 4: 4, 5: 5, 6: 2, 7: 7, 8: 8 };
+for (let i = 1; i <= 8; i++) {
+const txEl = $(`txLed${i}`);
+const rxEl = $(`rxLed${i}`);
+txEl.className = 'led';
+rxEl.className = 'led';
+if (i === activePin) {
+txEl.classList.add(state.fault === 'short' && (i === 1 || i === 2) ? 'led-red' : 'led-green');
+}
+if (state.fault === 'none') {
+if (i === activePin) rxEl.classList.add('led-green');
+} else if (state.fault === 'open') {
+if (i === activePin && activePin !== 3) rxEl.classList.add('led-green');
+} else if (state.fault === 'short') {
+if (activePin === 1 || activePin === 2) {
+if (i === 1 || i === 2) rxEl.classList.add('led-red');
+} else if (i === activePin) {
+rxEl.classList.add('led-green');
+}
+} else if (state.fault === 'split') {
+if (i === activePin) rxEl.classList.add('led-amber');
+} else if (state.fault === 'crossover') {
+if (i === crossMap[activePin]) rxEl.classList.add('led-amber');
+}
+}
+}
+function updateTesterNote() {
+const notes = {
+none: 'PASS: Pins 1–8 light sequentially in T568B order. No opens, shorts, or split pairs.',
+open: 'FAIL (OPEN): Pin 3 never lights on Remote Unit. Check crimp seating or cut wire.',
+short: 'FAIL (SHORT): Pins 1 & 2 light together in RED. Nicked insulation or bad crimp — trips PoE OCP!',
+split: '⚠️ FALSE PASS (SPLIT PAIR): LEDs 1–8 light in order, fooling basic testers — but crosstalk destroys data!',
+crossover: 'MISWIRE (CROSSOVER): Pins 1↔3 and 2↔6 swapped (T568A on Host B). ' + (state.autoMdix ? 'Auto-MDIX compensates.' : 'Link DOWN without Auto-MDIX.')
+};
+dom.testerNote.textContent = notes[state.fault];
+}
+function prepCanvas(canvas) {
+const rect = canvas.parentElement.getBoundingClientRect();
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const w = Math.max(300, Math.floor(rect.width));
+const h = Math.max(200, Math.floor(rect.height));
+if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+canvas.width = w * dpr;
+canvas.height = h * dpr;
+}
+const ctx = canvas.getContext('2d');
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+return { ctx, w, h };
+}
+function renderCableCanvas() {
+const { ctx, w, h } = prepCanvas(dom.cableCanvas);
+ctx.fillStyle = '#FFFFFF';
+ctx.fillRect(0, 0, w, h);
+ctx.strokeStyle = '#E2E8F0';
+ctx.lineWidth = 1;
+for (let gx = 0; gx <= w; gx += 28) {
+ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, h); ctx.stroke();
+}
+for (let gy = 0; gy <= h; gy += 28) {
+ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(w, gy + 0.5); ctx.stroke();
+}
+const plugW = 92;
+const leftX = 14;
+const rightX = w - plugW - 14;
+const cableStartX = leftX + plugW;
+const cableEndX = rightX;
+const topPad = 42;
+const botPad = 34;
+const usableH = h - topPad - botPad;
+const stepY = usableH / 7;
+ctx.save();
+ctx.fillStyle = 'rgba(29, 78, 216, 0.08)';
+ctx.strokeStyle = '#1D4ED8';
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+ctx.roundRect(cableStartX + 16, topPad - 18, (cableEndX - cableStartX) - 32, usableH + 36, 14);
+ctx.fill();
+ctx.stroke();
+const midY = topPad + usableH / 2;
+ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+ctx.lineWidth = 6;
+ctx.setLineDash([14, 8]);
+ctx.beginPath();
+ctx.moveTo(cableStartX + 26, midY);
+ctx.lineTo(cableEndX - 26, midY);
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = '#0F172A';
+ctx.font = '900 11px sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText(`CAT6 23 AWG UTP JACKET · CENTRAL PLASTIC SPLINE · ${state.lengthM} m (${Math.round(state.lengthM * 3.28084)} ft)`, w / 2, 18);
+ctx.restore();
+const drawPlug = (x, title, stdLabel) => {
+ctx.save();
+ctx.fillStyle = '#F1F5F9';
+ctx.strokeStyle = '#0F172A';
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+ctx.roundRect(x, topPad - 14, plugW, usableH + 28, 8);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#0F172A';
+ctx.font = '900 11px sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText(title, x + plugW / 2, topPad - 22);
+ctx.fillStyle = '#1D4ED8';
+ctx.font = '800 10px monospace';
+ctx.fillText(stdLabel, x + plugW / 2, h - 10);
+ctx.restore();
+};
+drawPlug(leftX, 'RJ45 · HOST A', 'T568B');
+drawPlug(rightX, 'RJ45 · HOST B', state.fault === 'crossover' ? 'T568A!' : 'T568B');
+const dataPairs = state.effectiveSpeed === '100M'
+? { pair2: true, pair3: true }
+: { pair1: true, pair2: true, pair3: true, pair4: true };
+const linkDown = state.fault === 'open' || state.fault === 'short' || (state.fault === 'crossover' && !state.autoMdix);
+T568B.forEach((wire, idx) => {
+const y = topPad + idx * stepY;
+const isOpenPin3 = state.fault === 'open' && wire.pin === 3;
+const isShort12  = state.fault === 'short' && (wire.pin === 1 || wire.pin === 2);
+const isSplit34  = state.fault === 'split' && (wire.pin === 3 || wire.pin === 4);
+ctx.fillStyle = '#F59E0B';
+ctx.strokeStyle = '#78350F';
+ctx.lineWidth = 1.2;
+ctx.fillRect(leftX + 6, y - 5, 14, 10);
+ctx.strokeRect(leftX + 6, y - 5, 14, 10);
+ctx.fillRect(rightX + plugW - 20, y - 5, 14, 10);
+ctx.strokeRect(rightX + plugW - 20, y - 5, 14, 10);
+ctx.fillStyle = '#0F172A';
+ctx.font = '900 10px monospace';
+ctx.textAlign = 'left';
+ctx.fillText(`P${wire.pin} ${wire.name}`, leftX + 24, y + 3.5);
+ctx.textAlign = 'right';
+ctx.fillText(`P${wire.pin}`, rightX + plugW - 24, y + 3.5);
+const drawWireSeg = (x1, x2) => {
+ctx.save();
+ctx.strokeStyle = '#0F172A';
+ctx.lineWidth = 8.5;
+ctx.lineCap = 'round';
+ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+ctx.strokeStyle = wire.stripe ? '#FFFFFF' : wire.color;
+ctx.lineWidth = 5.5;
+ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+if (wire.stripe) {
+ctx.strokeStyle = wire.color;
+ctx.lineWidth = 5.5;
+ctx.setLineDash([8, 8]);
+ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+ctx.setLineDash([]);
+}
+ctx.restore();
+};
+if (isOpenPin3) {
+const breakX = w * 0.5;
+drawWireSeg(cableStartX, breakX - 18);
+drawWireSeg(breakX + 18, cableEndX);
+ctx.fillStyle = '#DC2626';
+ctx.font = '900 11px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('✂ OPEN', breakX, y + 4);
+} else {
+drawWireSeg(cableStartX, cableEndX);
+}
+if (isShort12 && wire.pin === 1) {
+const sx = w * 0.44;
+ctx.save();
+ctx.strokeStyle = '#DC2626';
+ctx.lineWidth = 4;
+ctx.beginPath();
+ctx.moveTo(sx, y);
+ctx.lineTo(sx, y + stepY);
+ctx.stroke();
+ctx.fillStyle = '#DC2626';
+ctx.font = '900 11px monospace';
+ctx.textAlign = 'left';
+ctx.fillText('⚡ SHORT (1–2)', sx + 8, y + stepY / 2 + 4);
+ctx.restore();
+}
+if (isSplit34 && wire.pin === 3) {
+ctx.save();
+ctx.fillStyle = '#DC2626';
+ctx.font = '900 10.5px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('⚠ SPLIT PAIR (UNPAIRED · HIGH NEXT)', w * 0.5, y + stepY / 2 + 4);
+ctx.restore();
+}
+if (!linkDown && dataPairs[wire.pair] && !isOpenPin3) {
+const span = cableEndX - cableStartX - 30;
+const pulseCount = 4;
+for (let p = 0; p < pulseCount; p++) {
+const offset = ((state.simTime * 110 + p * (span / pulseCount) + idx * 19) % span);
+const px = cableStartX + 15 + offset;
+ctx.save();
+ctx.fillStyle = state.fault === 'split' ? '#DC2626' : '#1D4ED8';
+ctx.strokeStyle = '#FFFFFF';
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.arc(px, y, 5, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
+}
+const poePol = (!state.ocpTripped && state.handshakeStage === 3) ? state.poeActivePairs[wire.pair] : null;
+if (poePol && !isOpenPin3) {
+const span = cableEndX - cableStartX - 40;
+const dir = poePol === '+' ? 1 : -1;
+const arrowCount = 3;
+for (let a = 0; a < arrowCount; a++) {
+let t = ((state.simTime * 55 + a * (span / arrowCount)) % span);
+const ax = dir === 1 ? (cableStartX + 20 + t) : (cableEndX - 20 - t);
+ctx.save();
+ctx.fillStyle = '#D97706';
+ctx.strokeStyle = '#0F172A';
+ctx.lineWidth = 1;
+ctx.beginPath();
+if (dir === 1) {
+ctx.moveTo(ax + 7, y - 9);
+ctx.lineTo(ax - 3, y - 14);
+ctx.lineTo(ax - 3, y - 4);
+} else {
+ctx.moveTo(ax - 7, y - 9);
+ctx.lineTo(ax + 3, y - 14);
+ctx.lineTo(ax + 3, y - 4);
+}
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
+ctx.save();
+ctx.fillStyle = '#B45309';
+ctx.font = '900 9.5px monospace';
+ctx.textAlign = 'left';
+ctx.fillText(poePol === '+' ? '+V DC' : '0V RTN', cableStartX + 6, y - 8);
+ctx.restore();
+}
+});
+}
+function renderScopeCanvas() {
+const { ctx, w, h } = prepCanvas(dom.scopeCanvas);
+ctx.fillStyle = '#0B1120';
+ctx.fillRect(0, 0, w, h);
+ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+ctx.lineWidth = 1;
+for (let gx = 0; gx <= w; gx += 26) {
+ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, h); ctx.stroke();
+}
+for (let gy = 0; gy <= h; gy += 26) {
+ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(w, gy + 0.5); ctx.stroke();
+}
+const laneH = h / 3;
+const yA = laneH * 0.58;
+const yB = laneH * 1.58;
+const yD = laneH * 2.55;
+const poePol = (!state.ocpTripped && state.handshakeStage === 3) ? state.poeActivePairs[state.probePair] : null;
+const hasDcPlus = poePol === '+';
+const dcShiftPx = hasDcPlus ? 14 : 0;
+[yA, yB, yD].forEach((ly, i) => {
+ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+ctx.lineWidth = 1;
+ctx.setLineDash([5, 4]);
+ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(w, ly); ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = '#94A3B8';
+ctx.font = '900 10px monospace';
+ctx.textAlign = 'right';
+ctx.fillText('0V', w - 6, ly - 3);
+if (i < 2 && hasDcPlus) {
+ctx.strokeStyle = '#FBBF24';
+ctx.lineWidth = 1.2;
+ctx.setLineDash([3, 3]);
+ctx.beginPath(); ctx.moveTo(0, ly - dcShiftPx); ctx.lineTo(w, ly - dcShiftPx); ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = '#FBBF24';
+ctx.fillText(`+${state.poeMetrics.vPse.toFixed(0)}V DC`, w - 6, ly - dcShiftPx - 3);
+}
+if (i < 2) {
+ctx.strokeStyle = '#334155';
+ctx.lineWidth = 1.5;
+ctx.beginPath(); ctx.moveTo(0, laneH * (i + 1)); ctx.lineTo(w, laneH * (i + 1)); ctx.stroke();
+}
+});
+const isIdle  = state.effectiveSpeed === '100M' && (state.probePair === 'pair1' || state.probePair === 'pair4');
+const isShort = state.fault === 'short' && state.probePair === 'pair2';
+const isOpen  = state.fault === 'open' && state.probePair === 'pair3';
+const isSplit = state.fault === 'split' && (state.probePair === 'pair3' || state.probePair === 'pair1');
+const bits = state.frameBits.length ? state.frameBits : [1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1];
+const bitW = 44;
+const scroll = state.simTime * 54;
+const sigAmp = 14;
+const emiAmp = (state.emiLevel / 100) * 14;
+const nextAmp = isSplit ? 13 : 0.5;
+const ptsA = [], ptsB = [], ptsD = [];
+for (let x = 0; x <= w; x += 3) {
+const wx = x + scroll;
+const bIdx = Math.floor(wx / bitW) % bits.length;
+const bVal = bits[bIdx];
+const frac = (wx % bitW) / bitW;
+let s = bVal === 1 ? 1 : -1;
+if (frac < 0.08) s *= frac / 0.08;
+if (frac > 0.92) s *= (1 - frac) / 0.08;
+if (isIdle) s = 0;
+const emi = emiAmp * (Math.sin(wx * 0.09) * 0.65 + Math.sin(wx * 0.22) * 0.35);
+const emiA = emi;
+const emiB = isSplit ? emi * 0.15 : emi; // Split pair breaks common-mode symmetry!
+const nextA = nextAmp * Math.sin(wx * 0.31 + 1.1);
+const nextB = nextAmp * Math.cos(wx * 0.27);
+let vA, vB;
+if (isShort) {
+vA = emiA * 0.15; vB = emiA * 0.15;
+} else if (isOpen) {
+vA = emiA * 0.25; vB = -s * sigAmp * 0.4 + emiB + dcShiftPx;
+} else {
+vA = s * sigAmp + emiA + nextA + dcShiftPx;
+vB = -s * sigAmp + emiB + nextB + dcShiftPx;
+}
+const vDiff = (vA - vB) * 0.65;
+ptsA.push({ x, y: yA - vA });
+ptsB.push({ x, y: yB - vB });
+ptsD.push({ x, y: yD - vDiff });
+}
+const drawTrace = (pts, color, lw) => {
+ctx.save();
+ctx.strokeStyle = color;
+ctx.lineWidth = lw;
+ctx.lineJoin = 'round';
+ctx.shadowColor = color;
+ctx.shadowBlur = 7;
+ctx.beginPath();
+pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+ctx.stroke();
+ctx.restore();
+};
+drawTrace(ptsA, '#38BDF8', 3);
+drawTrace(ptsB, '#FBBF24', 3);
+drawTrace(ptsD, (isShort || isOpen || isSplit) ? '#F87171' : '#34D399', 3.2);
+const names = {
+pair2: ['Wire A (V_A · P1 W/O)', 'Wire B (V_B · P2 Org)'],
+pair3: ['Wire A (V_A · P3 W/G)', 'Wire B (V_B · P6 Grn)'],
+pair1: ['Wire A (V_A · P4 Blu)', 'Wire B (V_B · P5 W/Bl)'],
+pair4: ['Wire A (V_A · P7 W/Br)', 'Wire B (V_B · P8 Brn)']
+};
+const [nA, nB] = names[state.probePair];
+const drawLabel = (txt, topY, col) => {
+ctx.save();
+ctx.font = '900 10px monospace';
+const tw = ctx.measureText(txt).width + 14;
+ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+ctx.strokeStyle = col;
+ctx.lineWidth = 1.4;
+ctx.beginPath();
+ctx.roundRect(6, topY + 5, tw, 18, 4);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = col;
+ctx.textAlign = 'left';
+ctx.textBaseline = 'middle';
+ctx.fillText(txt, 13, topY + 14);
+ctx.restore();
+};
+drawLabel(nA + (hasDcPlus ? ' + PoE DC' : ''), 0, '#38BDF8');
+drawLabel(nB + (hasDcPlus ? ' + PoE DC' : ''), laneH, '#FBBF24');
+drawLabel(
+isShort ? 'V_A − V_B: 0V SHORTED' :
+isOpen  ? 'V_A − V_B: OPEN PIN 3' :
+isIdle  ? 'V_A − V_B: IDLE IN 100BASE-TX' :
+isSplit ? 'V_A − V_B: CORRUPTED (NEXT!)' :
+'V_A − V_B: CLEAN AC DATA (DC & EMI CANCELED ✓)',
+laneH * 2,
+(isShort || isOpen || isSplit) ? '#F87171' : '#34D399'
+);
+}
+function stepPacket(dt) {
+const linkDown = state.fault === 'open' || state.fault === 'short' || (state.fault === 'crossover' && !state.autoMdix);
+const severeEmi = state.emiLevel >= 85 && state.fault === 'split';
+const hasCrcErr = state.fault === 'split' || severeEmi;
+if (linkDown) {
+dom.packetChip.style.left = '50%';
+dom.packetChip.style.background = '#DC2626';
+dom.packetChip.textContent = 'LINK DOWN · DROPPED';
+dom.crcBadge.textContent = 'NO CARRIER';
+dom.crcBadge.style.color = '#F87171';
+dom.hostBAppDesc.textContent = 'No signal received (Physical Fault)';
+return;
+}
+state.pktProgress += dt * 0.42;
+if (state.pktProgress >= 1) {
+state.pktProgress = 0;
+if (state.pktDirection === 1) {
+if (hasCrcErr) {
+state.pktType = 'ERR';
+state.retxCount++;
+dom.crcBadge.textContent = 'CRC-32: FAILED (RETX)';
+dom.crcBadge.style.color = '#F87171';
+dom.hostBAppDesc.textContent = 'Frame corrupted! Dropped at Layer 1';
+dom.hostBTcpDesc.textContent = 'No ACK sent → Host A retransmits';
+} else {
+state.pktDirection = -1;
+state.pktType = 'ACK';
+state.ackCount++;
+dom.crcBadge.textContent = 'CRC-32: VALID ✓';
+dom.crcBadge.style.color = '#34D399';
+dom.hostBAppDesc.textContent = `Received: "${state.message}"`;
+dom.hostBTcpDesc.textContent = `Sending TCP ACK (${state.seqNum + 1})`;
+}
+} else {
+state.pktDirection = 1;
+state.pktType = 'DATA';
+state.seqNum++;
+state.txCount++;
+buildFrameBytes();
+}
+dom.tcpStatsText.textContent = `TX: ${state.txCount} | ACK: ${state.ackCount} | RETX: ${state.retxCount}`;
+}
+const pct = state.pktDirection === 1
+? (12 + state.pktProgress * 76)
+: (88 - state.pktProgress * 76);
+dom.packetChip.style.left = `${pct}%`;
+if (state.pktType === 'ERR') {
+dom.packetChip.style.background = '#DC2626';
+dom.packetChip.textContent = `CRC-32 ERR · RETX [SEQ ${state.seqNum}]`;
+} else if (state.pktType === 'ACK') {
+dom.packetChip.style.background = '#047857';
+dom.packetChip.textContent = `TCP ACK [${state.seqNum + 1}]`;
+} else {
+dom.packetChip.style.background = '#1D4ED8';
+dom.packetChip.textContent = `TCP DATA [SEQ ${state.seqNum}]`;
+}
+}
+let lastTs = 0;
+function animate(ts) {
+if (!lastTs) lastTs = ts;
+const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+lastTs = ts;
+if (state.activeTab === 'tab-cat6') {
+if (state.playing) {
+const dt = rawDt * state.simSpeed;
+state.simTime += dt;
+if (state.poeStd !== 'off' && !state.ocpTripped && state.handshakeStage < 3) {
+state.handshakeTimer += rawDt;
+if (state.handshakeTimer > 1.1) {
+state.handshakeTimer = 0;
+state.handshakeStage++;
+updatePhysics();
+}
+}
+state.ledTimer += rawDt;
+if (state.ledTimer >= 0.42) {
+state.ledTimer = 0;
+state.ledIndex = (state.ledIndex + 1) % 8;
+updateTesterLeds();
+}
+stepPacket(dt);
+}
+renderCableCanvas();
+renderScopeCanvas();
+} else if (state.activeTab === 'tab-devices') {
+updateTopoSim(rawDt);
+renderTopoCanvas();
+}
+requestAnimationFrame(animate);
+}
+const topo = {
+mode: 'hub', // 'hub', 'switch', 'router'
+packets: [],
+macTable: {}, // { 'AA:11': { port: 1, node: 'PC-1', hl: 0 } }
+routeHlIdx: -1,
+routeHlTimer: 0,
+collisionFlash: 0,
+collisionCount: 0,
+hubTxCount: 0,
+nodeBadges: {}, // { nodeId: { text, color, timer } }
+routerBadge: null // { text, color, timer }
+};
+function getTopoNodes() {
+const isRtr = topo.mode === 'router';
+return [
+{ id: 0, port: 1, name: 'PC-1 (Office Desk)', short: 'PC-1', icon: '💻', mac: 'AA:11', ip: '192.168.1.10', subnet: 'A', rx: 0.16, ry: 0.24 },
+{ id: 1, port: 2, name: 'IP Camera (PoE)',    short: 'IP Cam', icon: '📹', mac: 'BB:22', ip: '192.168.1.20', subnet: 'A', rx: 0.16, ry: 0.76 },
+{ id: 2, port: 3, name: 'PC-2 (Foreman)',     short: 'PC-2', icon: '🖥️', mac: 'CC:33', ip: isRtr ? '10.0.20.10' : '192.168.1.30', subnet: isRtr ? 'B' : 'A', rx: 0.84, ry: 0.24 },
+{ id: 3, port: 4, name: 'NVR Server',         short: 'NVR',  icon: '🗄️', mac: 'DD:44', ip: isRtr ? '10.0.20.20' : '192.168.1.40', subnet: isRtr ? 'B' : 'A', rx: 0.84, ry: 0.76 }
+];
+}
+function addTopoLog(msg, level) {
+const logEl = $('topoEventLog');
+const div = document.createElement('div');
+div.className = 'log-entry' + (level ? ` log-${level}` : '');
+const now = new Date();
+const ts = now.toTimeString().slice(0, 8);
+div.textContent = `[${ts}] ${msg}`;
+logEl.prepend(div);
+while (logEl.children.length > 24) logEl.removeChild(logEl.lastChild);
+}
+function populateTopoDropdowns() {
+const nodes = getTopoNodes();
+const srcSel = $('topoSrcSelect');
+const dstSel = $('topoDstSelect');
+const prevSrc = srcSel.value || '0';
+const prevDst = dstSel.value || '2';
+srcSel.innerHTML = '';
+dstSel.innerHTML = '';
+nodes.forEach(n => {
+srcSel.innerHTML += `<option value="${n.id}">P${n.port}: ${n.short} (${n.ip})</option>`;
+dstSel.innerHTML += `<option value="${n.id}">P${n.port}: ${n.short} (${n.ip})</option>`;
+});
+dstSel.innerHTML += `<option value="BCAST">📢 Broadcast (FF:FF:FF:FF:FF:FF)</option>`;
+srcSel.value = prevSrc;
+dstSel.value = prevDst;
+}
+function renderHardwareTable() {
+const wrap = $('hwTableWrap');
+const title = $('hwTableTitle');
+const badge = $('hwTableBadge');
+if (topo.mode === 'hub') {
+title.textContent = 'HUB COLLISION & PORT MONITOR';
+badge.textContent = 'HALF-DUPLEX · L1';
+badge.className = 'pill pill-dark-amber';
+wrap.innerHTML = `
+            <table class="hw-table">
+              <thead><tr><th>Metric</th><th>Live Value</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>MAC Learning</td><td>NONE (Dumb Repeater)</td><td style="color:#FBBF24;">Floods All Ports</td></tr>
+                <tr><td>Frames Repeated</td><td>${topo.hubTxCount}</td><td style="color:#38BDF8;">Shared Bus</td></tr>
+                <tr class="${topo.collisionFlash > 0 ? 'row-hl' : ''}"><td>Collisions (CSMA/CD)</td><td style="color:${topo.collisionCount > 0 ? '#F87171' : '#34D399'};">${topo.collisionCount}</td><td>${topo.collisionFlash > 0 ? '💥 JAM SIGNAL!' : '1 Collision Domain'}</td></tr>
+              </tbody>
+            </table>`;
+} else if (topo.mode === 'switch') {
+title.textContent = 'LIVE SWITCH MAC ADDRESS TABLE';
+badge.textContent = 'FULL-DUPLEX · L2';
+badge.className = 'pill pill-dark-green';
+const entries = Object.entries(topo.macTable);
+let rows = entries.length
+? entries.map(([mac, info]) => `<tr class="${info.hl > 0 ? 'row-hl' : ''}"><td>Port ${info.port}</td><td>${mac}</td><td>${info.node} (Learned ✓)</td></tr>`).join('')
+: `<tr><td colspan="3" style="color:#94A3B8; text-align:center;">Table empty — send a packet to learn MAC addresses!</td></tr>`;
+wrap.innerHTML = `
+            <table class="hw-table">
+              <thead><tr><th>Port</th><th>MAC Addr</th><th>Device / Status</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>`;
+} else {
+title.textContent = 'LIVE IP ROUTING TABLE (LAYER 3)';
+badge.textContent = 'SUBNET GATEWAY · L3';
+badge.className = 'pill pill-dark-cyan';
+const routes = [
+{ net: '192.168.1.0/24', iface: 'G0/0 (Subnet A)', gw: 'Direct · 192.168.1.1' },
+{ net: '10.0.20.0/24',   iface: 'G0/1 (Subnet B)', gw: 'Direct · 10.0.20.1' },
+{ net: 'FF:FF:FF:FF:FF:FF', iface: 'ALL INTERFACES', gw: 'DROP (L2 Broadcast)' }
+];
+const rows = routes.map((r, i) => `<tr class="${topo.routeHlIdx === i && topo.routeHlTimer > 0 ? 'row-hl' : ''}"><td>${r.net}</td><td>${r.iface}</td><td>${r.gw}</td></tr>`).join('');
+wrap.innerHTML = `
+            <table class="hw-table">
+              <thead><tr><th>Destination Net</th><th>Interface</th><th>Action / Gateway</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>`;
+}
+}
+function setTopoMode(mode) {
+topo.mode = mode;
+topo.packets = [];
+topo.nodeBadges = {};
+topo.routerBadge = null;
+topo.collisionFlash = 0;
+$('btnModeHub').className = 'device-mode-btn' + (mode === 'hub' ? ' active-hub' : '');
+$('btnModeSwitch').className = 'device-mode-btn' + (mode === 'switch' ? ' active-switch' : '');
+$('btnModeRouter').className = 'device-mode-btn' + (mode === 'router' ? ' active-router' : '');
+const pill = $('deviceLayerPill');
+const analogy = $('analogyText');
+if (mode === 'hub') {
+pill.textContent = 'OSI LAYER 1 · PHYSICAL REPEATER';
+pill.className = 'pill pill-amber';
+analogy.innerHTML = '<strong>Electrical Analogy:</strong> Like a parallel wire-nut splice or jobsite megaphone — repeats every electrical signal out ALL ports blindly. Shared bandwidth, 1 collision domain.';
+} else if (mode === 'switch') {
+pill.textContent = 'OSI LAYER 2 · SMART MAC SWITCHING';
+pill.className = 'pill pill-green';
+analogy.innerHTML = '<strong>Electrical Analogy:</strong> Like a smart relay panel or private intercom — learns hardware MAC addresses per port and sends private full-duplex traffic only to the target port.';
+} else {
+pill.textContent = 'OSI LAYER 3 · IP GATEWAY & SUBNETS';
+pill.className = 'pill pill-blue';
+analogy.innerHTML = '<strong>Electrical Analogy:</strong> Like a main service entrance / postal sorting hub — connects completely separate IP networks (Subnets A & B) and stops Layer 2 broadcasts at the door.';
+}
+populateTopoDropdowns();
+renderHardwareTable();
+addTopoLog(`Switched hardware mode to ${mode.toUpperCase()}.`, 'ok');
+}
+function spawnTopoPacket(srcId, dstVal) {
+const nodes = getTopoNodes();
+const src = nodes[srcId];
+if (!src) return;
+const isBcast = dstVal === 'BCAST';
+const dst = isBcast ? null : nodes[parseInt(dstVal, 10)];
+if (!isBcast && dst && dst.id === src.id) {
+addTopoLog(`Source and Destination are both ${src.short}. Pick a different target!`, 'warn');
+return;
+}
+topo.packets.push({
+phase: 'toCenter', // 'toCenter', 'pauseCenter', 'toNode', 'jam'
+srcId: src.id,
+dstId: isBcast ? 'BCAST' : dst.id,
+outNodeId: null,
+t: 0,
+pauseT: 0,
+label: isBcast ? 'BCAST' : `${src.short}→${dst.short}`,
+color: isBcast ? '#D97706' : '#1D4ED8',
+ttl: 64,
+isClone: false
+});
+addTopoLog(`${src.short} (MAC ${src.mac}) transmitting ${isBcast ? 'BROADCAST FF:FF' : `frame to ${dst.short} (${dst.ip})`}.`);
+}
+
+      function triggerCollisionTest() {
+        topo.packets = [];
+        spawnTopoPacket(0, '2'); // PC-1 -> PC-2
+        spawnTopoPacket(1, '3'); // IP Cam -> NVR
+        if (topo.mode === 'hub') {
+          addTopoLog('Simultaneous TX on Hub! Both frames heading into the same shared Layer 1 collision domain...', 'warn');
+        } else {
+          addTopoLog(`Simultaneous TX on ${topo.mode.toUpperCase()}! Full-duplex dedicated ports handle both streams with ZERO collisions.`, 'ok');
+        }
+      }
+
+      function updateTopoSim(dt) {
+        if (topo.collisionFlash > 0) topo.collisionFlash = Math.max(0, topo.collisionFlash - dt);
+        if (topo.routeHlTimer > 0) {
+          topo.routeHlTimer = Math.max(0, topo.routeHlTimer - dt);
+          if (topo.routeHlTimer === 0) renderHardwareTable();
+        }
+        if (topo.routerBadge) {
+          topo.routerBadge.timer -= dt;
+          if (topo.routerBadge.timer <= 0) topo.routerBadge = null;
+        }
+        Object.keys(topo.nodeBadges).forEach(k => {
+          topo.nodeBadges[k].timer -= dt;
+          if (topo.nodeBadges[k].timer <= 0) delete topo.nodeBadges[k];
+        });
+        Object.values(topo.macTable).forEach(entry => {
+          if (entry.hl > 0) entry.hl = Math.max(0, entry.hl - dt);
+        });
+
+        const nodes = getTopoNodes();
+
+        // Check Hub Collision (2+ packets arriving at center simultaneously)
+        if (topo.mode === 'hub') {
+          const incoming = topo.packets.filter(p => p.phase === 'toCenter' && p.t > 0.72);
+          if (incoming.length >= 2) {
+            topo.collisionFlash = 2.0;
+            topo.collisionCount++;
+            topo.packets = [];
+            topo.routerBadge = { text: '💥 COLLISION! CSMA/CD JAM', color: '#DC2626', timer: 2.2 };
+            incoming.forEach(p => {
+              topo.nodeBadges[p.srcId] = { text: 'CSMA/CD Backoff', color: '#DC2626', timer: 2.2 };
+            });
+            addTopoLog('💥 HUB COLLISION! Two ports transmitted at once on half-duplex shared bus → Jam signal sent, both hosts back off!', 'err');
+            renderHardwareTable();
+            return;
+          }
+        }
+
+        const nextPackets = [];
+        topo.packets.forEach(pkt => {
+          if (pkt.phase === 'toCenter') {
+            pkt.t += dt * 0.95;
+            if (pkt.t >= 1) {
+              const src = nodes[pkt.srcId];
+              const isBcast = pkt.dstId === 'BCAST';
+              const dst = isBcast ? null : nodes[pkt.dstId];
+
+              if (topo.mode === 'hub') {
+                topo.hubTxCount++;
+                nodes.forEach(n => {
+                  if (n.id !== src.id) {
+                    nextPackets.push({
+                      ...pkt, phase: 'toNode', outNodeId: n.id, t: 0,
+                      color: (isBcast || n.id === pkt.dstId) ? '#D97706' : '#64748B',
+                      isClone: !isBcast && n.id !== pkt.dstId
+                    });
+                  }
+                });
+                addTopoLog(`HUB repeated signal blindly out Ports ${nodes.filter(n => n.id !== src.id).map(n => n.port).join(', ')}.`, 'warn');
+                renderHardwareTable();
+              } else if (topo.mode === 'switch') {
+                // Learn Source MAC
+                const learnedNew = !topo.macTable[src.mac];
+                topo.macTable[src.mac] = { port: src.port, node: src.short, hl: 2.0 };
+                if (learnedNew) addTopoLog(`SWITCH learned MAC ${src.mac} on Port ${src.port}.`, 'ok');
+
+                if (isBcast) {
+                  nodes.forEach(n => {
+                    if (n.id !== src.id) {
+                      nextPackets.push({ ...pkt, phase: 'toNode', outNodeId: n.id, t: 0, color: '#D97706' });
+                    }
+                  });
+                  addTopoLog(`SWITCH flooding Layer 2 Broadcast FF:FF out all other ports.`, 'warn');
+                } else if (topo.macTable[dst.mac]) {
+                  topo.macTable[dst.mac].hl = 2.0;
+                  nextPackets.push({ ...pkt, phase: 'toNode', outNodeId: dst.id, t: 0, color: '#047857', label: `UNICAST → ${dst.short}` });
+                  addTopoLog(`SWITCH found MAC ${dst.mac} → Port ${dst.port}. Direct private full-duplex forward!`, 'ok');
+                } else {
+                  nodes.forEach(n => {
+                    if (n.id !== src.id) {
+                      nextPackets.push({
+                        ...pkt, phase: 'toNode', outNodeId: n.id, t: 0,
+                        color: n.id === dst.id ? '#1D4ED8' : '#64748B',
+                        isClone: n.id !== dst.id
+                      });
+                    }
+                  });
+                  addTopoLog(`Destination MAC ${dst.mac} unknown — SWITCH floods once to locate ${dst.short}.`, 'warn');
+                }
+                renderHardwareTable();
+              } else {
+                // ROUTER (Layer 3)
+                if (isBcast) {
+                  topo.routeHlIdx = 2;
+                  topo.routeHlTimer = 2.2;
+                  topo.routerBadge = { text: '🛑 BLOCKED: Broadcast Domain Boundary', color: '#DC2626', timer: 2.4 };
+                  // Same-subnet peer still sees local broadcast
+                  nodes.forEach(n => {
+                    if (n.id !== src.id && n.subnet === src.subnet) {
+                      nextPackets.push({ ...pkt, phase: 'toNode', outNodeId: n.id, t: 0, color: '#D97706', label: 'Local BCAST' });
+                    }
+                  });
+                  addTopoLog(`ROUTER BLOCKED Broadcast FF:FF at Subnet ${src.subnet} boundary! Never crosses to other subnet.`, 'err');
+                  renderHardwareTable();
+                } else {
+                  pkt.phase = 'pauseCenter';
+                  pkt.pauseT = 0;
+                  const crossSubnet = src.subnet !== dst.subnet;
+                  topo.routeHlIdx = dst.subnet === 'A' ? 0 : 1;
+                  topo.routeHlTimer = 2.2;
+                  if (crossSubnet) {
+                    topo.routerBadge = { text: '🔄 MAC Rewrite · TTL 64 → 63', color: '#1D4ED8', timer: 2.0 };
+                    addTopoLog(`ROUTER matched ${dst.subnet === 'A' ? '192.168.1.0/24' : '10.0.20.0/24'} → Rewriting MAC header, TTL 64→63.`, 'ok');
+                  } else {
+                    addTopoLog(`Packet stays inside Subnet ${src.subnet} (${dst.ip}).`, 'ok');
+                  }
+                  renderHardwareTable();
+                  nextPackets.push(pkt);
+                }
+              }
+            } else {
+              nextPackets.push(pkt);
+            }
+          } else if (pkt.phase === 'pauseCenter') {
+            pkt.pauseT += dt;
+            if (pkt.pauseT >= 0.55) {
+              const dst = nodes[pkt.dstId];
+              nextPackets.push({
+                ...pkt, phase: 'toNode', outNodeId: dst.id, t: 0,
+                color: '#047857', label: `TTL:63 → ${dst.ip}`
+              });
+            } else {
+              nextPackets.push(pkt);
+            }
+          } else if (pkt.phase === 'toNode') {
+            pkt.t += dt * 0.95;
+            if (pkt.t >= 1) {
+              const target = nodes[pkt.outNodeId];
+              if (pkt.isClone) {
+                topo.nodeBadges[target.id] = { text: 'Ignored (Wrong MAC)', color: '#64748B', timer: 1.8 };
+              } else {
+                topo.nodeBadges[target.id] = { text: 'Accepted ✓', color: '#047857', timer: 1.8 };
+                // Auto-learn responder MAC in Switch mode when flooded unicast hits real target
+                if (topo.mode === 'switch' && pkt.dstId === target.id && !topo.macTable[target.mac]) {
+                  topo.macTable[target.mac] = { port: target.port, node: target.short, hl: 2.0 };
+                  addTopoLog(`${target.short} replied — SWITCH learned MAC ${target.mac} on Port ${target.port}!`, 'ok');
+                  renderHardwareTable();
+                }
+              }
+            } else {
+              nextPackets.push(pkt);
+            }
+          }
+        });
+
+        topo.packets = nextPackets;
+      }
+
+      function renderTopoCanvas() {
+        const canvas = $('topoCanvas');
+        if (!canvas) return;
+        const { ctx, w, h } = prepCanvas(canvas);
+        const nodes = getTopoNodes();
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+
+        // Crisp White Engineering Grid
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx <= w; gx += 28) {
+          ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, h); ctx.stroke();
+        }
+        for (let gy = 0; gy <= h; gy += 28) {
+          ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(w, gy + 0.5); ctx.stroke();
+        }
+
+        // Router Mode: Two Shaded Subnet Zones
+        if (topo.mode === 'router') {
+          ctx.save();
+          ctx.fillStyle = 'rgba(29, 78, 216, 0.06)';
+          ctx.strokeStyle = '#1D4ED8';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath(); ctx.roundRect(14, 14, cx - 34, h - 28, 12); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = 'rgba(4, 120, 87, 0.06)';
+          ctx.strokeStyle = '#047857';
+          ctx.beginPath(); ctx.roundRect(cx + 20, 14, cx - 34, h - 28, 12); ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.font = '900 11px monospace';
+          ctx.fillStyle = '#1D4ED8';
+          ctx.textAlign = 'left';
+          ctx.fillText('SUBNET A: 192.168.1.0/24 (OFFICE LAN)', 26, 34);
+          ctx.fillText('GW: 192.168.1.1 (G0/0)', 26, h - 24);
+
+          ctx.fillStyle = '#047857';
+          ctx.textAlign = 'right';
+          ctx.fillText('SUBNET B: 10.0.20.0/24 (SECURITY VLAN)', w - 26, 34);
+          ctx.fillText('GW: 10.0.20.1 (G0/1)', w - 26, h - 24);
+          ctx.restore();
+        }
+
+        // Draw Cat6 Links from each Node to Central Hardware Device
+        nodes.forEach(n => {
+          const nx = n.rx * w;
+          const ny = n.ry * h;
+          ctx.save();
+          ctx.strokeStyle = topo.collisionFlash > 0 ? '#DC2626' : '#334155';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(nx, ny);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+
+          // Port Number Tag near center
+          const px = cx + (nx - cx) * 0.34;
+          const py = cy + (ny - cy) * 0.34;
+          ctx.fillStyle = '#0F172A';
+          ctx.beginPath(); ctx.roundRect(px - 16, py - 10, 32, 20, 5); ctx.fill();
+          ctx.fillStyle = '#38BDF8';
+          ctx.font = '900 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`P${n.port}`, px, py);
+          ctx.restore();
+        });
+
+        // Draw Central Hardware Device (Hub / Switch / Router)
+        ctx.save();
+        const devW = 148;
+        const devH = 82;
+        ctx.fillStyle = topo.collisionFlash > 0 ? '#7F1D1D' : '#0F172A';
+        ctx.strokeStyle = topo.mode === 'hub' ? '#F59E0B' : (topo.mode === 'switch' ? '#10B981' : '#38BDF8');
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(cx - devW / 2, cy - devH / 2, devW, devH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          topo.mode === 'hub' ? '📢 4-PORT HUB' : (topo.mode === 'switch' ? '🔀 POE SWITCH' : '🌐 IP ROUTER'),
+          cx, cy - 16
+        );
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '800 10px monospace';
+        ctx.fillText(
+          topo.mode === 'hub' ? 'LAYER 1 · SHARED' : (topo.mode === 'switch' ? 'LAYER 2 · MAC TABLE' : 'LAYER 3 · GATEWAY'),
+          cx, cy + 2
+        );
+
+        // Device LEDs
+        for (let i = 0; i < 4; i++) {
+          const lx = cx - 36 + i * 24;
+          const ly = cy + 22;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+          ctx.fillStyle = topo.collisionFlash > 0 ? '#EF4444' : '#10B981';
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Draw 4 Jobsite Nodes
+        nodes.forEach(n => {
+          const nx = n.rx * w;
+          const ny = n.ry * h;
+          const nw = 134;
+          const nh = 68;
+          ctx.save();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(nx - nw / 2, ny - nh / 2, nw, nh, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#020617';
+          ctx.font = '900 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${n.icon} ${n.short}`, nx, ny - 12);
+
+          ctx.fillStyle = '#1D4ED8';
+          ctx.font = '800 10.5px monospace';
+          ctx.fillText(n.ip, nx, ny + 6);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '800 10px monospace';
+          ctx.fillText(`MAC: ${n.mac}`, nx, ny + 21);
+
+          // Flash Status Badge (Accepted / Ignored / Backoff)
+          const badge = topo.nodeBadges[n.id];
+          if (badge) {
+            ctx.fillStyle = badge.color;
+            ctx.beginPath();
+            ctx.roundRect(nx - 62, ny - nh / 2 - 26, 124, 20, 6);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 10px monospace';
+            ctx.fillText(badge.text, nx, ny - nh / 2 - 12);
+          }
+          ctx.restore();
+        });
+
+        // Draw Animated Packets
+        topo.packets.forEach(pkt => {
+          let x = cx, y = cy;
+          if (pkt.phase === 'toCenter') {
+            const s = nodes[pkt.srcId];
+            x = s.rx * w + (cx - s.rx * w) * pkt.t;
+            y = s.ry * h + (cy - s.ry * h) * pkt.t;
+          } else if (pkt.phase === 'toNode') {
+            const d = nodes[pkt.outNodeId];
+            x = cx + (d.rx * w - cx) * pkt.t;
+            y = cy + (d.ry * h - cy) * pkt.t;
+          }
+
+          ctx.save();
+          ctx.font = '900 10.5px monospace';
+          const tw = Math.max(72, ctx.measureText(pkt.label).width + 16);
+          ctx.fillStyle = pkt.color;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(x - tw / 2, y - 13, tw, 26, 7);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pkt.label, x, y);
+          ctx.restore();
+        });
+
+        // Central Collision / Broadcast Blocked / MAC Rewrite Callout Badge
+        if (topo.routerBadge) {
+          ctx.save();
+          ctx.font = '900 12px monospace';
+          const bw = ctx.measureText(topo.routerBadge.text).width + 24;
+          ctx.fillStyle = topo.routerBadge.color;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(cx - bw / 2, cy - 76, bw, 28, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(topo.routerBadge.text, cx, cy - 62);
+          ctx.restore();
+        }
+      }
+
+      // =======================================================================
+      // 9. TAB 3 ENGINE: 10-QUESTION CLASSROOM WHITEBOARD QUIZ
+      // =======================================================================
+      const QUIZ_QUESTIONS = [
+        {
+          q: '1. What is the maximum channel distance that standard Cat6 cable can reliably carry 10 Gbps (10GBASE-T) before auto-negotiating down to 1 Gbps?',
+          opts: ['30 meters (98 ft)', '55 meters (180 ft)', '100 meters (328 ft)', '150 meters (492 ft)'],
+          ans: 1,
+          exp: 'Cat6 supports 10 Gbps up to 55 m (180 ft) due to its 250 MHz bandwidth. Beyond 55 m, it drops to 1 Gbps up to the full 100 m (328 ft) Ethernet limit. For 10G at 100 m, use Cat6a.'
+        },
+        {
+          q: '2. When wiring an RJ45 plug to the US standard T568B (gold pins UP, locking tab DOWN, Pin 1 on the LEFT), which wire color goes into Pin 3?',
+          opts: ['Orange', 'Blue', 'White / Green', 'White / Orange'],
+          ans: 2,
+          exp: 'T568B order is: 1-W/O, 2-O, 3-W/G, 4-Bl, 5-W/Bl, 6-G, 7-W/Br, 8-Br. Notice how the Green pair (Pins 3 & 6) splits around the Blue pair (Pins 4 & 5).'
+        },
+        {
+          q: '3. What is the purpose of the plastic central spline (star divider) inside a Cat6 cable jacket?',
+          opts: ['To carry PoE ground current', 'To separate the 4 twisted pairs and reduce Near-End Crosstalk (NEXT)', 'To act as a strain relief inside the RJ45 plug', 'To increase DC resistance for safety'],
+          ans: 1,
+          exp: 'The central spline physically isolates the 4 pairs to minimize inductive crosstalk (NEXT) at high frequencies. Always snip it flush at the jacket before inserting wires into the RJ45 plug.'
+        },
+        {
+          q: '4. How do twisted copper pairs cancel out external Electromagnetic Interference (EMI) from nearby 480V feeders or fluorescent ballasts?',
+          opts: ['The plastic insulation absorbs all magnetic fields', 'EMI induces equal common-mode noise on both wires, which cancels when the receiver subtracts V_A − V_B', 'PoE DC voltage pushes EMI out of the jacket', 'The RJ45 gold pins filter out 60 Hz noise'],
+          ans: 1,
+          exp: 'Twisting ensures both wires in a pair experience identical EMI spikes. The differential receiver calculates V_A − V_B, canceling common-mode noise while doubling the clean data signal.'
+        },
+        {
+          q: '5. Why is a "Split Pair" termination fault (e.g., swapping Pins 3 and 4 on both ends) notoriously dangerous on a jobsite?',
+          opts: ['It trips the PoE circuit breaker immediately', 'It gives a "FALSE PASS" (1–8 in order) on a basic LED continuity tester while breaking EMI cancellation', 'It physically melts the RJ45 plug', 'It turns the cable into a fiber optic link'],
+          ans: 1,
+          exp: 'Basic continuity testers only check pin-to-pin DC connectivity. Even if Pins 1–8 match end-to-end, pairing two wires that are not twisted together destroys differential cancellation and causes massive crosstalk.'
+        },
+        {
+          q: '6. How can high-frequency AC Ethernet data and 48V–54V DC PoE power travel simultaneously on the exact same Cat6 copper pair without interfering?',
+          opts: ['Data pauses whenever PoE power flows', 'DC PoE injects equally onto the center tap of Ethernet isolation transformers, canceling DC magnetic flux', 'PoE only travels on the plastic spline', 'AC data uses the copper while DC uses the insulation'],
+          ans: 1,
+          exp: 'Phantom Power injects DC into the center tap of the isolation transformer. Equal DC current splits down Wire A and Wire B in opposite directions in the coil, canceling core flux while AC data couples cleanly across.'
+        },
+        {
+          q: '7. Under heavy 90W PoE++ (IEEE 802.3bt Type 4) over a 100-meter run, why is Cat6 (23 AWG) electrically superior to Cat5e (24 AWG)?',
+          opts: ['Thicker 23 AWG copper has lower DC resistance, resulting in less voltage drop (V_drop) and less I²R heat loss', '24 AWG cannot carry DC voltage', 'Cat6 doubles the PSE voltage to 120V DC', '23 AWG eliminates the need for PoE classification'],
+          ans: 0,
+          exp: 'Just like branch-circuit power wiring, thicker copper (lower AWG number) reduces loop resistance. Lower resistance means less voltage drop at the IP camera/AP and significantly cooler bundled cables.'
+        },
+        {
+          q: '8. What happens at the TCP Transport Layer if high crosstalk or a bad RJ45 crimp corrupts an Ethernet frame and causes a CRC-32 Frame Check Sequence error?',
+          opts: ['The receiver guesses the missing text', 'The corrupted frame is dropped, no TCP ACK is sent, and Host A automatically retransmits the segment', 'The cable automatically switches to T568A', 'The router increases the cable voltage'],
+          ans: 1,
+          exp: 'Ethernet discards frames that fail the CRC-32 checksum. Because TCP expects an ACK for every sequence number, Host A detects the missing ACK and retransmits the data—slowing down the network.'
+        },
+        {
+          q: '9. What happens when two computers transmit simultaneously into a legacy Layer 1 Hub compared to a modern Layer 2 Switch?',
+          opts: ['Both Hub and Switch experience identical collisions', 'The Hub suffers a Layer 1 Collision (CSMA/CD Jam), while the Switch handles both in parallel using full-duplex MAC switching', 'The Switch shuts down all ports permanently', 'The Hub routes the traffic to a second IP subnet'],
+          ans: 1,
+          exp: 'A Hub is a dumb shared bus (1 collision domain). A Switch learns each device’s hardware MAC address per port and provides private, full-duplex paths so multiple devices talk simultaneously with zero collisions.'
+        },
+        {
+          q: '10. What happens when a device sends a Layer 2 Broadcast (FF:FF:FF:FF:FF:FF) toward a Layer 3 Router separating Subnet A (192.168.1.0/24) and Subnet B (10.0.20.0/24)?',
+          opts: ['The Router amplifies and floods the broadcast into Subnet B', 'The Router BLOCKS the Layer 2 broadcast at the interface boundary, keeping broadcast traffic contained to Subnet A', 'The Router converts the broadcast into PoE power', 'The Router deletes its IP Routing Table'],
+          ans: 1,
+          exp: 'Routers separate Broadcast Domains. They stop Layer 2 broadcasts at the door and only forward valid Layer 3 unicast IP packets across subnets (rewriting the MAC header and decrementing TTL by 1).'
+        }
+      ];
+
+      const quiz = {
+        idx: 0,
+        answers: new Array(QUIZ_QUESTIONS.length).fill(null), // stores chosen option index
+        view: 'active' // 'active', 'summary', 'review'
+      };
+
+      function getQuizScore() {
+        return quiz.answers.reduce((acc, a, i) => acc + (a === QUIZ_QUESTIONS[i].ans ? 1 : 0), 0);
+      }
+
+      function renderQuiz() {
+        const total = QUIZ_QUESTIONS.length;
+        const score = getQuizScore();
+        const answeredCount = quiz.answers.filter(a => a !== null).length;
+
+        $('quizScorePill').textContent = `Score: ${score} / ${total}`;
+        $('quizCounterPill').textContent = quiz.view === 'summary'
+          ? 'Quiz Complete!'
+          : (quiz.view === 'review' ? 'Reviewing All 10 Questions' : `Question ${quiz.idx + 1} of ${total}`);
+        $('quizProgressFill').style.width = `${Math.max(10, (answeredCount / total) * 100)}%`;
+
+        $('quizActiveView').style.display = quiz.view === 'active' ? 'block' : 'none';
+        $('quizSummaryView').style.display = quiz.view === 'summary' ? 'block' : 'none';
+        $('quizReviewView').style.display = quiz.view === 'review' ? 'block' : 'none';
+
+        if (quiz.view === 'active') {
+          const item = QUIZ_QUESTIONS[quiz.idx];
+          const chosen = quiz.answers[quiz.idx];
+          $('quizQuestionText').textContent = item.q;
+
+          const grid = $('quizOptionsGrid');
+          grid.innerHTML = '';
+          const letters = ['A', 'B', 'C', 'D'];
+          item.opts.forEach((optText, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt-btn';
+            if (chosen !== null) {
+              btn.disabled = true;
+              if (i === item.ans) btn.classList.add('opt-correct');
+              else if (i === chosen) btn.classList.add('opt-wrong');
+            }
+            btn.innerHTML = `<span class="quiz-letter">${letters[i]}</span><span>${optText}</span>`;
+            btn.addEventListener('click', () => {
+              quiz.answers[quiz.idx] = i;
+              renderQuiz();
+            });
+            grid.appendChild(btn);
+          });
+
+          const expEl = $('quizExplanation');
+          if (chosen !== null) {
+            const isRight = chosen === item.ans;
+            expEl.className = 'quiz-explanation show';
+            expEl.innerHTML = `<strong>${isRight ? '✅ Correct!' : '❌ Not quite.'} ⚡ Electrician's Explanation:</strong> ${item.exp}`;
+          } else {
+            expEl.className = 'quiz-explanation';
+          }
+
+          $('btnQuizPrev').disabled = quiz.idx === 0;
+          $('btnQuizNext').textContent = quiz.idx === total - 1 ? '🏁 Finish & View Score' : 'Next Question →';
+        } else if (quiz.view === 'summary') {
+          const pct = Math.round((score / total) * 100);
+          const grade = pct >= 90 ? 'Master Technician 🏆' : (pct >= 70 ? 'Field Ready ⚡' : 'Needs More Lab Time 🔧');
+          $('quizSummaryView').innerHTML = `
+            <div class="quiz-summary-card">
+              <div style="font-size:2.4rem; margin-bottom:6px;">${pct >= 70 ? '🎉' : '🔧'}</div>
+              <h3 style="margin:0; font-size:1.5rem; color:#38BDF8;">Final Class Score: ${score} / ${total} (${pct}%)</h3>
+              <p style="margin:8px 0 14px; font-size:1.05rem; font-weight:800; color:#FBBF24;">Rating: ${grade}</p>
+              <p style="margin:0; font-size:0.9rem; color:#CBD5E1;">Use <strong>Show All / Review</strong> below to walk through any missed questions on the whiteboard, or click <strong>Reset Quiz</strong> for the next class group.</p>
+            </div>`;
+        } else {
+          const letters = ['A', 'B', 'C', 'D'];
+          $('quizReviewView').innerHTML = QUIZ_QUESTIONS.map((item, i) => {
+            const c = quiz.answers[i];
+            const status = c === null ? 'Unanswered' : (c === item.ans ? '✅ Correct' : `❌ Chose ${letters[c]}`);
+            return `
+              <div style="border:2px solid #CBD5E1; border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#F8FAFC;">
+                <div style="display:flex; justify-content:space-between; gap:8px; font-weight:900; margin-bottom:4px;">
+                  <span>${item.q}</span>
+                  <span style="white-space:nowrap; color:${c === item.ans ? '#047857' : '#DC2626'};">${status}</span>
+                </div>
+                <div style="font-size:0.86rem; font-weight:800; color:#1D4ED8; margin-bottom:4px;">Correct Answer: ${letters[item.ans]}) ${item.opts[item.ans]}</div>
+                <div style="font-size:0.82rem; color:#475569; font-weight:600;">⚡ ${item.exp}</div>
+              </div>`;
+          }).join('');
+        }
+      }
+
+      // =======================================================================
+      // 10. EVENT LISTENERS
+      // =======================================================================
+      // Top Segmented Tab Switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const isAct = b.dataset.tab === state.activeTab;
+            b.classList.toggle('active', isAct);
+            b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('active', p.id === state.activeTab);
+          });
+          // Show Cat6 controls strip only on Tab 1
+          dom.cat6ControlsStrip.style.display = state.activeTab === 'tab-cat6' ? 'flex' : 'none';
+        });
+      });
+
+      dom.btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        dom.btnPlayPause.textContent = state.playing ? '⏸ Pause' : '▶ Play';
+      });
+
+      dom.btnStep.addEventListener('click', () => {
+        state.playing = false;
+        dom.btnPlayPause.textContent = '▶ Play';
+        state.simTime += 0.25;
+        stepPacket(0.25);
+        state.ledIndex = (state.ledIndex + 1) % 8;
+        updateTesterLeds();
+      });
+
+      dom.btnTextSize.addEventListener('click', () => {
+        const isLarge = document.documentElement.classList.toggle('large-text');
+        dom.btnTextSize.textContent = isLarge ? '🔍 Text: Large 115%' : '🔍 Text: Normal';
+      });
+
+      dom.btnOpenGuide.addEventListener('click', () => dom.guideModal.classList.add('open'));
+      dom.btnCloseGuide.addEventListener('click', () => dom.guideModal.classList.remove('open'));
+      dom.btnPrintGuide.addEventListener('click', () => window.print());
+      dom.guideModal.addEventListener('click', (e) => {
+        if (e.target === dom.guideModal) dom.guideModal.classList.remove('open');
+      });
+
+      dom.msgInput.addEventListener('input', (e) => {
+        state.message = e.target.value || 'CBT';
+        buildFrameBytes();
+      });
+
+      dom.phySelect.addEventListener('change', (e) => {
+        state.phySpeed = e.target.value;
+        updatePhysics();
+      });
+
+      dom.simSpeedSlider.addEventListener('input', (e) => {
+        state.simSpeed = parseFloat(e.target.value);
+        dom.simSpeedLabel.textContent = `${state.simSpeed.toFixed(2).replace(/0$/, '')}×`;
+      });
+
+      dom.lengthSlider.addEventListener('input', (e) => {
+        state.lengthM = parseInt(e.target.value, 10);
+        const ft = Math.round(state.lengthM * 3.28084);
+        dom.lengthLabel.textContent = `${state.lengthM} m (${ft} ft)`;
+        updatePhysics();
+      });
+
+      // Layer click selection
+      document.querySelectorAll('.layer-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedLayer = btn.dataset.layer;
+          document.querySelectorAll('.layer-btn').forEach(b => {
+            b.classList.toggle('selected', b.dataset.layer === state.selectedLayer);
+          });
+          renderByteInspector();
+        });
+      });
+
+      dom.btnFmtHex.addEventListener('click', () => {
+        state.inspectorFmt = 'hex';
+        dom.btnFmtHex.className = 'btn btn-royal';
+        dom.btnFmtBin.className = 'btn btn-light';
+        renderByteInspector();
+      });
+
+      dom.btnFmtBin.addEventListener('click', () => {
+        state.inspectorFmt = 'bin';
+        dom.btnFmtBin.className = 'btn btn-royal';
+        dom.btnFmtHex.className = 'btn btn-light';
+        renderByteInspector();
+      });
+
+      // Cable vs Transformer Schematic Toggle
+      dom.btnViewCable.addEventListener('click', () => {
+        dom.cableCanvasWrap.style.display = 'block';
+        dom.schematicWrap.classList.remove('show');
+        dom.btnViewCable.className = 'btn btn-royal';
+        dom.btnViewSchematic.className = 'btn btn-light';
+      });
+
+      dom.btnViewSchematic.addEventListener('click', () => {
+        dom.cableCanvasWrap.style.display = 'none';
+        dom.schematicWrap.classList.add('show');
+        dom.btnViewSchematic.className = 'btn btn-royal';
+        dom.btnViewCable.className = 'btn btn-light';
+      });
+
+      // PoE Controls
+      dom.poeStdSelect.addEventListener('change', (e) => {
+        state.poeStd = e.target.value;
+        state.handshakeStage = state.poeStd === 'off' ? 0 : 3;
+        updatePhysics();
+      });
+
+      dom.poeModeSelect.addEventListener('change', (e) => {
+        state.poeMode = e.target.value;
+        updatePhysics();
+      });
+
+      function setGaugeAwg(awg) {
+        state.gaugeAwg = awg;
+        const is23 = awg === 23;
+        dom.btnGauge23.classList.toggle('btn-active-pill', is23);
+        dom.btnGauge24.classList.toggle('btn-active-pill', !is23);
+        dom.btnTopGauge23.classList.toggle('btn-active-pill', is23);
+        dom.btnTopGauge24.classList.toggle('btn-active-pill', !is23);
+        updatePhysics();
+      }
+
+      dom.btnGauge23.addEventListener('click', () => setGaugeAwg(23));
+      dom.btnGauge24.addEventListener('click', () => setGaugeAwg(24));
+      dom.btnTopGauge23.addEventListener('click', () => setGaugeAwg(23));
+      dom.btnTopGauge24.addEventListener('click', () => setGaugeAwg(24));
+
+      dom.btnReplayHandshake.addEventListener('click', () => {
+        if (state.poeStd === 'off') {
+          state.poeStd = 'at';
+          dom.poeStdSelect.value = 'at';
+        }
+        state.handshakeStage = 1;
+        state.handshakeTimer = 0;
+        updatePhysics();
+      });
+
+      // Scope Controls
+      dom.probePairSelect.addEventListener('change', (e) => {
+        state.probePair = e.target.value;
+      });
+
+      dom.emiSlider.addEventListener('input', (e) => {
+        state.emiLevel = parseInt(e.target.value, 10);
+        dom.emiLabel.textContent = `${state.emiLevel}%`;
+      });
+
+      // Fault Injector Controls
+      document.querySelectorAll('.fault-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fault = btn.dataset.fault;
+          document.querySelectorAll('.fault-btn').forEach(b => {
+            b.classList.remove('selected', 'selected-normal');
+          });
+          btn.classList.add(state.fault === 'none' ? 'selected-normal' : 'selected');
+          updatePhysics();
+          updateTesterLeds();
+        });
+      });
+
+      dom.autoMdixToggle.addEventListener('change', (e) => {
+        state.autoMdix = e.target.checked;
+        updatePhysics();
+      });
+
+      // Tab 2 (Hub vs Switch vs Router) Listeners
+      $('btnModeHub').addEventListener('click', () => setTopoMode('hub'));
+      $('btnModeSwitch').addEventListener('click', () => setTopoMode('switch'));
+      $('btnModeRouter').addEventListener('click', () => setTopoMode('router'));
+      $('btnTopoSend').addEventListener('click', () => {
+        spawnTopoPacket(parseInt($('topoSrcSelect').value, 10), $('topoDstSelect').value);
+      });
+      $('btnTopoCollision').addEventListener('click', triggerCollisionTest);
+      $('btnTopoReset').addEventListener('click', () => {
+        topo.packets = [];
+        topo.macTable = {};
+        topo.collisionCount = 0;
+        topo.hubTxCount = 0;
+        topo.collisionFlash = 0;
+        topo.nodeBadges = {};
+        topo.routerBadge = null;
+        $('topoEventLog').innerHTML = '';
+        renderHardwareTable();
+        addTopoLog('Cleared MAC table, counters, and reset topology.', 'ok');
+      });
+
+      // Tab 3 (Classroom Quiz) Listeners
+      $('btnQuizPrev').addEventListener('click', () => {
+        quiz.view = 'active';
+        if (quiz.idx > 0) quiz.idx--;
+        renderQuiz();
+      });
+      $('btnQuizNext').addEventListener('click', () => {
+        if (quiz.view !== 'active') {
+          quiz.view = 'active';
+        } else if (quiz.idx < QUIZ_QUESTIONS.length - 1) {
+          quiz.idx++;
+        } else {
+          quiz.view = 'summary';
+        }
+        renderQuiz();
+      });
+      $('btnQuizReview').addEventListener('click', () => {
+        quiz.view = quiz.view === 'review' ? 'active' : 'review';
+        renderQuiz();
+      });
+      $('btnQuizReset').addEventListener('click', () => {
+        quiz.idx = 0;
+        quiz.answers = new Array(QUIZ_QUESTIONS.length).fill(null);
+        quiz.view = 'active';
+        renderQuiz();
+      });
+
+      // Boot on Window Load
+      window.onload = function () {
+        initTesterLeds();
+        buildFrameBytes();
+        updatePhysics();
+        updateTesterLeds();
+        setTopoMode('hub');
+        renderQuiz();
+        requestAnimationFrame(animate);
+      };
+    })();</script>
+<details open class="eev-hw">
+<summary><span>📷 Hardware Guide & How to Connect: T568B RJ45 & PoE Switch</span></summary>
+<div class="eev-hw-body">
+<div class="eev-photo-box"><svg class="eev-art-svg" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="280" fill="#0F172A"/>
+<text x="210" y="24" text-anchor="middle" fill="#7DD3FC" font-size="11" font-family="monospace" font-weight="bold">TIA/EIA-568B RJ45 PINOUT (TAB DOWN)</text>
+<rect x="76" y="38" width="268" height="106" rx="10" fill="#1E293B" stroke="#94A3B8" stroke-width="2"/>
+<g font-family="monospace" font-size="9" text-anchor="middle">
+<rect x="92" y="48" width="22" height="72" rx="3" fill="#F97316" stroke="#fff" stroke-dasharray="4 3"/><text x="103" y="136" fill="#FDBA74">1</text>
+<rect x="122" y="48" width="22" height="72" rx="3" fill="#EA580C"/><text x="133" y="136" fill="#FDBA74">2</text>
+<rect x="152" y="48" width="22" height="72" rx="3" fill="#22C55E" stroke="#fff" stroke-dasharray="4 3"/><text x="163" y="136" fill="#86EFAC">3</text>
+<rect x="182" y="48" width="22" height="72" rx="3" fill="#2563EB"/><text x="193" y="136" fill="#93C5FD">4</text>
+<rect x="212" y="48" width="22" height="72" rx="3" fill="#3B82F6" stroke="#fff" stroke-dasharray="4 3"/><text x="223" y="136" fill="#93C5FD">5</text>
+<rect x="242" y="48" width="22" height="72" rx="3" fill="#16A34A"/><text x="253" y="136" fill="#86EFAC">6</text>
+<rect x="272" y="48" width="22" height="72" rx="3" fill="#92400E" stroke="#fff" stroke-dasharray="4 3"/><text x="283" y="136" fill="#FDE68A">7</text>
+<rect x="302" y="48" width="22" height="72" rx="3" fill="#78350F"/><text x="313" y="136" fill="#FDE68A">8</text>
+</g>
+<text x="210" y="164" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="monospace">W-O · O · W-G · B · W-B · G · W-Br · Br</text>
+<rect x="34" y="182" width="352" height="58" rx="8" fill="#020617" stroke="#38BDF8" stroke-width="2"/>
+<text x="210" y="202" text-anchor="middle" fill="#7DD3FC" font-size="10" font-family="monospace" font-weight="bold">8-PORT PoE SWITCH (802.3af 15.4W / 802.3at 30W)</text>
+<g fill="#1E293B" stroke="#22C55E"><rect x="52" y="212" width="28" height="18" rx="2"/><rect x="88" y="212" width="28" height="18" rx="2"/><rect x="124" y="212" width="28" height="18" rx="2"/><rect x="160" y="212" width="28" height="18" rx="2"/><rect x="196" y="212" width="28" height="18" rx="2"/><rect x="232" y="212" width="28" height="18" rx="2"/><rect x="268" y="212" width="28" height="18" rx="2"/><rect x="304" y="212" width="28" height="18" rx="2"/></g>
+<rect x="342" y="212" width="30" height="18" rx="2" fill="#0E7490" stroke="#38BDF8"/>
+<text x="210" y="262" text-anchor="middle" fill="#FDE68A" font-size="9" font-family="monospace">Max Cat6 Copper Run: 100 m (328 ft) · Untwist ≤ 0.5 in!</text>
+</svg><div class="eev-cap">TIA/EIA-568B RJ45 pinout (tab down) and 8-port managed PoE switch showing 100 m copper limit. <em>(High-res vector cutaway — sharp at any projector zoom)</em></div></div>
+<div>
+<svg class="eev-wire-svg" viewBox="0 0 440 162" xmlns="http://www.w3.org/2000/svg">
+<text x="220" y="18" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace" font-weight="bold">T568B STRAIGHT-THROUGH PATCH CABLE</text>
+<rect x="14" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+<text x="70" y="44" text-anchor="middle" fill="#7DD3FC" font-size="9" font-family="monospace" font-weight="bold">PATCH / SWITCH</text>
+<rect x="314" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#34D399" stroke-width="2"/>
+<text x="370" y="44" text-anchor="middle" fill="#6EE7B7" font-size="9" font-family="monospace" font-weight="bold">IP CAMERA</text>
+<text x="118" y="62" text-anchor="end" fill="#F97316" font-size="9" font-family="monospace" font-weight="bold">1-2 (W-O / O)</text><line x1="126" y1="58" x2="314" y2="58" stroke="#F97316" stroke-width="3"/><text x="322" y="62" fill="#F97316" font-size="9" font-family="monospace" font-weight="bold">TX+/TX- · PoE</text><text x="118" y="84" text-anchor="end" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">3-6 (W-G / G)</text><line x1="126" y1="80" x2="314" y2="80" stroke="#22C55E" stroke-width="3"/><text x="322" y="84" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">RX+/RX- · PoE</text><text x="118" y="106" text-anchor="end" fill="#3B82F6" font-size="9" font-family="monospace" font-weight="bold">4-5 (B / W-B)</text><line x1="126" y1="102" x2="314" y2="102" stroke="#3B82F6" stroke-width="3"/><text x="322" y="106" fill="#3B82F6" font-size="9" font-family="monospace" font-weight="bold">Pair 1 · PoE</text><text x="118" y="128" text-anchor="end" fill="#A16207" font-size="9" font-family="monospace" font-weight="bold">7-8 (W-Br / Br)</text><line x1="126" y1="124" x2="314" y2="124" stroke="#A16207" stroke-width="3"/><text x="322" y="128" fill="#A16207" font-size="9" font-family="monospace" font-weight="bold">Pair 4 · PoE</text>
+<text x="220" y="150" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-family="monospace">Keep wire untwist ≤ 0.5 in (13 mm) to prevent NEXT crosstalk failures!</text>
+</svg>
+<ol class="eev-steps"><li>Strip jacket carefully (do not nick copper pairs!) and arrange wires in <b>T568B</b> order.</li><li>Push flush to the end of the RJ45 plug with jacket seated under the strain-relief tab; crimp firmly.</li><li>Test with a cable wiremap tester for <b>1–8 continuity, zero opens/shorts/splits</b>.</li><li>Verify total connected PoE camera watts ≤ <b>80%</b> of PoE switch power budget.</li></ol>
+<div class="eev-warn"><strong>⚠️ Common Mistake to Avoid:</strong> Swapping pins 3 & 6 (split pair) can pass a basic DC continuity test yet completely fail Gigabit Ethernet speed!</div>
+</div>
+</div>
+</details>
+<div class="eev-modal" id="eev-guide-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-guide-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>Week 6 · Lab 1 of 3 — 4-Step Methodology (Predict → Simulate → Prove)</strong><button type="button" class="eev-cb-btn" onclick="eevCloseModal('eev-guide-modal')">✕</button></div>
+<div class="eev-mbd">
+<div class="eev-gstep"><strong>1. Predict (Before Clicking):</strong> Does a passing pin map automatically guarantee a healthy PoE Gigabit link?</div>
+<div class="eev-gstep"><strong>2. Try on Simulator:</strong> Compare wiremap tester results, link speed, and PoE watt budget at two cable lengths.</div>
+<div class="eev-gstep"><strong>3. Explain Why:</strong> Length, crosstalk, and PoE budget are separate physical tests from continuity.</div>
+<div class="eev-gstep"><strong>4. Real Bench Verification:</strong> Terminate and test a real T568B Cat6 patch cable on your classroom PoE switch.</div>
+</div>
+</div>
+</div>
+<div class="eev-modal" id="eev-ws-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-ws-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>EEV1230 · Week 6 · Lab 1 of 3 — Sim-vs-Real Bench Delta Sheet</strong><button type="button" class="eev-cb-btn eev-no-print" onclick="eevCloseModal('eev-ws-modal')">✕</button></div>
+<div class="eev-mbd">
+<label style="font-weight:700;font-size:13px">Student Name: <input type="text" style="width:65%;padding:6px;border:1px solid #94A3B8;border-radius:6px;margin-left:6px" placeholder="Enter full name"></label>
+<table class="eev-ws" style="margin-top:12px">
+<thead><tr><th>Check / Measurement</th><th>Expected / Sim Ref</th><th>Real Bench Reading</th></tr></thead>
+<tbody><tr><td>Wiremap Standard</td><td><code>T568B (1–8)</code></td><td><input type="text" placeholder="tester result"></td></tr><tr><td>Cable Run Length</td><td><code>≤ 100 m</code></td><td><input type="text" placeholder="measured m"></td></tr><tr><td>PoE Switch Reserve</td><td><code>≥ 20% W</code></td><td><input type="text" placeholder="calculated W"></td></tr></tbody>
+</table>
+<p style="font-size:12px;color:#475569;margin-top:10px">Instructor Sign-Off: ____________________________ Date: ____________</p>
+<div class="eev-no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+<button type="button" class="eev-cb-btn eev-cb-check" onclick="window.print()">Print / Save PDF for Canvas</button>
+</div>
+</div>
+</div>
+</div>
+<div id="eev-lb" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseZoom()">
+<button type="button" onclick="eevCloseZoom()">✕ Close</button>
+<img id="eev-lb-img" src="" alt="">
+<div id="eev-lb-cap"></div>
+</div>
+<script id="eev-upgrade-js">(function(){
+window.eevOpenModal = function(id){ var el=document.getElementById(id); if(el) el.classList.add('open'); };
+window.eevCloseModal = function(id){ var el=document.getElementById(id); if(el) el.classList.remove('open'); };
+window.eevZoom = function(el){
+var lb=document.getElementById('eev-lb'), im=document.getElementById('eev-lb-img'), cp=document.getElementById('eev-lb-cap');
+if(!lb||!im) return; im.src=el.src; im.alt=el.alt||''; cp.textContent=el.getAttribute('data-caption')||el.alt||''; lb.classList.add('open');
+};
+window.eevCloseZoom = function(){ var lb=document.getElementById('eev-lb'); if(lb) lb.classList.remove('open'); };
+window.eevSetScale = function(n){
+document.documentElement.dataset.scale = String(n);
+try{ window.safeStorage.setItem('eev1230_scale', String(n)); }catch(e){}
+document.querySelectorAll('.eev-scale button').forEach(function(b,i){ b.classList.toggle('active', i+1===n); });
+};
+function markDirty(){
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending dirty'; p.textContent='● Changes made — click Check'; }
+if(b) b.classList.add('dirty');
+}
+window.eevRunCheck = function(){
+var res = (function(){
+var lenTxt = (document.getElementById('lengthLabel')||{}).textContent || '';
+var lnkTxt = (document.getElementById('linkStatusPill')||{}).textContent || '';
+var poeTxt = (document.getElementById('poeStatusPill')||{}).textContent || '';
+var qzTxt = (document.getElementById('quizScorePill')||{}).textContent || '';
+var bad = /fail|over|down|exceed|drop/i.test(lnkTxt + ' ' + poeTxt);
+var lenNum = parseFloat(lenTxt);
+if(!isNaN(lenNum) && lenNum > 100) bad = true;
+return {cls:bad?'fail':'pass', html:'<strong>'+(bad?'❌ Cat6 / PoE Issue Detected':'✅ Cat6 & PoE Link Check PASS')+'</strong><ul><li><strong>Cable Length:</strong> <code>'+(lenTxt||'—')+'</code> (limit ≤ 100 m)</li><li><strong>Link Status:</strong> <code>'+(lnkTxt||'—')+'</code></li><li><strong>PoE Status:</strong> <code>'+(poeTxt||'—')+'</code></li><li><strong>Quiz Score:</strong> <code>'+(qzTxt||'—')+'</code></li></ul>'};
+})();
+var v=document.getElementById('eev-verdict');
+if(v){ v.className='eev-verdict show '+res.cls; v.innerHTML=res.html; v.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending '+(res.cls==='pass'?'ok':'dirty'); p.textContent=res.cls==='pass'?'✓ Check passed':'● Review notes above'; }
+if(b) b.classList.remove('dirty');
+};
+document.addEventListener('input', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('change', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ window.eevCloseZoom(); document.querySelectorAll('.eev-modal.open').forEach(function(m){m.classList.remove('open');}); } });
+var sc = Number((window.safeStorage && window.safeStorage.getItem('eev1230_scale')) || 2);
+window.eevSetScale(sc);
+})();</script>
+
+<footer class="eev-ip-footer" style="max-width:1380px;margin:18px auto 12px;padding:10px 16px;border-top:1px solid #C7CDD4;color:#46515C;font:600 11.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:transparent"><span>© 2026 Jose Angel Espinosa · All Rights Reserved</span><span>EEV1230 Low Voltage Systems · Authorized Educational Use Only</span></footer>
+</body>
+</html>

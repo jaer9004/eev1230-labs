@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Jose Angel Espinosa. All Rights Reserved. Unauthorized copying, redistribution, hosting, or commercial use is strictly prohibited. -->
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"><meta name="author" content="Jose Angel Espinosa"><meta name="copyright" content="Copyright © 2026 Jose Angel Espinosa. All Rights Reserved.">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4 · Lab 1 of 3 — Access Readers, Wiegand & OSDP | EEV1230</title>
+<style>:root{--bg:#EEF2F6;--card:#FFFFFF;--subtle:#F8FAFC;--border:#CBD5E1;--ink:#0F172A;--muted:#475569;--inst:#0F172A;--inst2:#0B1120;--sky:#0EA5E9;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--mono:"SF Mono","Fira Code",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+body.proj{zoom:1.12}
+.topbar{position:sticky;top:0;z-index:50;background:var(--inst);color:#F8FAFC;border-bottom:2px solid var(--sky);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar-l,.topbar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hub-btn{color:#38BDF8;text-decoration:none;font-weight:700;padding:5px 10px;border:1px solid rgba(56,189,248,.4);border-radius:6px;background:rgba(14,165,233,.12);font-size:12px}
+.badge{background:#1E293B;color:#94A3B8;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #334155;text-transform:uppercase}
+.btn{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.btn:hover{background:#334155}
+.btn-sky{background:#0284C7;border-color:#38BDF8;color:#fff}
+.btn-green{background:#059669;border-color:#34D399;color:#fff}
+.btn-red{background:#DC2626;border-color:#F87171;color:#fff}
+.wrap{max-width:1460px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.tab-btn.active{background:var(--inst);color:#fff;border-color:var(--inst)}
+.grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media(max-width:980px){.grid-2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.inst-box{background:var(--inst2);color:#E2E8F0;border-radius:10px;padding:12px;border:1px solid #1E293B;font-family:var(--mono);font-size:12px}
+canvas{display:block;width:100%;border-radius:8px;background:#07101D;border:1px solid #1E293B}
+.bit-row{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.bit{padding:4px 6px;border-radius:4px;font-family:var(--mono);font-size:12px;font-weight:700}
+.bit-p{background:#78350F;color:#FDE68A}.bit-fc{background:#0C4A6E;color:#7DD3FC}.bit-id{background:#064E3B;color:#6EE7B7}
+.ctrl{background:var(--subtle);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+input[type=number],select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px}
+input[type=range]{width:100%;accent-color:#0284C7}
+.mission-item{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;font-size:12px;background:var(--subtle)}
+.mission-item.done{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-card{background:#fff;color:var(--ink);border-radius:12px;max-width:580px;width:100%;border:2px solid var(--inst);overflow:hidden}
+.modal-hd{background:var(--inst);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal-bd{padding:16px}
+:root{
+--hl-navy:#0F233A; --hl-navy-700:#163150; --hl-gold:#C9A24B; --hl-gold-600:#B58E39;
+--hl-gold-soft:#FBF6EA; --hl-gold-ink:#7A5C14; --hl-olive:#5A6754; --hl-olive-soft:#EEF1EC;
+--hl-silver:#C7CDD4; --hl-stone:#F6F7F8; --hl-ink:#232B33; --hl-muted:#46515C;
+--bg:#F6F7F8!important; --bg-page:#F6F7F8!important; --card:#FFFFFF!important; --surface:#FFFFFF!important;
+--surface-2:#F0F2F5!important; --surface-3:#E3E7EB!important; --subtle:#F6F7F8!important;
+--border:#C7CDD4!important; --line:#C7CDD4!important; --ink:#232B33!important; --muted:#46515C!important;
+--inst:#0F233A!important; --inst2:#F6F7F8!important; --accent:#0F233A!important;
+--sky:#0F233A!important; --green:#2F3B2A!important; --amber:#7A5C14!important; --red:#8A1C12!important;
+--card2:#F0F2F5!important; --line2:#C7CDD4!important; --text:#232B33!important; --blue:#0369A1!important; --input:#FFFFFF!important;
+}
+html[data-scale="1"]{font-size:14.5px}
+html[data-scale="2"]{font-size:16px}
+html[data-scale="3"]{font-size:18px}
+body{background:#F6F7F8!important;color:#232B33!important}
+#cbt-bar{display:none!important}
+.topbar{position:static!important;top:auto!important;z-index:1!important;background:#FFFFFF!important;color:#0F233A!important;border-bottom:1.5px solid #C7CDD4!important;box-shadow:none!important;padding:9px 16px!important}
+.topbar .title,.topbar .brand-title,.topbar h1,.topbar h2{color:#0F233A!important}
+.topbar .badge,.topbar .sub,.topbar .brand-sub{background:#EEF1EC!important;color:#2F3B2A!important;border:1px solid #B9C6B2!important}
+.topbar .btn,.topbar button{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.topbar .btn:hover,.topbar button:hover{background:#FBF6EA!important;border-color:#C9A24B!important}
+.topbar .btn-sky{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.topbar .btn-green{background:#5A6754!important;color:#FFFFFF!important;border-color:#5A6754!important}
+.eev-canvas-bar{position:sticky;top:0;z-index:99990;background:#0F233A;color:#FFFFFF;border-bottom:3px solid #C9A24B;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;box-shadow:0 4px 16px rgba(15,35,58,.18)}
+.eev-cb-l,.eev-cb-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.eev-cb-badge{background:#C9A24B;color:#0F233A;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.eev-cb-title{font-weight:700;font-size:13px;color:#FFFFFF}
+.eev-cb-btn{background:#163150;color:#FFFFFF;border:1px solid rgba(199,205,212,.45);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:system-ui,sans-serif;min-height:30px}
+.eev-cb-btn:hover{background:#21436A}
+.eev-cb-hw{background:#C9A24B;border-color:#B58E39;color:#0F233A}
+.eev-cb-hw:hover{background:#B58E39}
+.eev-cb-check{background:#C9A24B;border-color:#B58E39;color:#0F233A;font-weight:800}
+.eev-cb-check:hover{background:#B58E39}
+.eev-cb-check.dirty{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-scale{display:inline-flex;background:#163150;border:1px solid rgba(199,205,212,.4);border-radius:7px;padding:2px;gap:2px}
+.eev-scale button{border:0;background:transparent;color:#E3E7EB;font-weight:700;font-size:11px;padding:3px 7px;border-radius:5px;cursor:pointer}
+.eev-scale button.active{background:#C9A24B;color:#0F233A}
+.eev-pending{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#163150;color:#E3E7EB;border:1px solid rgba(199,205,212,.4)}
+.eev-pending.dirty{background:#FBF1D9;color:#5E4408;border-color:#C9A24B}
+.eev-pending.ok{background:#E8EEE5;color:#2F3B2A;border-color:#5A6754}
+.eev-verdict{max-width:1380px;margin:10px auto;padding:11px 15px;border-radius:10px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;border-left:5px solid #0F233A;background:#FFFFFF;color:#232B33;display:none;box-shadow:0 4px 12px rgba(15,35,58,.08)}
+.eev-verdict.show{display:block}
+.eev-verdict.pass{background:#E8EEE5;border-color:#5A6754;color:#2F3B2A}
+.eev-verdict.warn{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-verdict.fail{background:#FBE6E3;border-color:#DC2626;color:#8A1C12}
+.eev-verdict ul{margin:5px 0 0;padding-left:18px}
+.card,.panel,.box,.ctrl,.section{background:#FFFFFF!important;border-color:#C7CDD4!important;color:#232B33!important;box-shadow:0 6px 18px -10px rgba(15,35,58,.08)}
+.card h2,.card h3,h1,h2,h3{color:#0F233A}
+.inst-box{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.inst-box *{color:#0F233A}
+.form .title{background:#0F233A!important;color:#FFFFFF!important;border-bottom:2px solid #C9A24B!important;letter-spacing:.04em}
+.path-card{background:#FFFFFF!important;border:1.5px solid #C7CDD4!important;color:#0F233A!important}
+.path-card strong,.path-card div,.path-card span{color:#0F233A}
+.path-card select{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.path-card .btn{background:#0F233A!important;color:#FFFFFF!important;border:1px solid #0F233A!important}
+.path-card .btn-red{background:#B91C1C!important;color:#FFFFFF!important;border-color:#991B1B!important}
+.pill-ok{background:#E8EEE5!important;color:#2F3B2A!important;border:1px solid #5A6754!important}
+.pill-bad{background:#FBE6E3!important;color:#8A1C12!important;border:1px solid #DC2626!important}
+.pill-warn{background:#FBF1D9!important;color:#5E4408!important;border:1px solid #C9A24B!important}
+.probe-btn{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.probe-btn:hover{background:#FBF6EA!important;border-color:#C9A24B!important;color:#0F233A!important}
+input,select,textarea{background:#FFFFFF;color:#0F233A;border-color:#C7CDD4}
+.tab-btn.active,.pill.active,.sensor-pill.active{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.mission-item{background:#F6F7F8!important;color:#232B33!important;border-color:#C7CDD4!important}
+.mission-item.done{background:#E8EEE5!important;color:#2F3B2A!important;border-color:#5A6754!important}
+details.eev-hw{max-width:1380px;margin:16px auto;background:#FFFFFF;color:#232B33;border:1.5px solid #C7CDD4;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px -12px rgba(15,35,58,.12);font-family:system-ui,-apple-system,sans-serif}
+details.eev-hw>summary{list-style:none;cursor:pointer;padding:11px 16px;background:linear-gradient(90deg,#0F233A,#163150);color:#FFFFFF;border-bottom:2px solid #C9A24B;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+details.eev-hw>summary::-webkit-details-marker{display:none}
+details.eev-hw>summary::after{content:"▼ Hide";font-size:11.5px;color:#E5C982}
+details.eev-hw:not([open])>summary::after{content:"▶ Show"}
+.eev-hw-body{padding:14px 16px;display:grid;grid-template-columns:1fr 1.18fr;gap:14px;align-items:start}
+@media(max-width:860px){.eev-hw-body{grid-template-columns:1fr}}
+.eev-photo-box{background:#F6F7F8;border:1px solid #C7CDD4;border-radius:10px;padding:8px;text-align:center}
+.eev-photo-box img{width:100%;height:auto;max-height:270px;object-fit:cover;border-radius:7px;cursor:zoom-in;display:block;border:1px solid #C7CDD4}
+.eev-photo-box .eev-art-svg{width:100%;height:auto;border-radius:7px;display:block;border:1.5px solid #C7CDD4;background:#F8FAFC}
+.eev-cap{font-size:11.5px;color:#46515C;margin-top:6px}
+.eev-wire-svg{width:100%;height:auto;background:#F8FAFC;border:1.5px solid #C7CDD4;border-radius:9px;display:block}
+.eev-art-svg rect[fill="#0F172A"],.eev-art-svg rect[fill="#020617"],.eev-wire-svg rect[fill="#1E293B"]{fill:#FFFFFF!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#14532D"]{fill:#EEF1EC!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#334155"]{fill:#E3E7EB!important;stroke:#46515C!important}
+.eev-art-svg rect[fill="#475569"]{fill:#CBD5E1!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#065F46"]{fill:#E8EEE5!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#7F1D1D"]{fill:#FBE6E3!important;stroke:#8A1C12!important}
+.eev-art-svg circle[fill="#020617"]{fill:#E3E7EB!important;stroke:#0F233A!important}
+.eev-art-svg circle[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg text[fill="#E2E8F0"],.eev-art-svg text[fill="#CBD5E1"],.eev-art-svg text[fill="#94A3B8"],.eev-art-svg text[fill="#F8FAFC"],.eev-art-svg text[fill="#7DD3FC"],.eev-art-svg text[fill="#38BDF8"],.eev-art-svg text[fill="#93C5FD"],.eev-art-svg text[fill="#BBF7D0"],.eev-art-svg text[fill="#ECFDF5"],.eev-wire-svg text[fill="#E2E8F0"],.eev-wire-svg text[fill="#CBD5E1"],.eev-wire-svg text[fill="#94A3B8"],.eev-wire-svg text[fill="#7DD3FC"],.eev-wire-svg text[fill="#F8FAFC"]{fill:#0F233A!important}
+.eev-art-svg text[fill="#FDE68A"],.eev-art-svg text[fill="#FDBA74"],.eev-wire-svg text[fill="#FDE68A"]{fill:#7A5C14!important}
+.eev-art-svg text[fill="#86EFAC"],.eev-art-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#86EFAC"],.eev-wire-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#34D399"]{fill:#2F3B2A!important}
+.eev-art-svg text[fill="#FCA5A5"],.eev-art-svg text[fill="#FEF2F2"],.eev-wire-svg text[fill="#FCA5A5"],.eev-wire-svg text[fill="#EF4444"]{fill:#8A1C12!important}
+.eev-art-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#A855F7"]{fill:#4C1D95!important}
+.eev-wire-svg line[stroke="#FACC15"]{stroke:#B45309!important}
+.eev-wire-svg line[stroke="#F8FAFC"]{stroke:#475569!important}
+.eev-wire-svg line[stroke="#CBD5E1"]{stroke:#475569!important}
+.eev-steps{margin:9px 0;padding-left:18px;font-size:12.5px;line-height:1.48;color:#232B33}
+.eev-steps li{margin-bottom:4px}
+.eev-warn{background:#FBF1D9;border-left:4px solid #C9A24B;color:#5E4408;padding:8px 11px;border-radius:0 7px 7px 0;font-size:12px;line-height:1.42}
+.eev-modal{position:fixed;inset:0;z-index:99995;background:rgba(15,35,58,.72);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}
+.eev-modal.open{display:flex}
+.eev-mcard{background:#FFFFFF;color:#232B33;border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid #0F233A;box-shadow:0 24px 60px rgba(15,35,58,.35)}
+.eev-mhd{background:#0F233A;color:#FFFFFF;border-bottom:2px solid #C9A24B;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.eev-mbd{padding:16px;font-size:13.5px;line-height:1.5}
+.eev-gstep{border-left:4px solid #C9A24B;background:#FBF6EA;padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:8px;font-size:13px;color:#232B33}
+table.eev-ws{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+table.eev-ws th,table.eev-ws td{border:1px solid #C7CDD4;padding:6px 8px;text-align:left}
+table.eev-ws th{background:#F6F7F8;color:#0F233A;font-size:11px;text-transform:uppercase}
+table.eev-ws input{width:100%;padding:4px 6px;border:1px solid #C7CDD4;border-radius:4px;font-family:monospace}
+#eev-lb{position:fixed;inset:0;z-index:99999;background:rgba(15,35,58,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:18px}
+#eev-lb.open{display:flex}
+#eev-lb img{max-width:94vw;max-height:82vh;border-radius:10px;border:3px solid #C9A24B}
+#eev-lb-cap{color:#FFFFFF;font-size:14px;font-weight:600;text-align:center;max-width:72ch}
+#eev-lb button{position:absolute;top:14px;right:18px;background:#C9A24B;color:#0F233A;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+.hub-btn,.cbt-hub-link{display:none!important}
+@media print{
+.eev-canvas-bar,details.eev-hw,#eev-lb,.eev-no-print{display:none!important}
+.eev-modal.open{position:static;background:#fff;display:block;padding:0}
+.eev-mcard{border:0;max-width:none;max-height:none;box-shadow:none}
+}</style>
+</head>
+<body>
+<div class="eev-canvas-bar">
+<div class="eev-cb-l">
+<span class="eev-cb-badge">Week 4 · Lab 1 of 3</span>
+<span class="eev-cb-title">Access Readers, Wiegand & OSDP</span>
+</div>
+<div class="eev-cb-r">
+<span class="eev-scale" role="group" aria-label="Text size">
+<button type="button" onclick="eevSetScale(1)">A</button>
+<button type="button" class="active" onclick="eevSetScale(2)">A+</button>
+<button type="button" onclick="eevSetScale(3)">A++</button>
+</span>
+<span class="eev-pending ok" id="eev-pending">✓ Ready to check</span>
+<button type="button" class="eev-cb-btn eev-cb-check" id="eev-check-btn" onclick="eevRunCheck()">▶ Check Changes / Test</button>
+<button type="button" class="eev-cb-btn" onclick="eevOpenModal('eev-guide-modal')">Methodology</button>
+<button type="button" class="eev-cb-btn" onclick="if(typeof window.cbtOpenTicket==='function')window.cbtOpenTicket();else eevOpenModal('eev-ws-modal')">Bench Delta / Ticket</button>
+</div>
+</div>
+<div class="eev-verdict" id="eev-verdict"></div>
+<header class="topbar">
+<div class="topbar-l">
+<a class="hub-btn" href="#top" onclick="return false;">← EEV1230 Hub</a>
+<span class="badge">Week 3 · Class 2</span>
+<span style="font-weight:700;font-size:15px">Sim #06 — Access Readers, 26-Bit Wiegand / OSDP & Biometrics</span>
+</div>
+<div class="topbar-r">
+<button class="btn" onclick="toggleLang()">EN / ES</button>
+<button class="btn" onclick="document.body.classList.toggle('proj')">Projector Mode</button>
+<button class="btn btn-sky" id="ticket-btn" onclick="openModal('ticket-modal')">Bench Ticket (<span id="m-count">0/5</span>)</button>
+</div>
+</header>
+<main class="wrap">
+<div class="tabs">
+<button class="tab-btn active" id="tab0" onclick="switchTab(0)">1. 26-Bit Wiegand Scope & OSDP Security</button>
+<button class="tab-btn" id="tab1" onclick="switchTab(1)">2. Biometric FAR / FRR / CER & Controller Power</button>
+</div>
+<section id="pane0" class="grid-2">
+<div class="card">
+<h2><span>Dual-Trace Wiegand D0 / D1 Oscilloscope</span><span id="proto-badge" class="badge">WIEGAND 26-BIT (H10301)</span></h2>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+<div class="ctrl"><label>Reader Protocol</label>
+<select id="proto-sel" onchange="drawWiegand()">
+<option value="wiegand">Wiegand (D0/D1, 500 ft max)</option>
+<option value="osdp">RS-485 OSDP v2 (AES-128, 4000 ft)</option>
+</select>
+</div>
+<div class="ctrl"><label>Facility Code (0–255)</label><input type="number" id="fc-in" min="0" max="255" value="105" oninput="drawWiegand()"></div>
+<div class="ctrl"><label>Card ID (0–65535)</label><input type="number" id="id-in" min="0" max="65535" value="4821" oninput="drawWiegand()"></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button class="btn btn-sky" onclick="tapCard()">🪪 Tap Badge on Reader</button>
+<button class="btn btn-red" onclick="runSniffer()">🕵️ Run Cable Wire-Tap Sniffer Test</button>
+<button class="btn" onclick="testDistance()">📏 Test 900 ft Cable Run</button>
+</div>
+<canvas id="w-canvas" width="760" height="240"></canvas>
+<div style="margin-top:10px">
+<div style="font-size:12px;font-weight:700;color:var(--muted)">26-BIT FRAME DECODER: <span style="color:#B45309">P_even</span> · <span style="color:#0284C7">8-bit Facility Code</span> · <span style="color:#059669">16-bit Card ID</span> · <span style="color:#B45309">P_odd</span></div>
+<div class="bit-row" id="bit-row"></div>
+</div>
+<div class="inst-box" id="w-audit">Tap a badge or run a security/distance test to inspect frame & wiring behavior.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="card">
+<h2>Reader Technologies Comparison</h2>
+<div style="font-size:12.5px;line-height:1.55">
+<div style="padding:7px;background:var(--subtle);border-radius:6px;margin-bottom:6px"><strong>Swipe / Magstripe:</strong> Contact wear, easily copied, Track 2 data.</div>
+<div style="padding:7px;background:var(--subtle);border-radius:6px;margin-bottom:6px"><strong>125 kHz Proximity (Prox):</strong> Unencrypted ID broadcast (trivial to clone with handheld tool).</div>
+<div style="padding:7px;background:var(--subtle);border-radius:6px;margin-bottom:6px"><strong>13.56 MHz Smart Card (DESFire/iCLASS SE):</strong> Mutual AES cryptographic challenge before releasing ID.</div>
+<div style="padding:7px;background:var(--subtle);border-radius:6px"><strong>Biometric (Fingerprint/Iris/Face):</strong> Something you <em>are</em> — cannot be lent or dropped in parking lot.</div>
+</div>
+</div>
+<div class="card">
+<h2>Lab Gate Mission</h2>
+<div id="mission-list"></div>
+</div>
+</div>
+</section>
+<section id="pane1" class="grid-2 hidden">
+<div class="card">
+<h2>Biometric Threshold Lab — FAR, FRR & Crossover Error Rate (CER)</h2>
+<div class="ctrl">
+<label><span>Biometric Modality</span></label>
+<select id="bio-mod" onchange="drawBio()">
+<option value="2.2">Optical Fingerprint (CER ~ 1.5%)</option>
+<option value="1.6">2D Facial Recognition (CER ~ 3.5%)</option>
+<option value="3.4">Iris / Palm Vein (CER ~ 0.1%)</option>
+</select>
+</div>
+<div class="ctrl">
+<label><span>Matching Sensitivity Threshold</span><span id="bio-th-lbl">50 (Balanced CER)</span></label>
+<input type="range" id="bio-th" min="15" max="85" value="50" oninput="drawBio()">
+</div>
+<canvas id="bio-canvas" width="760" height="270"></canvas>
+<div class="inst-box" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center" id="bio-stats"></div>
+</div>
+<div class="card">
+<h2>Controller & Power Topology</h2>
+<div class="ctrl">
+<label><span>Architecture Mode</span></label>
+<select id="topo-sel" onchange="drawTopo()">
+<option value="net">Networked PoE/IP Door Controller (Hikvision / Mercury)</option>
+<option value="stand">Standalone Keypad / Reader Controller</option>
+</select>
+</div>
+<div class="inst-box" id="topo-info" style="line-height:1.65;min-height:220px"></div>
+</div>
+</section>
+</main>
+<div class="modal" id="ticket-modal">
+<div class="modal-card">
+<div class="modal-hd"><strong>EEV1230 — Bench Readiness Gate Ticket (Sim #06)</strong><button class="btn" onclick="closeModal('ticket-modal')">✕</button></div>
+<div class="modal-bd">
+<label style="font-size:12px;font-weight:700">Student Name:</label>
+<input type="text" id="stu-name" placeholder="Enter full name" style="width:100%;padding:8px;border:1px solid #94A3B8;border-radius:6px;margin:4px 0 12px">
+<div id="ticket-tasks"></div>
+<div id="ticket-stamp" style="display:none;background:#ECFDF5;border:1px solid #10B981;color:#065F46;padding:10px;border-radius:8px;margin-top:10px;font-size:12px;font-weight:700"></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+<button class="btn" onclick="window.print()">Print / PDF</button>
+<button class="btn btn-sky" onclick="saveTicket()">Save Ticket</button>
+</div>
+</div>
+</div>
+</div>
+<script id="eev-safe-storage">(function(){
+var __m = {};
+window.safeStorage = {
+getItem: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return Object.prototype.hasOwnProperty.call(__m,k) ? __m[k] : null; } },
+setItem: function(k,v){ try { window.localStorage.setItem(k, String(v)); } catch(e){ __m[k] = String(v); } },
+removeItem: function(k){ try { window.localStorage.removeItem(k); } catch(e){ delete __m[k]; } }
+};
+})();</script>
+
+<script>const SIM_ID = 'sim06_access_readers';
+let lang = safeStorage.getItem('eev1230_lang') || 'en';
+const MISSIONS = [
+{id:'m1', en:'Enter Facility Code 105 & Card ID 4821 (or custom) and tap badge to decode 26-bit Wiegand D0/D1.', es:'Ingresa Código 105 y Tarjeta 4821 y pasa la tarjeta para decodificar Wiegand de 26 bits D0/D1.', done:false},
+{id:'m2', en:'Run the Wire-Tap Sniffer on Wiegand (observe plaintext capture), then switch to OSDP v2 and block the clone!', es:'Ejecuta el Sniffer en Wiegand (captura texto plano), luego cambia a OSDP v2 y bloquea la clonación.', done:false},
+{id:'m3', en:'Test a 900 ft cable run on Wiegand (fails >500 ft) vs OSDP RS-485 (passes up to 4000 ft).', es:'Prueba un tramo de 900 pies en Wiegand (falla >500 ft) vs OSDP RS-485 (funciona hasta 4000 ft).', done:false},
+{id:'m4', en:'In Tab 2, raise Biometric Threshold above 70 to observe FRR rising (inconveniencing real staff) while FAR drops.', es:'En la Pestaña 2, sube el Umbral Biométrico sobre 70 para ver subir FRR y bajar FAR.', done:false},
+{id:'m5', en:'Find the Crossover Error Rate (CER) point (~50) and compare Fingerprint vs Iris modality.', es:'Encuentra el punto CER (~50) y compara Huella vs Iris.', done:false}
+];
+function switchTab(i){
+document.getElementById('pane0').classList.toggle('hidden', i!==0);
+document.getElementById('pane1').classList.toggle('hidden', i!==1);
+document.getElementById('tab0').classList.toggle('active', i===0);
+document.getElementById('tab1').classList.toggle('active', i===1);
+if(i===1){ drawBio(); drawTopo(); } else drawWiegand();
+}
+function build26Bits(fc, id){
+const fcBin = Math.max(0,Math.min(255,fc)).toString(2).padStart(8,'0');
+const idBin = Math.max(0,Math.min(65535,id)).toString(2).padStart(16,'0');
+const data24 = fcBin + idBin;
+const evenOnes = data24.slice(0,12).split('').filter(b=>b==='1').length;
+const oddOnes = data24.slice(12,24).split('').filter(b=>b==='1').length;
+const pEven = (evenOnes % 2 === 0) ? '0' : '1';
+const pOdd = (oddOnes % 2 === 1) ? '0' : '1';
+return pEven + data24 + pOdd;
+}
+function drawWiegand(){
+const proto = document.getElementById('proto-sel').value;
+const fc = Number(document.getElementById('fc-in').value)||0;
+const cid = Number(document.getElementById('id-in').value)||0;
+document.getElementById('proto-badge').textContent = proto==='wiegand' ? 'WIEGAND 26-BIT (UNENCRYPTED)' : 'RS-485 OSDP v2 (AES-128 SECURE)';
+const bits = build26Bits(fc, cid);
+document.getElementById('bit-row').innerHTML = bits.split('').map((b,i) => {
+const cls = (i===0||i===25)?'bit-p':(i<=8?'bit-fc':'bit-id');
+return `<span class="bit ${cls}">${b}</span>`;
+}).join('');
+const c = document.getElementById('w-canvas'), ctx = c.getContext('2d');
+ctx.clearRect(0,0,760,240);
+ctx.strokeStyle='#1E293B'; ctx.lineWidth=1;
+for(let y=40;y<220;y+=40){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(740,y);ctx.stroke();}
+if(proto==='wiegand'){
+ctx.fillStyle='#34D399'; ctx.font='bold 12px monospace'; ctx.fillText('DATA 0 (GREEN) — Active-Low 50µs Pulse = 0 bit (Idle +5V)', 24, 28);
+ctx.fillStyle='#F8FAFC'; ctx.fillText('DATA 1 (WHITE) — Active-Low 50µs Pulse = 1 bit (Idle +5V)', 24, 134);
+const step = 690/26;
+ctx.strokeStyle='#34D399'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(30, 50);
+for(let i=0;i<26;i++){
+const x=30+i*step;
+if(bits[i]==='0'){ ctx.lineTo(x+4,50); ctx.lineTo(x+4,95); ctx.lineTo(x+11,95); ctx.lineTo(x+11,50); }
+ctx.lineTo(x+step,50);
+}
+ctx.stroke();
+ctx.strokeStyle='#F8FAFC'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(30, 155);
+for(let i=0;i<26;i++){
+const x=30+i*step;
+if(bits[i]==='1'){ ctx.lineTo(x+4,155); ctx.lineTo(x+4,200); ctx.lineTo(x+11,200); ctx.lineTo(x+11,155); }
+ctx.lineTo(x+step,155);
+}
+ctx.stroke();
+} else {
+ctx.fillStyle='#38BDF8'; ctx.font='bold 12px monospace'; ctx.fillText('OSDP RS-485 DIFFERENTIAL BUS (A/B) — AES-128 Encrypted + Bidirectional Tamper/LED Poll', 24, 28);
+ctx.strokeStyle='#38BDF8'; ctx.lineWidth=2; ctx.beginPath();
+for(let x=30;x<=730;x+=6){
+const y = 120 + (((Math.sin(x*0.37)*1000)%2>0)?-45:45);
+if(x===30) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+}
+ctx.stroke();
+ctx.fillStyle='#94A3B8'; ctx.fillText('AES-128 CIPHERTEXT PAYLOAD: [9F 4A C1 08 E2 7B ... HMAC-SHA256]', 24, 210);
+}
+}
+function tapCard(){
+drawWiegand();
+const fc = Number(document.getElementById('fc-in').value)||0;
+const cid = Number(document.getElementById('id-in').value)||0;
+const bits = build26Bits(fc, cid);
+completeMission('m1');
+document.getElementById('w-audit').innerHTML = `<span style="color:#34D399">✔ BADGE DECODED:</span> FC=${fc}, Card ID=${cid}, P_even=${bits[0]}, P_odd=${bits[25]} (26 bits valid).`;
+}
+function runSniffer(){
+const proto = document.getElementById('proto-sel').value;
+const fc = document.getElementById('fc-in').value, cid = document.getElementById('id-in').value;
+if(proto==='wiegand'){
+window.__sawWiegandLeak = true;
+document.getElementById('w-audit').innerHTML = `<span style="color:#FCA5A5">⚠ SECURITY BREACH!</span> Attacker tapped D0/D1 wires in hallway and captured plaintext FC=${fc} ID=${cid} — Badge can be cloned! Switch to OSDP v2 to secure.`;
+} else {
+if(window.__sawWiegandLeak) completeMission('m2');
+document.getElementById('w-audit').innerHTML = `<span style="color:#34D399">🛡 ATTACK BLOCKED!</span> OSDP Secure Channel (AES-128) encrypted all frames; wire-tapper gets unreadable ciphertext + tamper alert!`;
+}
+}
+function testDistance(){
+const proto = document.getElementById('proto-sel').value;
+if(proto==='wiegand'){
+window.__sawWiegandDistFail = true;
+document.getElementById('w-audit').innerHTML = `<span style="color:#FCA5A5">❌ 900 ft WIEGAND FAIL:</span> 5V TTL pulses attenuated & distorted by capacitance (>500 ft limit). Switch to OSDP RS-485!`;
+} else {
+if(window.__sawWiegandDistFail) completeMission('m3');
+document.getElementById('w-audit').innerHTML = `<span style="color:#34D399">✔ 900 ft OSDP PASS:</span> Differential RS-485 runs cleanly up to 4,000 ft with supervised reader heartbeat.`;
+}
+}
+function drawBio(){
+const k = Number(document.getElementById('bio-mod').value);
+const th = Number(document.getElementById('bio-th').value);
+document.getElementById('bio-th-lbl').textContent = `${th} (${th<40?'Low Security / Convenient':(th>65?'High Security / Strict':'Balanced')})`;
+const c = document.getElementById('bio-canvas'), ctx = c.getContext('2d');
+ctx.clearRect(0,0,760,270);
+function gauss(x, mu, sig){ return Math.exp(-0.5*Math.pow((x-mu)/sig,2)); }
+const sig = 16 / k * 1.4;
+ctx.strokeStyle='#EF4444'; ctx.lineWidth=3; ctx.beginPath();
+for(let px=30;px<=730;px+=4){
+const x=(px-30)/700*100;
+const y=230 - gauss(x, 30, sig)*170;
+if(px===30) ctx.moveTo(px,y); else ctx.lineTo(px,y);
+}
+ctx.stroke();
+ctx.strokeStyle='#10B981'; ctx.lineWidth=3; ctx.beginPath();
+for(let px=30;px<=730;px+=4){
+const x=(px-30)/700*100;
+const y=230 - gauss(x, 70, sig)*170;
+if(px===30) ctx.moveTo(px,y); else ctx.lineTo(px,y);
+}
+ctx.stroke();
+const thx = 30 + (th/100)*700;
+ctx.strokeStyle='#FBBF24'; ctx.lineWidth=2.5; ctx.setLineDash([6,4]);
+ctx.beginPath(); ctx.moveTo(thx, 20); ctx.lineTo(thx, 240); ctx.stroke(); ctx.setLineDash([]);
+ctx.fillStyle='#FBBF24'; ctx.font='bold 12px monospace'; ctx.fillText('THRESHOLD = '+th, Math.min(620,thx+6), 34);
+ctx.fillStyle='#FCA5A5'; ctx.fillText('IMPOSTER DIST (FAR →)', 40, 255);
+ctx.fillStyle='#6EE7B7'; ctx.fillText('← GENUINE USER DIST (FRR)', 480, 255);
+const far = Math.max(0.01, Math.exp(-(th-30)/12 / k * 2.2) * 18);
+const frr = Math.max(0.01, Math.exp(-(70-th)/12 / k * 2.2) * 18);
+const cer = (far + frr)/2;
+document.getElementById('bio-stats').innerHTML = `
+    <div><div style="color:#94A3B8">FAR (False Accept)</div><div style="font-size:20px;color:#FCA5A5;font-weight:700">${far.toFixed(2)}%</div></div>
+    <div><div style="color:#94A3B8">FRR (False Reject)</div><div style="font-size:20px;color:#38BDF8;font-weight:700">${frr.toFixed(2)}%</div></div>
+    <div><div style="color:#94A3B8">Near CER Point?</div><div style="font-size:20px;color:#34D399;font-weight:700">${Math.abs(th-50)<=4?'YES (CER ~ '+cer.toFixed(2)+'%)':'Adjust toward 50'}</div></div>`;
+if(th > 70) completeMission('m4');
+if(Math.abs(th-50)<=4 && k >= 3) completeMission('m5');
+}
+function drawTopo(){
+const m = document.getElementById('topo-sel').value;
+document.getElementById('topo-info').innerHTML = m==='net'
+? `<strong style="color:#38BDF8">NETWORKED CONTROLLER TOPOLOGY (Hikvision / Enterprise)</strong><br><br>• Readers wire via shielded 18/6 or 22/6 (Wiegand/OSDP) back to the secured MDF/IDF panel.<br>• Controller stores offline card database locally so doors STILL work if server/LAN drops!<br>• Separate 12/24VDC Lock Power Supply (with FACP Fire Drop-Out) powers electric strikes/maglocks — NEVER power heavy maglocks off controller logic board.`
+: `<strong style="color:#FBBF24">STANDALONE READER / KEYPAD CONTROLLER</strong><br><br>• Relay & user memory live directly inside the exterior wall-mounted reader!<br>• ⚠ SECURITY RISK: Pulling the exterior reader off the wall exposes lock power wires unless paired with a remote relay module.`;
+}
+function completeMission(id){const m=MISSIONS.find(x=>x.id===id);if(m&&!m.done){m.done=true;renderMissions();saveTicket();}}
+function renderMissions(){
+const done=MISSIONS.filter(m=>m.done).length;
+document.getElementById('m-count').textContent=done+'/'+MISSIONS.length;
+document.getElementById('ticket-btn').className=done>=4?'btn btn-green':'btn btn-sky';
+document.getElementById('mission-list').innerHTML=MISSIONS.map((m,i)=>`<div class="mission-item ${m.done?'done':''}"><span>${m.done?'✅':'⬜'}</span><div><strong>Task ${i+1}:</strong> ${lang==='es'?m.es:m.en}</div></div>`).join('');
+document.getElementById('ticket-tasks').innerHTML=MISSIONS.map((m,i)=>`<label class="mission-item ${m.done?'done':''}" style="cursor:pointer"><input type="checkbox" ${m.done?'checked':''} onchange="MISSIONS[${i}].done=this.checked;renderMissions();saveTicket()"><span>${lang==='es'?m.es:m.en}</span></label>`).join('');
+}
+function toggleLang(){lang=lang==='en'?'es':'en';safeStorage.setItem('eev1230_lang',lang);renderMissions();}
+function openModal(id){document.getElementById(id).classList.add('open');document.getElementById('stu-name').value=safeStorage.getItem('eev1230_student_name')||'';saveTicket();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function saveTicket(){
+const nm=(document.getElementById('stu-name').value||safeStorage.getItem('eev1230_student_name')||'').trim();
+if(nm)safeStorage.setItem('eev1230_student_name',nm);
+const done=MISSIONS.filter(m=>m.done).length,score=Math.round(done/MISSIONS.length*100);
+let prog={};try{prog=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');}catch(e){}
+prog[SIM_ID]={completed:score>=80,score,tasksDone:done,tasksTotal:MISSIONS.length,timestamp:new Date().toISOString(),summary:done+'/'+MISSIONS.length+' tasks'};
+safeStorage.setItem('eev1230_progress_v1',JSON.stringify(prog));
+const st=document.getElementById('ticket-stamp');
+if(score>=80){st.style.display='block';st.textContent='CLEARED FOR ACCESS BENCH — '+(nm||'Student')+' ('+score+'%)';}else st.style.display='none';
+}
+(function(){
+try{const p=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');if(p[SIM_ID])for(let i=0;i<Math.min(MISSIONS.length,p[SIM_ID].tasksDone||0);i++)MISSIONS[i].done=true;}catch(e){}
+drawWiegand(); renderMissions();
+})();</script>
+<details open class="eev-hw">
+<summary><span>📷 Hardware Guide & How to Connect: Wiegand vs. OSDP Reader</span></summary>
+<div class="eev-hw-body">
+<div class="eev-photo-box"><svg class="eev-art-svg" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="al" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#334155"/><stop offset="50%" stop-color="#64748B"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs>
+<rect width="420" height="280" fill="#0F172A"/>
+<rect x="20" y="10" width="90" height="260" fill="url(#al)" stroke="#94A3B8"/>
+<rect x="36" y="42" width="58" height="170" rx="10" fill="#020617" stroke="#38BDF8" stroke-width="2"/>
+<circle cx="65" cy="64" r="7" fill="#10B981"/><text x="65" y="88" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="monospace">RFID</text>
+<g fill="#1E293B" stroke="#475569"><rect x="44" y="102" width="12" height="12" rx="2"/><rect x="59" y="102" width="12" height="12" rx="2"/><rect x="74" y="102" width="12" height="12" rx="2"/>
+<rect x="44" y="118" width="12" height="12" rx="2"/><rect x="59" y="118" width="12" height="12" rx="2"/><rect x="74" y="118" width="12" height="12" rx="2"/>
+<rect x="44" y="134" width="12" height="12" rx="2"/><rect x="59" y="134" width="12" height="12" rx="2"/><rect x="74" y="134" width="12" height="12" rx="2"/>
+<rect x="44" y="150" width="12" height="12" rx="2"/><rect x="59" y="150" width="12" height="12" rx="2"/><rect x="74" y="150" width="12" height="12" rx="2"/></g>
+<text x="65" y="196" text-anchor="middle" fill="#7DD3FC" font-size="8" font-family="monospace">READER</text>
+<rect x="135" y="42" width="265" height="196" rx="10" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+<text x="267" y="64" text-anchor="middle" fill="#E2E8F0" font-size="11" font-family="monospace" font-weight="bold">6-CONDUCTOR WIEGAND PIGTAIL</text>
+<g font-family="monospace" font-size="10">
+<line x1="94" y1="88" x2="178" y2="88" stroke="#EF4444" stroke-width="4"/><text x="188" y="92" fill="#FCA5A5">RED → +12 VDC Power</text>
+<line x1="94" y1="112" x2="178" y2="112" stroke="#020617" stroke-width="4"/><line x1="94" y1="112" x2="178" y2="112" stroke="#64748B" stroke-width="1"/><text x="188" y="116" fill="#CBD5E1">BLK → GND (Common Ref!)</text>
+<line x1="94" y1="136" x2="178" y2="136" stroke="#22C55E" stroke-width="4"/><text x="188" y="140" fill="#86EFAC">GRN → D0 (Data 0 Pulse)</text>
+<line x1="94" y1="160" x2="178" y2="160" stroke="#F8FAFC" stroke-width="4"/><text x="188" y="164" fill="#F8FAFC">WHT → D1 (Data 1 Pulse)</text>
+<line x1="94" y1="184" x2="178" y2="184" stroke="#A16207" stroke-width="4"/><text x="188" y="188" fill="#FDE68A">BRN → LED Control</text>
+<line x1="94" y1="208" x2="178" y2="208" stroke="#F97316" stroke-width="4"/><text x="188" y="212" fill="#FDBA74">ORG → Beeper Control</text>
+</g>
+<text x="210" y="260" text-anchor="middle" fill="#38BDF8" font-size="9.5" font-family="monospace">OSDP Upgrade: Twisted Pair RS-485 (A / B) + AES-128 Encryption</text>
+</svg><div class="eev-cap">Mullion RFID/keypad reader cutaway showing exact 6-conductor Wiegand pigtail colors and OSDP RS-485 upgrade path. <em>(High-res vector cutaway — sharp at any projector zoom)</em></div></div>
+<div>
+<svg class="eev-wire-svg" viewBox="0 0 440 162" xmlns="http://www.w3.org/2000/svg">
+<text x="220" y="18" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace" font-weight="bold">READER → ACCESS CONTROLLER</text>
+<rect x="14" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+<text x="70" y="44" text-anchor="middle" fill="#7DD3FC" font-size="9" font-family="monospace" font-weight="bold">READER</text>
+<rect x="314" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#34D399" stroke-width="2"/>
+<text x="370" y="44" text-anchor="middle" fill="#6EE7B7" font-size="9" font-family="monospace" font-weight="bold">CONTROLLER</text>
+<text x="118" y="62" text-anchor="end" fill="#EF4444" font-size="9" font-family="monospace" font-weight="bold">RED (+12V)</text><line x1="126" y1="58" x2="314" y2="58" stroke="#EF4444" stroke-width="3"/><text x="322" y="62" fill="#EF4444" font-size="9" font-family="monospace" font-weight="bold">+12 VDC</text><text x="118" y="84" text-anchor="end" fill="#CBD5E1" font-size="9" font-family="monospace" font-weight="bold">BLK (GND)</text><line x1="126" y1="80" x2="314" y2="80" stroke="#CBD5E1" stroke-width="3"/><text x="322" y="84" fill="#CBD5E1" font-size="9" font-family="monospace" font-weight="bold">GND (COMMON)</text><text x="118" y="106" text-anchor="end" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">GRN (D0)</text><line x1="126" y1="102" x2="314" y2="102" stroke="#22C55E" stroke-width="3"/><text x="322" y="106" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">D0 / RS485-A</text><text x="118" y="128" text-anchor="end" fill="#F8FAFC" font-size="9" font-family="monospace" font-weight="bold">WHT (D1)</text><line x1="126" y1="124" x2="314" y2="124" stroke="#F8FAFC" stroke-width="3"/><text x="322" y="128" fill="#F8FAFC" font-size="9" font-family="monospace" font-weight="bold">D1 / RS485-B</text>
+<text x="220" y="150" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-family="monospace">26-bit Wiegand is PLAINTEXT (cloneable) — use OSDP AES-128 for high security!</text>
+</svg>
+<ol class="eev-steps"><li>Mount mullion reader at ADA height (34–48 in) on latch side of door frame.</li><li>Land <b>common GND</b> reference between reader and controller (missing GND garbles bits!).</li><li>Match <code>GRN → D0</code> and <code>WHT → D1</code> (swapping flips every bit!).</li><li>For OSDP v2, use shielded twisted pair RS-485 (<code>A / B</code>) and enable AES-128 encryption.</li></ol>
+<div class="eev-warn"><strong>⚠️ Common Mistake to Avoid:</strong> Leaving out the common GND wire causes intermittent or garbled card reads even when LEDs light up!</div>
+</div>
+</div>
+</details>
+<div class="eev-modal" id="eev-guide-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-guide-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>Week 4 · Lab 1 of 3 — 4-Step Methodology (Predict → Simulate → Prove)</strong><button type="button" class="eev-cb-btn" onclick="eevCloseModal('eev-guide-modal')">✕</button></div>
+<div class="eev-mbd">
+<div class="eev-gstep"><strong>1. Predict (Before Clicking):</strong> Can a readable credential still be denied by the door?</div>
+<div class="eev-gstep"><strong>2. Try on Simulator:</strong> Decode a 26-bit Wiegand frame, test OSDP AES-128 anti-cloning, and tune biometric FAR/FRR.</div>
+<div class="eev-gstep"><strong>3. Explain Why:</strong> The reader only transmits raw identity bits; the controller enforces access policy.</div>
+<div class="eev-gstep"><strong>4. Real Bench Verification:</strong> Wire a real proximity reader to the Hikvision controller and inspect raw card read.</div>
+</div>
+</div>
+</div>
+<div class="eev-modal" id="eev-ws-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-ws-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>EEV1230 · Week 4 · Lab 1 of 3 — Sim-vs-Real Bench Delta Sheet</strong><button type="button" class="eev-cb-btn eev-no-print" onclick="eevCloseModal('eev-ws-modal')">✕</button></div>
+<div class="eev-mbd">
+<label style="font-weight:700;font-size:13px">Student Name: <input type="text" style="width:65%;padding:6px;border:1px solid #94A3B8;border-radius:6px;margin-left:6px" placeholder="Enter full name"></label>
+<table class="eev-ws" style="margin-top:12px">
+<thead><tr><th>Check / Measurement</th><th>Expected / Sim Ref</th><th>Real Bench Reading</th></tr></thead>
+<tbody><tr><td>Wiegand Frame Bits</td><td><code>26 bits (P+8FC+16ID+P)</code></td><td><input type="text" placeholder="decoded"></td></tr><tr><td>Protocol Security</td><td><code>OSDP AES-128</code></td><td><input type="text" placeholder="verified"></td></tr><tr><td>Common GND Check</td><td><code>0 VDC diff</code></td><td><input type="text" placeholder="measured"></td></tr></tbody>
+</table>
+<p style="font-size:12px;color:#475569;margin-top:10px">Instructor Sign-Off: ____________________________ Date: ____________</p>
+<div class="eev-no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+<button type="button" class="eev-cb-btn eev-cb-check" onclick="window.print()">Print / Save PDF for Canvas</button>
+</div>
+</div>
+</div>
+</div>
+<div id="eev-lb" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseZoom()">
+<button type="button" onclick="eevCloseZoom()">✕ Close</button>
+<img id="eev-lb-img" src="" alt="">
+<div id="eev-lb-cap"></div>
+</div>
+<script id="eev-upgrade-js">(function(){
+window.eevOpenModal = function(id){ var el=document.getElementById(id); if(el) el.classList.add('open'); };
+window.eevCloseModal = function(id){ var el=document.getElementById(id); if(el) el.classList.remove('open'); };
+window.eevZoom = function(el){
+var lb=document.getElementById('eev-lb'), im=document.getElementById('eev-lb-img'), cp=document.getElementById('eev-lb-cap');
+if(!lb||!im) return; im.src=el.src; im.alt=el.alt||''; cp.textContent=el.getAttribute('data-caption')||el.alt||''; lb.classList.add('open');
+};
+window.eevCloseZoom = function(){ var lb=document.getElementById('eev-lb'); if(lb) lb.classList.remove('open'); };
+window.eevSetScale = function(n){
+document.documentElement.dataset.scale = String(n);
+try{ window.safeStorage.setItem('eev1230_scale', String(n)); }catch(e){}
+document.querySelectorAll('.eev-scale button').forEach(function(b,i){ b.classList.toggle('active', i+1===n); });
+};
+function markDirty(){
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending dirty'; p.textContent='● Changes made — click Check'; }
+if(b) b.classList.add('dirty');
+}
+window.eevRunCheck = function(){
+var res = (function(){
+var done = document.querySelectorAll('.mission-item.done').length;
+var tot = document.querySelectorAll('.mission-item').length || 1;
+var pct = Math.round(done/tot*100);
+return {cls:pct>=80?'pass':(pct>=40?'warn':'fail'), html:'<strong>'+(pct>=80?'✅ Reader & Wiegand Gate Passed ('+done+'/'+tot+')':'⚠️ Reader Tasks Remaining ('+done+'/'+tot+')')+'</strong><ul><li>Decode a 26-bit Wiegand frame, test OSDP encryption, and verify Biometric FAR/FRR balance.</li></ul>'};
+})();
+var v=document.getElementById('eev-verdict');
+if(v){ v.className='eev-verdict show '+res.cls; v.innerHTML=res.html; v.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending '+(res.cls==='pass'?'ok':'dirty'); p.textContent=res.cls==='pass'?'✓ Check passed':'● Review notes above'; }
+if(b) b.classList.remove('dirty');
+};
+document.addEventListener('input', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('change', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ window.eevCloseZoom(); document.querySelectorAll('.eev-modal.open').forEach(function(m){m.classList.remove('open');}); } });
+var sc = Number((window.safeStorage && window.safeStorage.getItem('eev1230_scale')) || 2);
+window.eevSetScale(sc);
+})();</script>
+
+<footer class="eev-ip-footer" style="max-width:1380px;margin:18px auto 12px;padding:10px 16px;border-top:1px solid #C7CDD4;color:#46515C;font:600 11.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:transparent"><span>© 2026 Jose Angel Espinosa · All Rights Reserved</span><span>EEV1230 Low Voltage Systems · Authorized Educational Use Only</span></footer>
+</body>
+</html>

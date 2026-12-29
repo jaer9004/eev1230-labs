@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Jose Angel Espinosa. All Rights Reserved. Unauthorized copying, redistribution, hosting, or commercial use is strictly prohibited. -->
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"><meta name="author" content="Jose Angel Espinosa"><meta name="copyright" content="Copyright © 2026 Jose Angel Espinosa. All Rights Reserved.">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 6 · Lab 2 of 3 — CCTV Bandwidth, PoE & Storage | EEV1230</title>
+<style>:root{--bg:#EEF2F6;--card:#FFFFFF;--subtle:#F8FAFC;--border:#CBD5E1;--ink:#0F172A;--muted:#475569;--inst:#0F172A;--inst2:#0B1120;--sky:#0EA5E9;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--mono:"SF Mono","Fira Code",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+body.proj{zoom:1.12}
+.topbar{position:sticky;top:0;z-index:50;background:var(--inst);color:#F8FAFC;border-bottom:2px solid var(--sky);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar-l,.topbar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hub-btn{color:#38BDF8;text-decoration:none;font-weight:700;padding:5px 10px;border:1px solid rgba(56,189,248,.4);border-radius:6px;background:rgba(14,165,233,.12);font-size:12px}
+.badge{background:#1E293B;color:#94A3B8;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #334155;text-transform:uppercase}
+.btn{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.btn:hover{background:#334155}
+.btn-sky{background:#0284C7;border-color:#38BDF8;color:#fff}
+.btn-green{background:#059669;border-color:#34D399;color:#fff}
+.wrap{max-width:1460px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.tab-btn.active{background:var(--inst);color:#fff;border-color:var(--inst)}
+.grid-2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+@media(max-width:980px){.grid-2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.inst-box{background:var(--inst2);color:#E2E8F0;border-radius:10px;padding:14px;border:1px solid #1E293B;font-family:var(--mono);font-size:12px}
+.ctrl{background:var(--subtle);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+select,input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px}
+input[type=range]{width:100%;accent-color:#0284C7}
+.mon-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#020617;padding:10px;border-radius:10px;border:3px solid #334155;min-height:220px}
+.cam-tile{background:#111827;border:1px solid #334155;border-radius:6px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;color:#94A3B8;font-family:var(--mono);font-size:11px;min-height:95px}
+.cam-tile.hi{border-color:#38BDF8;background:#0C1E33;color:#E0F2FE}
+.gauge-bar{height:12px;background:#1E293B;border-radius:999px;overflow:hidden;margin:6px 0}
+.gauge-fill{height:100%;background:#38BDF8;transition:width .2s}
+.mission-item{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;font-size:12px;background:var(--subtle)}
+.mission-item.done{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-card{background:#fff;color:var(--ink);border-radius:12px;max-width:580px;width:100%;border:2px solid var(--inst);overflow:hidden}
+.modal-hd{background:var(--inst);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal-bd{padding:16px}
+:root{
+--hl-navy:#0F233A; --hl-navy-700:#163150; --hl-gold:#C9A24B; --hl-gold-600:#B58E39;
+--hl-gold-soft:#FBF6EA; --hl-gold-ink:#7A5C14; --hl-olive:#5A6754; --hl-olive-soft:#EEF1EC;
+--hl-silver:#C7CDD4; --hl-stone:#F6F7F8; --hl-ink:#232B33; --hl-muted:#46515C;
+--bg:#F6F7F8!important; --bg-page:#F6F7F8!important; --card:#FFFFFF!important; --surface:#FFFFFF!important;
+--surface-2:#F0F2F5!important; --surface-3:#E3E7EB!important; --subtle:#F6F7F8!important;
+--border:#C7CDD4!important; --line:#C7CDD4!important; --ink:#232B33!important; --muted:#46515C!important;
+--inst:#0F233A!important; --inst2:#F6F7F8!important; --accent:#0F233A!important;
+--sky:#0F233A!important; --green:#2F3B2A!important; --amber:#7A5C14!important; --red:#8A1C12!important;
+--card2:#F0F2F5!important; --line2:#C7CDD4!important; --text:#232B33!important; --blue:#0369A1!important; --input:#FFFFFF!important;
+}
+html[data-scale="1"]{font-size:14.5px}
+html[data-scale="2"]{font-size:16px}
+html[data-scale="3"]{font-size:18px}
+body{background:#F6F7F8!important;color:#232B33!important}
+#cbt-bar{display:none!important}
+.topbar{position:static!important;top:auto!important;z-index:1!important;background:#FFFFFF!important;color:#0F233A!important;border-bottom:1.5px solid #C7CDD4!important;box-shadow:none!important;padding:9px 16px!important}
+.topbar .title,.topbar .brand-title,.topbar h1,.topbar h2{color:#0F233A!important}
+.topbar .badge,.topbar .sub,.topbar .brand-sub{background:#EEF1EC!important;color:#2F3B2A!important;border:1px solid #B9C6B2!important}
+.topbar .btn,.topbar button{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.topbar .btn:hover,.topbar button:hover{background:#FBF6EA!important;border-color:#C9A24B!important}
+.topbar .btn-sky{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.topbar .btn-green{background:#5A6754!important;color:#FFFFFF!important;border-color:#5A6754!important}
+.eev-canvas-bar{position:sticky;top:0;z-index:99990;background:#0F233A;color:#FFFFFF;border-bottom:3px solid #C9A24B;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;box-shadow:0 4px 16px rgba(15,35,58,.18)}
+.eev-cb-l,.eev-cb-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.eev-cb-badge{background:#C9A24B;color:#0F233A;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.eev-cb-title{font-weight:700;font-size:13px;color:#FFFFFF}
+.eev-cb-btn{background:#163150;color:#FFFFFF;border:1px solid rgba(199,205,212,.45);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:system-ui,sans-serif;min-height:30px}
+.eev-cb-btn:hover{background:#21436A}
+.eev-cb-hw{background:#C9A24B;border-color:#B58E39;color:#0F233A}
+.eev-cb-hw:hover{background:#B58E39}
+.eev-cb-check{background:#C9A24B;border-color:#B58E39;color:#0F233A;font-weight:800}
+.eev-cb-check:hover{background:#B58E39}
+.eev-cb-check.dirty{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-scale{display:inline-flex;background:#163150;border:1px solid rgba(199,205,212,.4);border-radius:7px;padding:2px;gap:2px}
+.eev-scale button{border:0;background:transparent;color:#E3E7EB;font-weight:700;font-size:11px;padding:3px 7px;border-radius:5px;cursor:pointer}
+.eev-scale button.active{background:#C9A24B;color:#0F233A}
+.eev-pending{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#163150;color:#E3E7EB;border:1px solid rgba(199,205,212,.4)}
+.eev-pending.dirty{background:#FBF1D9;color:#5E4408;border-color:#C9A24B}
+.eev-pending.ok{background:#E8EEE5;color:#2F3B2A;border-color:#5A6754}
+.eev-verdict{max-width:1380px;margin:10px auto;padding:11px 15px;border-radius:10px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;border-left:5px solid #0F233A;background:#FFFFFF;color:#232B33;display:none;box-shadow:0 4px 12px rgba(15,35,58,.08)}
+.eev-verdict.show{display:block}
+.eev-verdict.pass{background:#E8EEE5;border-color:#5A6754;color:#2F3B2A}
+.eev-verdict.warn{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-verdict.fail{background:#FBE6E3;border-color:#DC2626;color:#8A1C12}
+.eev-verdict ul{margin:5px 0 0;padding-left:18px}
+.card,.panel,.box,.ctrl,.section{background:#FFFFFF!important;border-color:#C7CDD4!important;color:#232B33!important;box-shadow:0 6px 18px -10px rgba(15,35,58,.08)}
+.card h2,.card h3,h1,h2,h3{color:#0F233A}
+.inst-box{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.inst-box *{color:#0F233A}
+.form .title{background:#0F233A!important;color:#FFFFFF!important;border-bottom:2px solid #C9A24B!important;letter-spacing:.04em}
+.path-card{background:#FFFFFF!important;border:1.5px solid #C7CDD4!important;color:#0F233A!important}
+.path-card strong,.path-card div,.path-card span{color:#0F233A}
+.path-card select{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.path-card .btn{background:#0F233A!important;color:#FFFFFF!important;border:1px solid #0F233A!important}
+.path-card .btn-red{background:#B91C1C!important;color:#FFFFFF!important;border-color:#991B1B!important}
+.pill-ok{background:#E8EEE5!important;color:#2F3B2A!important;border:1px solid #5A6754!important}
+.pill-bad{background:#FBE6E3!important;color:#8A1C12!important;border:1px solid #DC2626!important}
+.pill-warn{background:#FBF1D9!important;color:#5E4408!important;border:1px solid #C9A24B!important}
+.probe-btn{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.probe-btn:hover{background:#FBF6EA!important;border-color:#C9A24B!important;color:#0F233A!important}
+input,select,textarea{background:#FFFFFF;color:#0F233A;border-color:#C7CDD4}
+.tab-btn.active,.pill.active,.sensor-pill.active{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.mission-item{background:#F6F7F8!important;color:#232B33!important;border-color:#C7CDD4!important}
+.mission-item.done{background:#E8EEE5!important;color:#2F3B2A!important;border-color:#5A6754!important}
+details.eev-hw{max-width:1380px;margin:16px auto;background:#FFFFFF;color:#232B33;border:1.5px solid #C7CDD4;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px -12px rgba(15,35,58,.12);font-family:system-ui,-apple-system,sans-serif}
+details.eev-hw>summary{list-style:none;cursor:pointer;padding:11px 16px;background:linear-gradient(90deg,#0F233A,#163150);color:#FFFFFF;border-bottom:2px solid #C9A24B;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+details.eev-hw>summary::-webkit-details-marker{display:none}
+details.eev-hw>summary::after{content:"▼ Hide";font-size:11.5px;color:#E5C982}
+details.eev-hw:not([open])>summary::after{content:"▶ Show"}
+.eev-hw-body{padding:14px 16px;display:grid;grid-template-columns:1fr 1.18fr;gap:14px;align-items:start}
+@media(max-width:860px){.eev-hw-body{grid-template-columns:1fr}}
+.eev-photo-box{background:#F6F7F8;border:1px solid #C7CDD4;border-radius:10px;padding:8px;text-align:center}
+.eev-photo-box img{width:100%;height:auto;max-height:270px;object-fit:cover;border-radius:7px;cursor:zoom-in;display:block;border:1px solid #C7CDD4}
+.eev-photo-box .eev-art-svg{width:100%;height:auto;border-radius:7px;display:block;border:1.5px solid #C7CDD4;background:#F8FAFC}
+.eev-cap{font-size:11.5px;color:#46515C;margin-top:6px}
+.eev-wire-svg{width:100%;height:auto;background:#F8FAFC;border:1.5px solid #C7CDD4;border-radius:9px;display:block}
+.eev-art-svg rect[fill="#0F172A"],.eev-art-svg rect[fill="#020617"],.eev-wire-svg rect[fill="#1E293B"]{fill:#FFFFFF!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#14532D"]{fill:#EEF1EC!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#334155"]{fill:#E3E7EB!important;stroke:#46515C!important}
+.eev-art-svg rect[fill="#475569"]{fill:#CBD5E1!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#065F46"]{fill:#E8EEE5!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#7F1D1D"]{fill:#FBE6E3!important;stroke:#8A1C12!important}
+.eev-art-svg circle[fill="#020617"]{fill:#E3E7EB!important;stroke:#0F233A!important}
+.eev-art-svg circle[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg text[fill="#E2E8F0"],.eev-art-svg text[fill="#CBD5E1"],.eev-art-svg text[fill="#94A3B8"],.eev-art-svg text[fill="#F8FAFC"],.eev-art-svg text[fill="#7DD3FC"],.eev-art-svg text[fill="#38BDF8"],.eev-art-svg text[fill="#93C5FD"],.eev-art-svg text[fill="#BBF7D0"],.eev-art-svg text[fill="#ECFDF5"],.eev-wire-svg text[fill="#E2E8F0"],.eev-wire-svg text[fill="#CBD5E1"],.eev-wire-svg text[fill="#94A3B8"],.eev-wire-svg text[fill="#7DD3FC"],.eev-wire-svg text[fill="#F8FAFC"]{fill:#0F233A!important}
+.eev-art-svg text[fill="#FDE68A"],.eev-art-svg text[fill="#FDBA74"],.eev-wire-svg text[fill="#FDE68A"]{fill:#7A5C14!important}
+.eev-art-svg text[fill="#86EFAC"],.eev-art-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#86EFAC"],.eev-wire-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#34D399"]{fill:#2F3B2A!important}
+.eev-art-svg text[fill="#FCA5A5"],.eev-art-svg text[fill="#FEF2F2"],.eev-wire-svg text[fill="#FCA5A5"],.eev-wire-svg text[fill="#EF4444"]{fill:#8A1C12!important}
+.eev-art-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#A855F7"]{fill:#4C1D95!important}
+.eev-wire-svg line[stroke="#FACC15"]{stroke:#B45309!important}
+.eev-wire-svg line[stroke="#F8FAFC"]{stroke:#475569!important}
+.eev-wire-svg line[stroke="#CBD5E1"]{stroke:#475569!important}
+.eev-steps{margin:9px 0;padding-left:18px;font-size:12.5px;line-height:1.48;color:#232B33}
+.eev-steps li{margin-bottom:4px}
+.eev-warn{background:#FBF1D9;border-left:4px solid #C9A24B;color:#5E4408;padding:8px 11px;border-radius:0 7px 7px 0;font-size:12px;line-height:1.42}
+.eev-modal{position:fixed;inset:0;z-index:99995;background:rgba(15,35,58,.72);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}
+.eev-modal.open{display:flex}
+.eev-mcard{background:#FFFFFF;color:#232B33;border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid #0F233A;box-shadow:0 24px 60px rgba(15,35,58,.35)}
+.eev-mhd{background:#0F233A;color:#FFFFFF;border-bottom:2px solid #C9A24B;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.eev-mbd{padding:16px;font-size:13.5px;line-height:1.5}
+.eev-gstep{border-left:4px solid #C9A24B;background:#FBF6EA;padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:8px;font-size:13px;color:#232B33}
+table.eev-ws{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+table.eev-ws th,table.eev-ws td{border:1px solid #C7CDD4;padding:6px 8px;text-align:left}
+table.eev-ws th{background:#F6F7F8;color:#0F233A;font-size:11px;text-transform:uppercase}
+table.eev-ws input{width:100%;padding:4px 6px;border:1px solid #C7CDD4;border-radius:4px;font-family:monospace}
+#eev-lb{position:fixed;inset:0;z-index:99999;background:rgba(15,35,58,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:18px}
+#eev-lb.open{display:flex}
+#eev-lb img{max-width:94vw;max-height:82vh;border-radius:10px;border:3px solid #C9A24B}
+#eev-lb-cap{color:#FFFFFF;font-size:14px;font-weight:600;text-align:center;max-width:72ch}
+#eev-lb button{position:absolute;top:14px;right:18px;background:#C9A24B;color:#0F233A;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+.hub-btn,.cbt-hub-link{display:none!important}
+@media print{
+.eev-canvas-bar,details.eev-hw,#eev-lb,.eev-no-print{display:none!important}
+.eev-modal.open{position:static;background:#fff;display:block;padding:0}
+.eev-mcard{border:0;max-width:none;max-height:none;box-shadow:none}
+}</style>
+</head>
+<body>
+<div class="eev-canvas-bar">
+<div class="eev-cb-l">
+<span class="eev-cb-badge">Week 6 · Lab 2 of 3</span>
+<span class="eev-cb-title">CCTV Bandwidth, PoE & Storage</span>
+</div>
+<div class="eev-cb-r">
+<span class="eev-scale" role="group" aria-label="Text size">
+<button type="button" onclick="eevSetScale(1)">A</button>
+<button type="button" class="active" onclick="eevSetScale(2)">A+</button>
+<button type="button" onclick="eevSetScale(3)">A++</button>
+</span>
+<span class="eev-pending ok" id="eev-pending">✓ Ready to check</span>
+<button type="button" class="eev-cb-btn eev-cb-check" id="eev-check-btn" onclick="eevRunCheck()">▶ Check Changes / Test</button>
+<button type="button" class="eev-cb-btn" onclick="eevOpenModal('eev-guide-modal')">Methodology</button>
+<button type="button" class="eev-cb-btn" onclick="if(typeof window.cbtOpenTicket==='function')window.cbtOpenTicket();else eevOpenModal('eev-ws-modal')">Bench Delta / Ticket</button>
+</div>
+</div>
+<div class="eev-verdict" id="eev-verdict"></div>
+<header class="topbar">
+<div class="topbar-l">
+<a class="hub-btn" href="#top" onclick="return false;">← EEV1230 Hub</a>
+<span class="badge">Week 5 · Class 2</span>
+<span style="font-weight:700;font-size:15px">Sim #09 — CCTV Architecture, Bandwidth, PoE & Storage Bench</span>
+</div>
+<div class="topbar-r">
+<button class="btn" onclick="toggleLang()">EN / ES</button>
+<button class="btn" onclick="document.body.classList.toggle('proj')">Projector Mode</button>
+<button class="btn btn-sky" id="ticket-btn" onclick="openModal('ticket-modal')">Bench Ticket (<span id="m-count">0/5</span>)</button>
+</div>
+</header>
+<main class="wrap">
+<div class="tabs">
+<button class="tab-btn active" id="tab0" onclick="switchTab(0)">1. Analog (Switcher/Splitter/Mux/DVR) vs. IP (NVR/PoE/TLS)</button>
+<button class="tab-btn" id="tab1" onclick="switchTab(1)">2. Bitrate, Bandwidth, PoE Budget & RAID Storage Calculator</button>
+</div>
+<section id="pane0" class="grid-2">
+<div class="card">
+<h2><span>Multi-Camera Display & Recording Topology</span><span id="arch-badge" class="badge">SELECT TOPOLOGY</span></h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+<button class="btn btn-sky" onclick="setArch('switcher')">Analog Switcher</button>
+<button class="btn" onclick="setArch('splitter')">Quad Splitter</button>
+<button class="btn" onclick="setArch('mux')">Multiplexer + DVR</button>
+<button class="btn" onclick="setArch('nvr')">IP PoE Switch + NVR / VMS</button>
+</div>
+<div class="mon-grid" id="mon-grid"></div>
+<div class="inst-box" style="margin-top:10px;line-height:1.6" id="arch-info"></div>
+<div id="sec-toggles" class="hidden" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" id="tls-btn" onclick="tlsOn=!tlsOn;renderArch()">🔓 RTSP/HTTP Unencrypted</button>
+<button class="btn" id="auth-btn" onclick="authOn=!authOn;renderArch()">⚠ Default Password (12345)</button>
+</div>
+</div>
+<div class="card">
+<h2>Lab Gate Mission</h2>
+<div id="mission-list"></div>
+</div>
+</section>
+<section id="pane1" class="grid-2 hidden">
+<div class="card">
+<h2>NVR / VMS Stream & Storage Parameters</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div class="ctrl"><label><span>Cameras</span><span id="cam-v">16</span></label><input type="range" id="cam-r" min="1" max="64" value="16" oninput="calcStorage()"></div>
+<div class="ctrl"><label><span>Resolution</span></label>
+<select id="res-s" onchange="calcStorage()">
+<option value="1">720p (1 MP)</option>
+<option value="2.2" selected>1080p (2 MP)</option>
+<option value="4">4 MP (2560×1440)</option>
+<option value="8">4K (8 MP)</option>
+</select>
+</div>
+<div class="ctrl"><label><span>Compression Codec</span></label>
+<select id="cod-s" onchange="calcStorage()">
+<option value="4.5">MJPEG (Legacy — Huge Bandwidth)</option>
+<option value="1.0" selected>H.264 (Standard)</option>
+<option value="0.55">H.265 / HEVC (~45% Savings)</option>
+</select>
+</div>
+<div class="ctrl"><label><span>Frame Rate (FPS)</span><span id="fps-v">15 FPS</span></label><input type="range" id="fps-r" min="5" max="30" step="5" value="15" oninput="calcStorage()"></div>
+<div class="ctrl"><label><span>Motion Recording %</span><span id="mot-v">50%</span></label><input type="range" id="mot-r" min="20" max="100" step="10" value="50" oninput="calcStorage()"></div>
+<div class="ctrl"><label><span>Retention Days</span><span id="day-v">30 Days</span></label><input type="range" id="day-r" min="7" max="90" value="30" oninput="calcStorage()"></div>
+<div class="ctrl" style="grid-column:span 2"><label><span>PoE Camera Class</span></label>
+<select id="poe-s" onchange="calcStorage()">
+<option value="7">Fixed Dome IP (802.3af · ~7 W avg)</option>
+<option value="15">IR Bullet w/ Heater (802.3af max · 15 W)</option>
+<option value="28">PTZ / Multi-Sensor (802.3at PoE+ · 28 W)</option>
+</select>
+</div>
+</div>
+</div>
+<div class="card">
+<h2>Engineering Output — Bandwidth, PoE & RAID-5 Storage</h2>
+<div class="inst-box" style="line-height:1.6">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div><div style="color:#46515C;font-size:11px;font-weight:700">PER-CAMERA BITRATE</div><div id="out-cam-mbps" style="font-size:22px;color:#0369A1;font-weight:800">0 Mbps</div></div>
+<div><div style="color:#46515C;font-size:11px;font-weight:700">TOTAL NVR INGRESS</div><div id="out-tot-mbps" style="font-size:22px;color:#2F3B2A;font-weight:800">0 Mbps</div></div>
+</div>
+<div style="font-size:11px;color:#94A3B8;margin-top:6px">1 Gbps NVR NIC Utilization: <span id="nic-pct">0%</span></div>
+<div class="gauge-bar"><div class="gauge-fill" id="nic-bar" style="width:0%"></div></div>
+<hr style="border:0;border-top:1px solid #C7CDD4;margin:10px 0">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div><div style="color:#46515C;font-size:11px;font-weight:700">USABLE VIDEO STORAGE</div><div id="out-tb" style="font-size:24px;color:#7A5C14;font-weight:800">0 TB</div></div>
+<div><div style="color:#46515C;font-size:11px;font-weight:700">RAID-5 RAW (+1 DRIVE)</div><div id="out-raid" style="font-size:22px;color:#0F233A;font-weight:800">0 TB</div></div>
+</div>
+<hr style="border:0;border-top:1px solid #C7CDD4;margin:10px 0">
+<div><div style="color:#46515C;font-size:11px;font-weight:700">TOTAL POE SWITCH BUDGET</div><div id="out-poe" style="font-size:22px;color:#0369A1;font-weight:800">0 W</div><div id="poe-note" style="font-size:11.5px;color:#94A3B8"></div></div>
+</div>
+</div>
+</section>
+</main>
+<div class="modal" id="ticket-modal">
+<div class="modal-card">
+<div class="modal-hd"><strong>EEV1230 — Bench Readiness Gate Ticket (Sim #09)</strong><button class="btn" onclick="closeModal('ticket-modal')">✕</button></div>
+<div class="modal-bd">
+<label style="font-size:12px;font-weight:700">Student Name:</label>
+<input type="text" id="stu-name" placeholder="Enter full name" style="width:100%;padding:8px;border:1px solid #94A3B8;border-radius:6px;margin:4px 0 12px">
+<div id="ticket-tasks"></div>
+<div id="ticket-stamp" style="display:none;background:#ECFDF5;border:1px solid #10B981;color:#065F46;padding:10px;border-radius:8px;margin-top:10px;font-size:12px;font-weight:700"></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+<button class="btn" onclick="window.print()">Print / PDF</button>
+<button class="btn btn-sky" onclick="saveTicket()">Save Ticket</button>
+</div>
+</div>
+</div>
+</div>
+<script id="eev-safe-storage">(function(){
+var __m = {};
+window.safeStorage = {
+getItem: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return Object.prototype.hasOwnProperty.call(__m,k) ? __m[k] : null; } },
+setItem: function(k,v){ try { window.localStorage.setItem(k, String(v)); } catch(e){ __m[k] = String(v); } },
+removeItem: function(k){ try { window.localStorage.removeItem(k); } catch(e){ delete __m[k]; } }
+};
+})();</script>
+
+<script>const SIM_ID = 'sim09_cctv_arch';
+let lang = safeStorage.getItem('eev1230_lang') || 'en';
+let arch = 'switcher', swCam = 1, tlsOn = false, authOn = false;
+let visitedArch = new Set(['switcher']);
+const MISSIONS = [
+{id:'m1', en:'Compare all 4 display topologies (Switcher, Quad Splitter, Multiplexer, IP NVR) in Tab 1.', es:'Compara las 4 topologías (Switcher, Splitter Quad, Multiplexor, NVR IP) en Pestaña 1.', done:false},
+{id:'m2', en:'In IP NVR mode, enable BOTH TLS Encryption and Strong User Authentication.', es:'En modo NVR IP, activa tanto Cifrado TLS como Autenticación Fuerte de Usuario.', done:false},
+{id:'m3', en:'In Tab 2, observe MJPEG vs H.264 vs H.265 bandwidth savings on 16 cameras at 4MP / 15 FPS.', es:'En Pestaña 2, compara el ahorro de ancho de banda MJPEG vs H.264 vs H.265 con 16 cámaras 4MP.', done:false},
+{id:'m4', en:'Design a 16-camera H.265 system for 30 days retention and keep total storage under 8 TB.', es:'Diseña un sistema H.265 de 16 cámaras por 30 días manteniendo el almacenamiento bajo 8 TB.', done:false},
+{id:'m5', en:'Check the PoE Switch budget for 16 IR Bullet cameras (15W each = 240W).', es:'Verifica el presupuesto PoE para 16 cámaras Bullet IR (15W c/u = 240W).', done:false}
+];
+function switchTab(i){
+document.getElementById('pane0').classList.toggle('hidden', i!==0);
+document.getElementById('pane1').classList.toggle('hidden', i!==1);
+document.getElementById('tab0').classList.toggle('active', i===0);
+document.getElementById('tab1').classList.toggle('active', i===1);
+if(i===1) calcStorage();
+}
+function setArch(a){
+arch = a; visitedArch.add(a);
+if(visitedArch.size === 4) completeMission('m1');
+renderArch();
+}
+function renderArch(){
+document.getElementById('arch-badge').textContent = arch.toUpperCase();
+document.getElementById('sec-toggles').classList.toggle('hidden', arch!=='nvr');
+document.getElementById('tls-btn').textContent = tlsOn ? '🔒 TLS / HTTPS + SRTP Encrypted' : '🔓 RTSP/HTTP Unencrypted';
+document.getElementById('auth-btn').textContent = authOn ? '🛡 RBAC + Strong Auth Active' : '⚠ Default Password (12345)';
+if(arch==='nvr' && tlsOn && authOn) completeMission('m2');
+const g = document.getElementById('mon-grid');
+if(arch === 'switcher'){
+g.style.gridTemplateColumns = '1fr';
+g.innerHTML = `<div class="cam-tile hi" style="min-height:190px"><div>SEQUENTIAL SWITCHER — FULL SCREEN</div><div style="font-size:28px;color:#0369A1;font-weight:800;text-align:center">LIVE: CAM 0${swCam}</div><div>Displays 1 camera at a time (dwell 3s). Other 3 cameras are NOT recorded unless separate VCR/DVR!</div></div>`;
+document.getElementById('arch-info').innerHTML = `<strong>Analog Sequential Switcher:</strong> Cycles 1 camera at a time to 1 monitor. Cheap, but misses events on non-displayed cameras.`;
+} else if(arch === 'splitter'){
+g.style.gridTemplateColumns = '1fr 1fr';
+g.innerHTML = [1,2,3,4].map(i=>`<div class="cam-tile hi"><span>CAM 0${i} (QUAD 1/4 RES)</span><span>NO TIME-MUX</span></div>`).join('');
+document.getElementById('arch-info').innerHTML = `<strong>Quad Splitter:</strong> Shows 4 analog feeds simultaneously on 1 monitor by cutting each camera's resolution to 25%.`;
+} else if(arch === 'mux'){
+g.style.gridTemplateColumns = '1fr 1fr';
+g.innerHTML = [1,2,3,4].map(i=>`<div class="cam-tile hi"><span>CAM 0${i} · FULL-RES RECORDED</span><span>DVR CH-${i}</span></div>`).join('');
+document.getElementById('arch-info').innerHTML = `<strong>Multiplexer + DVR:</strong> Interleaves full-resolution frames from all cameras for independent recording AND multi-screen live/playback.`;
+} else {
+g.style.gridTemplateColumns = '1fr 1fr';
+g.innerHTML = [1,2,3,4].map(i=>`<div class="cam-tile hi"><span>IP CAM 0${i} · 192.168.10.10${i}</span><span>${tlsOn?'🔒 SRTP/HTTPS':'🔓 PLAIN RTSP'}</span></div>`).join('');
+document.getElementById('arch-info').innerHTML = `<strong>Client-Server IP NVR / VMS:</strong> PoE Switch powers cameras over Cat6. NVR authenticates users (${authOn?'Strong Auth':'⚠ Weak Default!'}), stores H.265 streams, and serves web/mobile clients.`;
+}
+}
+setInterval(()=>{ if(arch==='switcher'){ swCam = (swCam%4)+1; renderArch(); } }, 2200);
+function calcStorage(){
+const cams = Number(document.getElementById('cam-r').value);
+const res = Number(document.getElementById('res-s').value);
+const cod = Number(document.getElementById('cod-s').value);
+const fps = Number(document.getElementById('fps-r').value);
+const mot = Number(document.getElementById('mot-r').value);
+const days = Number(document.getElementById('day-r').value);
+const poeW = Number(document.getElementById('poe-s').value);
+document.getElementById('cam-v').textContent = cams;
+document.getElementById('fps-v').textContent = fps + ' FPS';
+document.getElementById('mot-v').textContent = mot + '%';
+document.getElementById('day-v').textContent = days + ' Days';
+const perCamMbps = (res / 2.2) * cod * (fps / 15) * 2.0;
+const totMbps = perCamMbps * cams;
+const nicPct = Math.min(100, (totMbps / 1000) * 100);
+const usableTB = (totMbps * 0.125 * 86400 * days * (mot / 100)) / 1000000;
+const raidRaw = usableTB * 1.25;
+const totalPoe = cams * poeW;
+document.getElementById('out-cam-mbps').textContent = perCamMbps.toFixed(2) + ' Mbps';
+document.getElementById('out-tot-mbps').textContent = totMbps.toFixed(1) + ' Mbps';
+document.getElementById('nic-pct').textContent = nicPct.toFixed(1) + '%';
+document.getElementById('nic-bar').style.width = nicPct + '%';
+document.getElementById('nic-bar').style.background = nicPct > 80 ? '#EF4444' : '#38BDF8';
+document.getElementById('out-tb').textContent = usableTB.toFixed(2) + ' TB';
+document.getElementById('out-raid').textContent = raidRaw.toFixed(2) + ' TB';
+document.getElementById('out-poe').textContent = totalPoe + ' W';
+document.getElementById('poe-note').textContent = totalPoe > 370 ? '⚠ Exceeds typical 370W 24-port PoE switch! Split across 2 switches.' : 'Fits standard 370W PoE+ switch budget.';
+if(cams===16 && res===4 && fps===15 && cod===0.55) completeMission('m3');
+if(cams===16 && cod===0.55 && days>=30 && usableTB < 8) completeMission('m4');
+if(cams===16 && poeW===15 && totalPoe===240) completeMission('m5');
+}
+function completeMission(id){const m=MISSIONS.find(x=>x.id===id);if(m&&!m.done){m.done=true;renderMissions();saveTicket();}}
+function renderMissions(){
+const done=MISSIONS.filter(m=>m.done).length;
+document.getElementById('m-count').textContent=done+'/'+MISSIONS.length;
+document.getElementById('ticket-btn').className=done>=4?'btn btn-green':'btn btn-sky';
+document.getElementById('mission-list').innerHTML=MISSIONS.map((m,i)=>`<div class="mission-item ${m.done?'done':''}"><span>${m.done?'✅':'⬜'}</span><div><strong>Task ${i+1}:</strong> ${lang==='es'?m.es:m.en}</div></div>`).join('');
+document.getElementById('ticket-tasks').innerHTML=MISSIONS.map((m,i)=>`<label class="mission-item ${m.done?'done':''}" style="cursor:pointer"><input type="checkbox" ${m.done?'checked':''} onchange="MISSIONS[${i}].done=this.checked;renderMissions();saveTicket()"><span>${lang==='es'?m.es:m.en}</span></label>`).join('');
+}
+function toggleLang(){lang=lang==='en'?'es':'en';safeStorage.setItem('eev1230_lang',lang);renderMissions();}
+function openModal(id){document.getElementById(id).classList.add('open');document.getElementById('stu-name').value=safeStorage.getItem('eev1230_student_name')||'';saveTicket();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function saveTicket(){
+const nm=(document.getElementById('stu-name').value||safeStorage.getItem('eev1230_student_name')||'').trim();
+if(nm)safeStorage.setItem('eev1230_student_name',nm);
+const done=MISSIONS.filter(m=>m.done).length,score=Math.round(done/MISSIONS.length*100);
+let prog={};try{prog=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');}catch(e){}
+prog[SIM_ID]={completed:score>=80,score,tasksDone:done,tasksTotal:MISSIONS.length,timestamp:new Date().toISOString(),summary:done+'/'+MISSIONS.length+' tasks'};
+safeStorage.setItem('eev1230_progress_v1',JSON.stringify(prog));
+const st=document.getElementById('ticket-stamp');
+if(score>=80){st.style.display='block';st.textContent='CLEARED FOR CCTV BENCH — '+(nm||'Student')+' ('+score+'%)';}else st.style.display='none';
+}
+(function(){
+try{const p=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');if(p[SIM_ID])for(let i=0;i<Math.min(MISSIONS.length,p[SIM_ID].tasksDone||0);i++)MISSIONS[i].done=true;}catch(e){}
+renderArch(); calcStorage(); renderMissions();
+})();</script>
+<details open class="eev-hw">
+<summary><span>📷 Hardware Guide & How to Connect: IP Camera → PoE Switch → NVR</span></summary>
+<div class="eev-hw-body">
+<div class="eev-photo-box"><svg class="eev-art-svg" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="280" fill="#0F172A"/>
+<text x="210" y="24" text-anchor="middle" fill="#7DD3FC" font-size="11" font-family="monospace" font-weight="bold">TIA/EIA-568B RJ45 PINOUT (TAB DOWN)</text>
+<rect x="76" y="38" width="268" height="106" rx="10" fill="#1E293B" stroke="#94A3B8" stroke-width="2"/>
+<g font-family="monospace" font-size="9" text-anchor="middle">
+<rect x="92" y="48" width="22" height="72" rx="3" fill="#F97316" stroke="#fff" stroke-dasharray="4 3"/><text x="103" y="136" fill="#FDBA74">1</text>
+<rect x="122" y="48" width="22" height="72" rx="3" fill="#EA580C"/><text x="133" y="136" fill="#FDBA74">2</text>
+<rect x="152" y="48" width="22" height="72" rx="3" fill="#22C55E" stroke="#fff" stroke-dasharray="4 3"/><text x="163" y="136" fill="#86EFAC">3</text>
+<rect x="182" y="48" width="22" height="72" rx="3" fill="#2563EB"/><text x="193" y="136" fill="#93C5FD">4</text>
+<rect x="212" y="48" width="22" height="72" rx="3" fill="#3B82F6" stroke="#fff" stroke-dasharray="4 3"/><text x="223" y="136" fill="#93C5FD">5</text>
+<rect x="242" y="48" width="22" height="72" rx="3" fill="#16A34A"/><text x="253" y="136" fill="#86EFAC">6</text>
+<rect x="272" y="48" width="22" height="72" rx="3" fill="#92400E" stroke="#fff" stroke-dasharray="4 3"/><text x="283" y="136" fill="#FDE68A">7</text>
+<rect x="302" y="48" width="22" height="72" rx="3" fill="#78350F"/><text x="313" y="136" fill="#FDE68A">8</text>
+</g>
+<text x="210" y="164" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="monospace">W-O · O · W-G · B · W-B · G · W-Br · Br</text>
+<rect x="34" y="182" width="352" height="58" rx="8" fill="#020617" stroke="#38BDF8" stroke-width="2"/>
+<text x="210" y="202" text-anchor="middle" fill="#7DD3FC" font-size="10" font-family="monospace" font-weight="bold">8-PORT PoE SWITCH (802.3af 15.4W / 802.3at 30W)</text>
+<g fill="#1E293B" stroke="#22C55E"><rect x="52" y="212" width="28" height="18" rx="2"/><rect x="88" y="212" width="28" height="18" rx="2"/><rect x="124" y="212" width="28" height="18" rx="2"/><rect x="160" y="212" width="28" height="18" rx="2"/><rect x="196" y="212" width="28" height="18" rx="2"/><rect x="232" y="212" width="28" height="18" rx="2"/><rect x="268" y="212" width="28" height="18" rx="2"/><rect x="304" y="212" width="28" height="18" rx="2"/></g>
+<rect x="342" y="212" width="30" height="18" rx="2" fill="#0E7490" stroke="#38BDF8"/>
+<text x="210" y="262" text-anchor="middle" fill="#FDE68A" font-size="9" font-family="monospace">Max Cat6 Copper Run: 100 m (328 ft) · Untwist ≤ 0.5 in!</text>
+</svg><div class="eev-cap">Cat6 T568B termination feeding PoE cameras into a managed switch and NVR storage appliance. <em>(High-res vector cutaway — sharp at any projector zoom)</em></div></div>
+<div>
+<svg class="eev-wire-svg" viewBox="0 0 440 162" xmlns="http://www.w3.org/2000/svg">
+<text x="220" y="18" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace" font-weight="bold">IP CCTV NETWORK ARCHITECTURE</text>
+<rect x="14" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+<text x="70" y="44" text-anchor="middle" fill="#7DD3FC" font-size="9" font-family="monospace" font-weight="bold">PoE SWITCH</text>
+<rect x="314" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#34D399" stroke-width="2"/>
+<text x="370" y="44" text-anchor="middle" fill="#6EE7B7" font-size="9" font-family="monospace" font-weight="bold">NVR / STORAGE</text>
+<text x="118" y="62" text-anchor="end" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">PORT 1–N (PoE)</text><line x1="126" y1="58" x2="314" y2="58" stroke="#22C55E" stroke-width="3"/><text x="322" y="62" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">IP CAMERAS</text><text x="118" y="84" text-anchor="end" fill="#38BDF8" font-size="9" font-family="monospace" font-weight="bold">UPLINK (1G)</text><line x1="126" y1="80" x2="314" y2="80" stroke="#38BDF8" stroke-width="3"/><text x="322" y="84" fill="#38BDF8" font-size="9" font-family="monospace" font-weight="bold">NVR / VMS</text><text x="118" y="106" text-anchor="end" fill="#A855F7" font-size="9" font-family="monospace" font-weight="bold">HTTPS / TLS</text><line x1="126" y1="102" x2="314" y2="102" stroke="#A855F7" stroke-width="3"/><text x="322" y="106" fill="#A855F7" font-size="9" font-family="monospace" font-weight="bold">CLIENT VIEW</text><text x="118" y="128" text-anchor="end" fill="#FBBF24" font-size="9" font-family="monospace" font-weight="bold">UPS BACKUP</text><line x1="126" y1="124" x2="314" y2="124" stroke="#FBBF24" stroke-width="3"/><text x="322" y="128" fill="#FBBF24" font-size="9" font-family="monospace" font-weight="bold">120V SURGE</text>
+<text x="220" y="150" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-family="monospace">30-day continuous TB ≈ Cameras × Bitrate (Mbps) × 0.324 (decimal TB)!</text>
+</svg>
+<ol class="eev-steps"><li>Calculate per-camera bitrate based on resolution, FPS, and codec (<b>H.265 saves ~40–50% vs H.264</b>).</li><li>Multiply total cameras × Mbps × 0.324 to size 30-day continuous NVR hard drives (add RAID overhead).</li><li>Confirm PoE switch uplink bandwidth and PoE watt budget have ≥ 20% reserve.</li><li>Change default admin passwords and isolate cameras on a dedicated CCTV VLAN.</li></ol>
+<div class="eev-warn"><strong>⚠️ Common Mistake to Avoid:</strong> Sizing storage with H.265 estimates when cameras are left on H.264 cuts retention days nearly in half!</div>
+</div>
+</div>
+</details>
+<div class="eev-modal" id="eev-guide-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-guide-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>Week 6 · Lab 2 of 3 — 4-Step Methodology (Predict → Simulate → Prove)</strong><button type="button" class="eev-cb-btn" onclick="eevCloseModal('eev-guide-modal')">✕</button></div>
+<div class="eev-mbd">
+<div class="eev-gstep"><strong>1. Predict (Before Clicking):</strong> What happens to 30-day storage when camera count doubles at fixed bitrate?</div>
+<div class="eev-gstep"><strong>2. Try on Simulator:</strong> Hold bitrate & FPS fixed, double camera count, and compare total TB & PoE watts.</div>
+<div class="eev-gstep"><strong>3. Explain Why:</strong> Continuous payload scales linearly with stream count and bitrate.</div>
+<div class="eev-gstep"><strong>4. Real Bench Verification:</strong> Verify real camera bitrate settings inside the classroom NVR / iVMS-4200.</div>
+</div>
+</div>
+</div>
+<div class="eev-modal" id="eev-ws-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-ws-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>EEV1230 · Week 6 · Lab 2 of 3 — Sim-vs-Real Bench Delta Sheet</strong><button type="button" class="eev-cb-btn eev-no-print" onclick="eevCloseModal('eev-ws-modal')">✕</button></div>
+<div class="eev-mbd">
+<label style="font-weight:700;font-size:13px">Student Name: <input type="text" style="width:65%;padding:6px;border:1px solid #94A3B8;border-radius:6px;margin-left:6px" placeholder="Enter full name"></label>
+<table class="eev-ws" style="margin-top:12px">
+<thead><tr><th>Check / Measurement</th><th>Expected / Sim Ref</th><th>Real Bench Reading</th></tr></thead>
+<tbody><tr><td>Camera Count / Codec</td><td><code>e.g. 16 / H.265</code></td><td><input type="text" placeholder="design"></td></tr><tr><td>30-Day Storage (TB)</td><td><code>N×r×0.324</code></td><td><input type="text" placeholder="sized HDD TB"></td></tr><tr><td>PoE Budget Used (W)</td><td><code>≤ 80% max</code></td><td><input type="text" placeholder="switch W"></td></tr></tbody>
+</table>
+<p style="font-size:12px;color:#475569;margin-top:10px">Instructor Sign-Off: ____________________________ Date: ____________</p>
+<div class="eev-no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+<button type="button" class="eev-cb-btn eev-cb-check" onclick="window.print()">Print / Save PDF for Canvas</button>
+</div>
+</div>
+</div>
+</div>
+<div id="eev-lb" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseZoom()">
+<button type="button" onclick="eevCloseZoom()">✕ Close</button>
+<img id="eev-lb-img" src="" alt="">
+<div id="eev-lb-cap"></div>
+</div>
+<script id="eev-upgrade-js">(function(){
+window.eevOpenModal = function(id){ var el=document.getElementById(id); if(el) el.classList.add('open'); };
+window.eevCloseModal = function(id){ var el=document.getElementById(id); if(el) el.classList.remove('open'); };
+window.eevZoom = function(el){
+var lb=document.getElementById('eev-lb'), im=document.getElementById('eev-lb-img'), cp=document.getElementById('eev-lb-cap');
+if(!lb||!im) return; im.src=el.src; im.alt=el.alt||''; cp.textContent=el.getAttribute('data-caption')||el.alt||''; lb.classList.add('open');
+};
+window.eevCloseZoom = function(){ var lb=document.getElementById('eev-lb'); if(lb) lb.classList.remove('open'); };
+window.eevSetScale = function(n){
+document.documentElement.dataset.scale = String(n);
+try{ window.safeStorage.setItem('eev1230_scale', String(n)); }catch(e){}
+document.querySelectorAll('.eev-scale button').forEach(function(b,i){ b.classList.toggle('active', i+1===n); });
+};
+function markDirty(){
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending dirty'; p.textContent='● Changes made — click Check'; }
+if(b) b.classList.add('dirty');
+}
+window.eevRunCheck = function(){
+var res = (function(){
+var done = document.querySelectorAll('.mission-item.done').length;
+var tot = document.querySelectorAll('.mission-item').length || 1;
+var pct = Math.round(done/tot*100);
+return {cls:pct>=80?'pass':(pct>=40?'warn':'fail'), html:'<strong>'+(pct>=80?'✅ NVR Bandwidth & Storage PASS ('+done+'/'+tot+')':'⚠️ Design Tasks Remaining ('+done+'/'+tot+')')+'</strong><ul><li>Confirm <strong>H.265</strong> retention TB covers 30 days and PoE switch budget stays under 80%.</li></ul>'};
+})();
+var v=document.getElementById('eev-verdict');
+if(v){ v.className='eev-verdict show '+res.cls; v.innerHTML=res.html; v.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending '+(res.cls==='pass'?'ok':'dirty'); p.textContent=res.cls==='pass'?'✓ Check passed':'● Review notes above'; }
+if(b) b.classList.remove('dirty');
+};
+document.addEventListener('input', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('change', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ window.eevCloseZoom(); document.querySelectorAll('.eev-modal.open').forEach(function(m){m.classList.remove('open');}); } });
+var sc = Number((window.safeStorage && window.safeStorage.getItem('eev1230_scale')) || 2);
+window.eevSetScale(sc);
+})();</script>
+
+<footer class="eev-ip-footer" style="max-width:1380px;margin:18px auto 12px;padding:10px 16px;border-top:1px solid #C7CDD4;color:#46515C;font:600 11.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:transparent"><span>© 2026 Jose Angel Espinosa · All Rights Reserved</span><span>EEV1230 Low Voltage Systems · Authorized Educational Use Only</span></footer>
+</body>
+</html>

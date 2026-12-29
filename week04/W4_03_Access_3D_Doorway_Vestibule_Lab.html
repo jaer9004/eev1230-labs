@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Jose Angel Espinosa. All Rights Reserved. Unauthorized copying, redistribution, hosting, or commercial use is strictly prohibited. -->
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"><meta name="author" content="Jose Angel Espinosa"><meta name="copyright" content="Copyright © 2026 Jose Angel Espinosa. All Rights Reserved.">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4 · Lab 3 of 3 — 3D Access Doorway Vestibule | EEV1230</title>
+<style>:root{--bg:#EEF2F6;--card:#FFFFFF;--subtle:#F8FAFC;--border:#CBD5E1;--ink:#0F172A;--muted:#475569;--inst:#0F172A;--inst2:#0B1120;--sky:#0EA5E9;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--mono:"SF Mono","Fira Code",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+body.proj{zoom:1.12}
+.topbar{position:sticky;top:0;z-index:50;background:var(--inst);color:#F8FAFC;border-bottom:2px solid var(--sky);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.topbar-l,.topbar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hub-btn{color:#38BDF8;text-decoration:none;font-weight:700;padding:5px 10px;border:1px solid rgba(56,189,248,.4);border-radius:6px;background:rgba(14,165,233,.12);font-size:12px}
+.badge{background:#1E293B;color:#94A3B8;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #334155;text-transform:uppercase}
+.btn{background:#1E293B;color:#E2E8F0;border:1px solid #475569;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:#334155}
+.btn-sky{background:#0284C7;border-color:#38BDF8;color:#fff}
+.btn-green{background:#059669;border-color:#34D399;color:#fff}
+.btn-amber{background:#D97706;border-color:#FBBF24;color:#fff}
+.btn-red{background:#DC2626;border-color:#F87171;color:#fff}
+.wrap{max-width:1500px;margin:0 auto;padding:14px}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+@media(max-width:1040px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vp-wrap{position:relative;border-radius:10px;overflow:hidden;border:2px solid #1E293B;background:#070D19}
+canvas#c3d{display:block;width:100%;height:auto;cursor:grab}
+.hud-top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;gap:8px;flex-wrap:wrap}
+.hud-pill{background:rgba(15,23,42,.86);color:#E2E8F0;border:1px solid #334155;padding:4px 10px;border-radius:999px;font-family:var(--mono);font-size:11px}
+.inst-box{background:var(--inst2);color:#E2E8F0;border-radius:10px;padding:12px;border:1px solid #1E293B;font-family:var(--mono);font-size:12px;line-height:1.55}
+.comp-btn{padding:7px 9px;border-radius:7px;border:1px solid var(--border);background:var(--subtle);font-size:12px;font-weight:700;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.comp-btn.sel{border-color:#0284C7;background:#E0F2FE;color:#0369A1}
+.comp-btn.bad{border-left:4px solid #EF4444}
+.comp-btn.ok{border-left:4px solid #10B981}
+.mission-item{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;font-size:12px;background:var(--subtle)}
+.mission-item.done{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-card{background:#fff;color:var(--ink);border-radius:12px;max-width:660px;width:100%;border:2px solid var(--inst);overflow:hidden;max-height:90vh;overflow-y:auto}
+.modal-hd{background:var(--inst);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal-bd{padding:16px}
+:root{
+--hl-navy:#0F233A; --hl-navy-700:#163150; --hl-gold:#C9A24B; --hl-gold-600:#B58E39;
+--hl-gold-soft:#FBF6EA; --hl-gold-ink:#7A5C14; --hl-olive:#5A6754; --hl-olive-soft:#EEF1EC;
+--hl-silver:#C7CDD4; --hl-stone:#F6F7F8; --hl-ink:#232B33; --hl-muted:#46515C;
+--bg:#F6F7F8!important; --bg-page:#F6F7F8!important; --card:#FFFFFF!important; --surface:#FFFFFF!important;
+--surface-2:#F0F2F5!important; --surface-3:#E3E7EB!important; --subtle:#F6F7F8!important;
+--border:#C7CDD4!important; --line:#C7CDD4!important; --ink:#232B33!important; --muted:#46515C!important;
+--inst:#0F233A!important; --inst2:#F6F7F8!important; --accent:#0F233A!important;
+--sky:#0F233A!important; --green:#2F3B2A!important; --amber:#7A5C14!important; --red:#8A1C12!important;
+--card2:#F0F2F5!important; --line2:#C7CDD4!important; --text:#232B33!important; --blue:#0369A1!important; --input:#FFFFFF!important;
+}
+html[data-scale="1"]{font-size:14.5px}
+html[data-scale="2"]{font-size:16px}
+html[data-scale="3"]{font-size:18px}
+body{background:#F6F7F8!important;color:#232B33!important}
+#cbt-bar{display:none!important}
+.topbar{position:static!important;top:auto!important;z-index:1!important;background:#FFFFFF!important;color:#0F233A!important;border-bottom:1.5px solid #C7CDD4!important;box-shadow:none!important;padding:9px 16px!important}
+.topbar .title,.topbar .brand-title,.topbar h1,.topbar h2{color:#0F233A!important}
+.topbar .badge,.topbar .sub,.topbar .brand-sub{background:#EEF1EC!important;color:#2F3B2A!important;border:1px solid #B9C6B2!important}
+.topbar .btn,.topbar button{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.topbar .btn:hover,.topbar button:hover{background:#FBF6EA!important;border-color:#C9A24B!important}
+.topbar .btn-sky{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.topbar .btn-green{background:#5A6754!important;color:#FFFFFF!important;border-color:#5A6754!important}
+.eev-canvas-bar{position:sticky;top:0;z-index:99990;background:#0F233A;color:#FFFFFF;border-bottom:3px solid #C9A24B;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;box-shadow:0 4px 16px rgba(15,35,58,.18)}
+.eev-cb-l,.eev-cb-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.eev-cb-badge{background:#C9A24B;color:#0F233A;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.eev-cb-title{font-weight:700;font-size:13px;color:#FFFFFF}
+.eev-cb-btn{background:#163150;color:#FFFFFF;border:1px solid rgba(199,205,212,.45);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:system-ui,sans-serif;min-height:30px}
+.eev-cb-btn:hover{background:#21436A}
+.eev-cb-hw{background:#C9A24B;border-color:#B58E39;color:#0F233A}
+.eev-cb-hw:hover{background:#B58E39}
+.eev-cb-check{background:#C9A24B;border-color:#B58E39;color:#0F233A;font-weight:800}
+.eev-cb-check:hover{background:#B58E39}
+.eev-cb-check.dirty{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-scale{display:inline-flex;background:#163150;border:1px solid rgba(199,205,212,.4);border-radius:7px;padding:2px;gap:2px}
+.eev-scale button{border:0;background:transparent;color:#E3E7EB;font-weight:700;font-size:11px;padding:3px 7px;border-radius:5px;cursor:pointer}
+.eev-scale button.active{background:#C9A24B;color:#0F233A}
+.eev-pending{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#163150;color:#E3E7EB;border:1px solid rgba(199,205,212,.4)}
+.eev-pending.dirty{background:#FBF1D9;color:#5E4408;border-color:#C9A24B}
+.eev-pending.ok{background:#E8EEE5;color:#2F3B2A;border-color:#5A6754}
+.eev-verdict{max-width:1380px;margin:10px auto;padding:11px 15px;border-radius:10px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;border-left:5px solid #0F233A;background:#FFFFFF;color:#232B33;display:none;box-shadow:0 4px 12px rgba(15,35,58,.08)}
+.eev-verdict.show{display:block}
+.eev-verdict.pass{background:#E8EEE5;border-color:#5A6754;color:#2F3B2A}
+.eev-verdict.warn{background:#FBF1D9;border-color:#C9A24B;color:#5E4408}
+.eev-verdict.fail{background:#FBE6E3;border-color:#DC2626;color:#8A1C12}
+.eev-verdict ul{margin:5px 0 0;padding-left:18px}
+.card,.panel,.box,.ctrl,.section{background:#FFFFFF!important;border-color:#C7CDD4!important;color:#232B33!important;box-shadow:0 6px 18px -10px rgba(15,35,58,.08)}
+.card h2,.card h3,h1,h2,h3{color:#0F233A}
+.inst-box{background:#F6F7F8!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.inst-box *{color:#0F233A}
+.form .title{background:#0F233A!important;color:#FFFFFF!important;border-bottom:2px solid #C9A24B!important;letter-spacing:.04em}
+.path-card{background:#FFFFFF!important;border:1.5px solid #C7CDD4!important;color:#0F233A!important}
+.path-card strong,.path-card div,.path-card span{color:#0F233A}
+.path-card select{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important}
+.path-card .btn{background:#0F233A!important;color:#FFFFFF!important;border:1px solid #0F233A!important}
+.path-card .btn-red{background:#B91C1C!important;color:#FFFFFF!important;border-color:#991B1B!important}
+.pill-ok{background:#E8EEE5!important;color:#2F3B2A!important;border:1px solid #5A6754!important}
+.pill-bad{background:#FBE6E3!important;color:#8A1C12!important;border:1px solid #DC2626!important}
+.pill-warn{background:#FBF1D9!important;color:#5E4408!important;border:1px solid #C9A24B!important}
+.probe-btn{background:#FFFFFF!important;color:#0F233A!important;border:1.5px solid #C7CDD4!important;font-weight:700!important}
+.probe-btn:hover{background:#FBF6EA!important;border-color:#C9A24B!important;color:#0F233A!important}
+input,select,textarea{background:#FFFFFF;color:#0F233A;border-color:#C7CDD4}
+.tab-btn.active,.pill.active,.sensor-pill.active{background:#0F233A!important;color:#FFFFFF!important;border-color:#0F233A!important}
+.mission-item{background:#F6F7F8!important;color:#232B33!important;border-color:#C7CDD4!important}
+.mission-item.done{background:#E8EEE5!important;color:#2F3B2A!important;border-color:#5A6754!important}
+details.eev-hw{max-width:1380px;margin:16px auto;background:#FFFFFF;color:#232B33;border:1.5px solid #C7CDD4;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px -12px rgba(15,35,58,.12);font-family:system-ui,-apple-system,sans-serif}
+details.eev-hw>summary{list-style:none;cursor:pointer;padding:11px 16px;background:linear-gradient(90deg,#0F233A,#163150);color:#FFFFFF;border-bottom:2px solid #C9A24B;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+details.eev-hw>summary::-webkit-details-marker{display:none}
+details.eev-hw>summary::after{content:"▼ Hide";font-size:11.5px;color:#E5C982}
+details.eev-hw:not([open])>summary::after{content:"▶ Show"}
+.eev-hw-body{padding:14px 16px;display:grid;grid-template-columns:1fr 1.18fr;gap:14px;align-items:start}
+@media(max-width:860px){.eev-hw-body{grid-template-columns:1fr}}
+.eev-photo-box{background:#F6F7F8;border:1px solid #C7CDD4;border-radius:10px;padding:8px;text-align:center}
+.eev-photo-box img{width:100%;height:auto;max-height:270px;object-fit:cover;border-radius:7px;cursor:zoom-in;display:block;border:1px solid #C7CDD4}
+.eev-photo-box .eev-art-svg{width:100%;height:auto;border-radius:7px;display:block;border:1.5px solid #C7CDD4;background:#F8FAFC}
+.eev-cap{font-size:11.5px;color:#46515C;margin-top:6px}
+.eev-wire-svg{width:100%;height:auto;background:#F8FAFC;border:1.5px solid #C7CDD4;border-radius:9px;display:block}
+.eev-art-svg rect[fill="#0F172A"],.eev-art-svg rect[fill="#020617"],.eev-wire-svg rect[fill="#1E293B"]{fill:#FFFFFF!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#14532D"]{fill:#EEF1EC!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#334155"]{fill:#E3E7EB!important;stroke:#46515C!important}
+.eev-art-svg rect[fill="#475569"]{fill:#CBD5E1!important;stroke:#0F233A!important}
+.eev-art-svg rect[fill="#065F46"]{fill:#E8EEE5!important;stroke:#5A6754!important}
+.eev-art-svg rect[fill="#7F1D1D"]{fill:#FBE6E3!important;stroke:#8A1C12!important}
+.eev-art-svg circle[fill="#020617"]{fill:#E3E7EB!important;stroke:#0F233A!important}
+.eev-art-svg circle[fill="#1E293B"]{fill:#F6F7F8!important;stroke:#0F233A!important}
+.eev-art-svg text[fill="#E2E8F0"],.eev-art-svg text[fill="#CBD5E1"],.eev-art-svg text[fill="#94A3B8"],.eev-art-svg text[fill="#F8FAFC"],.eev-art-svg text[fill="#7DD3FC"],.eev-art-svg text[fill="#38BDF8"],.eev-art-svg text[fill="#93C5FD"],.eev-art-svg text[fill="#BBF7D0"],.eev-art-svg text[fill="#ECFDF5"],.eev-wire-svg text[fill="#E2E8F0"],.eev-wire-svg text[fill="#CBD5E1"],.eev-wire-svg text[fill="#94A3B8"],.eev-wire-svg text[fill="#7DD3FC"],.eev-wire-svg text[fill="#F8FAFC"]{fill:#0F233A!important}
+.eev-art-svg text[fill="#FDE68A"],.eev-art-svg text[fill="#FDBA74"],.eev-wire-svg text[fill="#FDE68A"]{fill:#7A5C14!important}
+.eev-art-svg text[fill="#86EFAC"],.eev-art-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#86EFAC"],.eev-wire-svg text[fill="#6EE7B7"],.eev-wire-svg text[fill="#34D399"]{fill:#2F3B2A!important}
+.eev-art-svg text[fill="#FCA5A5"],.eev-art-svg text[fill="#FEF2F2"],.eev-wire-svg text[fill="#FCA5A5"],.eev-wire-svg text[fill="#EF4444"]{fill:#8A1C12!important}
+.eev-art-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#D8B4FE"],.eev-wire-svg text[fill="#A855F7"]{fill:#4C1D95!important}
+.eev-wire-svg line[stroke="#FACC15"]{stroke:#B45309!important}
+.eev-wire-svg line[stroke="#F8FAFC"]{stroke:#475569!important}
+.eev-wire-svg line[stroke="#CBD5E1"]{stroke:#475569!important}
+.eev-steps{margin:9px 0;padding-left:18px;font-size:12.5px;line-height:1.48;color:#232B33}
+.eev-steps li{margin-bottom:4px}
+.eev-warn{background:#FBF1D9;border-left:4px solid #C9A24B;color:#5E4408;padding:8px 11px;border-radius:0 7px 7px 0;font-size:12px;line-height:1.42}
+.eev-modal{position:fixed;inset:0;z-index:99995;background:rgba(15,35,58,.72);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}
+.eev-modal.open{display:flex}
+.eev-mcard{background:#FFFFFF;color:#232B33;border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid #0F233A;box-shadow:0 24px 60px rgba(15,35,58,.35)}
+.eev-mhd{background:#0F233A;color:#FFFFFF;border-bottom:2px solid #C9A24B;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.eev-mbd{padding:16px;font-size:13.5px;line-height:1.5}
+.eev-gstep{border-left:4px solid #C9A24B;background:#FBF6EA;padding:9px 12px;border-radius:0 8px 8px 0;margin-bottom:8px;font-size:13px;color:#232B33}
+table.eev-ws{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+table.eev-ws th,table.eev-ws td{border:1px solid #C7CDD4;padding:6px 8px;text-align:left}
+table.eev-ws th{background:#F6F7F8;color:#0F233A;font-size:11px;text-transform:uppercase}
+table.eev-ws input{width:100%;padding:4px 6px;border:1px solid #C7CDD4;border-radius:4px;font-family:monospace}
+#eev-lb{position:fixed;inset:0;z-index:99999;background:rgba(15,35,58,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:18px}
+#eev-lb.open{display:flex}
+#eev-lb img{max-width:94vw;max-height:82vh;border-radius:10px;border:3px solid #C9A24B}
+#eev-lb-cap{color:#FFFFFF;font-size:14px;font-weight:600;text-align:center;max-width:72ch}
+#eev-lb button{position:absolute;top:14px;right:18px;background:#C9A24B;color:#0F233A;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+.hub-btn,.cbt-hub-link{display:none!important}
+@media print{
+.eev-canvas-bar,details.eev-hw,#eev-lb,.eev-no-print{display:none!important}
+.eev-modal.open{position:static;background:#fff;display:block;padding:0}
+.eev-mcard{border:0;max-width:none;max-height:none;box-shadow:none}
+}</style>
+</head>
+<body>
+<div class="eev-canvas-bar">
+<div class="eev-cb-l">
+<span class="eev-cb-badge">Week 4 · Lab 3 of 3</span>
+<span class="eev-cb-title">3D Access Doorway Vestibule</span>
+</div>
+<div class="eev-cb-r">
+<span class="eev-scale" role="group" aria-label="Text size">
+<button type="button" onclick="eevSetScale(1)">A</button>
+<button type="button" class="active" onclick="eevSetScale(2)">A+</button>
+<button type="button" onclick="eevSetScale(3)">A++</button>
+</span>
+<span class="eev-pending ok" id="eev-pending">✓ Ready to check</span>
+<button type="button" class="eev-cb-btn eev-cb-check" id="eev-check-btn" onclick="eevRunCheck()">▶ Check Changes / Test</button>
+<button type="button" class="eev-cb-btn eev-cb-hw" onclick="eevOpenModal('eev-hw-modal')">📷 Real Hardware &amp; Hookup</button>
+<button type="button" class="eev-cb-btn" onclick="eevOpenModal('eev-guide-modal')">Methodology</button>
+<button type="button" class="eev-cb-btn" onclick="if(typeof window.cbtOpenTicket==='function')window.cbtOpenTicket();else eevOpenModal('eev-ws-modal')">Bench Delta / Ticket</button>
+</div>
+</div>
+<div class="eev-verdict" id="eev-verdict"></div>
+<header class="topbar">
+<div class="topbar-l">
+<a class="hub-btn" href="#top" onclick="return false;">← EEV1230 Hub</a>
+<span class="badge" style="background:#0284C7;color:#fff;border-color:#38BDF8">3D Immersive Lab #2</span>
+<span style="font-weight:700;font-size:15px">3D Access-Controlled Doorway & Life-Safety Vestibule</span>
+</div>
+<div class="topbar-r">
+<button class="btn" onclick="toggleLang()">EN / ES</button>
+<button class="btn" onclick="document.body.classList.toggle('proj')">Projector Mode</button>
+<button class="btn btn-amber" onclick="openModal('manual-modal')">📖 Access & NFPA 101 Reference</button>
+<button class="btn btn-sky" id="ticket-btn" onclick="openModal('ticket-modal')">Bench Ticket (<span id="m-count">0/5</span>)</button>
+</div>
+</header>
+<main class="wrap layout">
+<div class="card">
+<h2>
+<span>360° 3D Security Vestibule (Drag Orbit · Scroll Zoom · Click Hardware)</span>
+<span id="nfpa-badge" class="badge">CHECKING LIFE SAFETY...</span>
+</h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+<button class="btn" onclick="cam={yaw:0.58,pitch:0.36,dist:360,tx:0,ty:55,tz:0}">🎥 Exterior Reader</button>
+<button class="btn" onclick="cam={yaw:-2.55,pitch:0.36,dist:360,tx:0,ty:55,tz:0}">🎥 Interior Egress (REX)</button>
+<button class="btn" onclick="xray=!xray">👁 X-Ray Conduit: Toggle</button>
+<button class="btn btn-sky" onclick="triggerBadge()">🪪 3D Badge Swipe</button>
+<button class="btn" onclick="triggerRex()">🚶 3D REX Exit</button>
+<button class="btn btn-red" id="fire-btn" onclick="fireAlarm=!fireAlarm;refreshAll()">🚨 3D Fire Alarm</button>
+<button class="btn" id="pwr-btn" onclick="powerLoss=!powerLoss;refreshAll()">⚡ AC Power Loss</button>
+</div>
+<div class="vp-wrap">
+<canvas id="c3d" width="880" height="520"></canvas>
+<div class="hud-top">
+<span class="hud-pill" id="hud-door">DOOR: LOCKED & CLOSED</span>
+<span class="hud-pill" id="hud-lock">MAGLOCK: 12VDC ENERGIZED</span>
+</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="card">
+<h2>3D Door Hardware Inspector & Wiring Fixes</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px" id="comp-grid"></div>
+<div class="inst-box" id="insp-detail">Click a 3D device to inspect wiring and resolve NFPA 101 & security defects.</div>
+<div id="insp-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+</div>
+<div class="card">
+<h2>Applied-Knowledge 3D Access Commissioning</h2>
+<div id="mission-list"></div>
+</div>
+</div>
+</main>
+<div class="modal" id="manual-modal">
+<div class="modal-card">
+<div class="modal-hd"><strong>Access Control Reference — State of the Art PPTX & NFPA 101</strong><button class="btn" onclick="closeModal('manual-modal')">✕</button></div>
+<div class="modal-bd" style="font-size:13px;line-height:1.6">
+<ul>
+<li><strong>Wiegand vs. OSDP (PPTX Slide 11 & 14):</strong> Legacy Wiegand uses <code>D0 (Green) / D1 (White)</code> plaintext pulses (max 500 ft, vulnerable to cloning). <strong>OSDP v2 (RS-485 A/B)</strong> encrypts traffic with <strong>AES-128</strong>, runs up to 4,000 ft, and supervises reader tamper/heartbeat.</li>
+<li><strong>Fail-Safe Maglock Relay Wiring:</strong> Maglocks require continuous 12/24VDC to stay locked; wire through controller <code>COM → NC</code> so access grant or power loss drops voltage and unlocks.</li>
+<li><strong>NFPA 101 / IBC Fire Drop-Out Interlock:</strong> An electromagnetic lock on a means of egress MUST wire a <strong>FACP Fire Alarm Drop-Out Relay</strong> in series with lock power + have a manual Break-Glass/Push-to-Exit + REX sensor.</li>
+<li><strong>Dedicated Lock PSU:</strong> Never power 1200-lb maglock coils from controller CPU power; isolate on a dedicated lock PSU to prevent brownouts.</li>
+</ul>
+<button type="button" class="eev-cb-btn" onclick="eevOpenModal('eev-guide-modal')">📄 Download Original Access Control Deck (PPTX) (Inline Ref)</button>
+</div>
+</div>
+</div>
+<div class="modal" id="ticket-modal">
+<div class="modal-card">
+<div class="modal-hd"><strong>EEV1230 — 3D Lab #2 Access Commissioning Ticket</strong><button class="btn" onclick="closeModal('ticket-modal')">✕</button></div>
+<div class="modal-bd">
+<label style="font-size:12px;font-weight:700">Student Name:</label>
+<input type="text" id="stu-name" placeholder="Enter full name" style="width:100%;padding:8px;border:1px solid #94A3B8;border-radius:6px;margin:4px 0 12px">
+<div id="ticket-tasks"></div>
+<div id="ticket-stamp" style="display:none;background:#ECFDF5;border:1px solid #10B981;color:#065F46;padding:10px;border-radius:8px;margin-top:10px;font-size:12px;font-weight:700"></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+<button class="btn" onclick="window.print()">Print / PDF</button>
+<button class="btn btn-sky" onclick="saveTicket()">Save Ticket</button>
+</div>
+</div>
+</div>
+</div>
+<script id="eev-safe-storage">(function(){
+var __m = {};
+window.safeStorage = {
+getItem: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return Object.prototype.hasOwnProperty.call(__m,k) ? __m[k] : null; } },
+setItem: function(k,v){ try { window.localStorage.setItem(k, String(v)); } catch(e){ __m[k] = String(v); } },
+removeItem: function(k){ try { window.localStorage.removeItem(k); } catch(e){ delete __m[k]; } }
+};
+})();</script>
+
+<script>const SIM_ID = 'sim3d_02_access_door';
+let lang = safeStorage.getItem('eev1230_lang') || 'en';
+let cam = {yaw:0.58, pitch:0.36, dist:360, tx:0, ty:55, tz:0};
+let xray = false, fireAlarm = false, powerLoss = false;
+let badgeAnim = 0, rexAnim = 0, selectedId = 'maglock';
+const st = {
+relayNC: false,      // Defect 1: Maglock wrongly wired COM->NO!
+facpSeries: false,   // Defect 2: FACP Fire Drop-Out bypassed!
+osdpSecure: false,   // Defect 3: Unencrypted 125kHz Wiegand reader
+rexShuntsDps: false, // Defect 4: REX doesn't shunt DPS -> false DFO!
+  fireTested: false    // Defect 5: Verify 3D Fire Alarm auto-unlocks door!
+};
+
+const COMPS = [
+  {id:'maglock', name:'Overhead 1200lb Maglock', x:0, y:122, z:0},
+  {id:'reader', name:'Exterior Wall Reader', x:-55, y:68, z:12},
+  {id:'rex', name:'Interior REX PIR + PTE', x:48, y:118, z:-12},
+  {id:'facp', name:'FACP Fire Drop-Out Box', x:105, y:88, z:-12},
+  {id:'ctrl', name:'Hikvision Controller & PSU', x:105, y:45, z:-12}
+];
+
+const MISSIONS = [
+  {id:'m1', en:'Rewire the 3D Maglock from COM→NO to COM→NC so it locks at rest and drops power on badge grant.', es:'Recablea el Maglock 3D de COM→NO a COM→NC para que cierre en reposo y libere con tarjeta.', check:()=>st.relayNC},
+  {id:'m2', en:'Wire the FACP Fire Drop-Out Relay in series with Maglock power (NFPA 101 compliance).', es:'Conecta el Relevador FACP de Incendio en serie con el Maglock (norma NFPA 101).', check:()=>st.facpSeries},
+  {id:'m3', en:'Upgrade the Exterior Reader from legacy Wiegand to RS-485 OSDP v2 (AES-128 encrypted).', es:'Actualiza el Lector Exterior de Wiegand legado a RS-485 OSDP v2 (cifrado AES-128).', check:()=>st.osdpSecure},
+  {id:'m4', en:'Enable REX → DPS Shunt on the Controller so normal exiting stops triggering Door Forced Open (DFO).', es:'Activa el puenteo REX → DPS para que salir no dispare falsa alarma de Puerta Forzada.', check:()=>st.rexShuntsDps},
+  {id:'m5', en:'Trigger 3D Fire Alarm and confirm the door visibly unlocks & swings open for free egress.', es:'Activa Alarma de Fuego 3D y confirma que la puerta se desbloquea y abre para evacuación libre.', check:()=>st.fireTested}
+];
+
+const can = document.getElementById('c3d'), ctx = can.getContext('2d');
+let hitBoxes = [];
+
+function project(px,py,pz){
+  let x=px-cam.tx, y=py-cam.ty, z=pz-cam.tz;
+  const cy=Math.cos(cam.yaw), sy=Math.sin(cam.yaw);
+  const x1=x*cy-z*sy, z1=x*sy+z*cy;
+  const cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch);
+  const y2=y*cp-z1*sp, z2=y*sp+z1*cp;
+  const zz=z2+cam.dist;
+  if(zz<20) return null;
+  const f=520/zz;
+  return {x:can.width/2+x1*f, y:can.height/2-y2*f, z:zz};
+}
+function drawPoly(pts3, fill, stroke, alpha=1){
+  const pts2 = pts3.map(p=>project(p[0],p[1],p[2]));
+  if(pts2.some(p=>!p)) return null;
+  const avgZ = pts2.reduce((a,p)=>a+p.z,0)/pts2.length;
+  return {avgZ, draw:()=>{
+    ctx.save(); ctx.globalAlpha=alpha;
+    ctx.beginPath(); ctx.moveTo(pts2[0].x,pts2[0].y);
+    for(let i=1;i<pts2.length;i++) ctx.lineTo(pts2[i].x,pts2[i].y);
+    ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke();}
+    ctx.restore();
+  }};
+}
+function pushBox(list,cx,cy,cz,w,h,d,cols,alpha=1){
+  const hw=w/2,hh=h/2,hd=d/2;
+  const v=[[cx-hw,cy-hh,cz-hd],[cx+hw,cy-hh,cz-hd],[cx+hw,cy+hh,cz-hd],[cx-hw,cy+hh,cz-hd],[cx-hw,cy-hh,cz+hd],[cx+hw,cy-hh,cz+hd],[cx+hw,cy+hh,cz+hd],[cx-hw,cy+hh,cz+hd]];
+  [{idx:[0,1,2,3],c:cols[0]},{idx:[5,4,7,6],c:cols[1]},{idx:[4,0,3,7],c:cols[2]},{idx:[1,5,6,2],c:cols[3]},{idx:[3,2,6,7],c:cols[4]},{idx:[4,5,1,0],c:cols[5]}].forEach(f=>{
+    const p=drawPoly(f.idx.map(i=>v[i]),f.c,'rgba(15,23,42,.55)',alpha); if(p)list.push(p);
+  });
+}
+
+function getDoorState(){
+  const grant = badgeAnim > 0 || rexAnim > 0;
+  let coilOn = st.relayNC ? !grant : grant;
+  if(powerLoss) coilOn = false;
+  if(fireAlarm && st.facpSeries) coilOn = false;
+  const unlocked = !coilOn;
+  if(fireAlarm && unlocked) st.fireTested = true;
+  return {coilOn, unlocked, grant};
+}
+
+function render3D(){
+  if(badgeAnim>0) badgeAnim--;
+  if(rexAnim>0) rexAnim--;
+  const ds = getDoorState();
+  ctx.clearRect(0,0,can.width,can.height);
+  ctx.fillStyle = powerLoss ? '#05080F' : '#0B1324';
+  ctx.fillRect(0,0,can.width,can.height);
+
+  const polys = [];
+  // Floor
+  for(let gx=-140;gx<140;gx+=40){
+    for(let gz=-110;gz<110;gz+=55){
+      const p=drawPoly([[gx,0,gz],[gx+40,0,gz],[gx+40,0,gz+55],[gx,0,gz+55]], ((gx+gz)/5)%2===0?'#162235':'#1D2B42','#26354B',1);
+      if(p) polys.push(p);
+    }
+  }
+  const wA = xray ? 0.22 : 0.85;
+  // Vestibule Partition Wall with Doorway Opening (-32..+32, y 0..124)
+  pushBox(polys, -86, 70, 0, 108, 140, 12, ['#334155','#1E293B','#475569','#475569','#64748B','#0F172A'], wA);
+  pushBox(polys, 86, 70, 0, 108, 140, 12, ['#334155','#1E293B','#475569','#475569','#64748B','#0F172A'], wA);
+  pushBox(polys, 0, 132, 0, 64, 16, 12, ['#334155','#1E293B','#475569','#475569','#64748B','#0F172A'], wA);
+
+  // Swinging Glass/Steel Door
+  const ang = ds.unlocked ? -1.15 : 0;
+  const dw=60, dx0=-30, dz0=0;
+  const dx1=dx0+Math.cos(ang)*dw, dz1=dz0+Math.sin(ang)*dw;
+  const dp = drawPoly([[dx0,2,dz0],[dx1,2,dz1],[dx1,120,dz1],[dx0,120,dz0]], ds.unlocked?'rgba(16,185,129,0.35)':'rgba(56,189,248,0.28)', '#E2E8F0', 0.9);
+  if(dp) polys.push(dp);
+
+  // Overhead 3D Maglock
+  pushBox(polys, 0, 121, 0, 34, 8, 10, ds.coilOn?['#F59E0B','#D97706','#B45309','#B45309','#FDE68A','#78350F']:['#10B981','#059669','#047857','#047857','#34D399','#064E3B'], 1);
+  // Exterior Reader (z=+10) + animated 3D badge
+  pushBox(polys, -55, 68, 9, 12, 20, 6, st.osdpSecure?['#10B981','#059669','#047857','#047857','#34D399','#064E3B']:['#F59E0B','#D97706','#B45309','#B45309','#FDE68A','#78350F'], 1);
+  if(badgeAnim>0) pushBox(polys, -55, 68, 18, 10, 14, 2, ['#F8FAFC','#E2E8F0','#CBD5E1','#CBD5E1','#38BDF8','#94A3B8'], 1);
+  // Interior REX PIR + Green Cone + Controller + FACP Relay
+  pushBox(polys, 48, 118, -9, 14, 10, 8, ['#CBD5E1','#94A3B8','#64748B','#64748B','#38BDF8','#334155'], 1);
+  const rc = drawPoly([[48,115,-9],[20,0,-65],[75,0,-65]], rexAnim>0?'rgba(16,185,129,0.35)':'rgba(56,189,248,0.12)', 'rgba(16,185,129,0.45)', 0.4);
+  if(rc) polys.push(rc);
+  pushBox(polys, 105, 88, -9, 22, 22, 8, st.facpSeries?['#10B981','#059669','#047857','#047857','#34D399','#064E3B']:['#EF4444','#DC2626','#991B1B','#991B1B','#FCA5A5','#7F1D1D'], 1);
+  pushBox(polys, 105, 45, -9, 32, 42, 10, ['#1E293B','#0F172A','#334155','#334155','#38BDF8','#0F172A'], 1);
+
+  // Fire Alarm Flashing 3D Strobe
+  if(fireAlarm && (Math.floor(Date.now()/220)%2===0)){
+    pushBox(polys, 0, 142, 10, 16, 12, 10, ['#EF4444','#F87171','#FCA5A5','#FCA5A5','#FFFFFF','#991B1B'], 1);
+  }
+
+  // X-Ray 3D Conduit Wiring
+  if(xray){
+    const wires=[[[105,45,-9],[105,88,-9],[0,121,0],'#EF4444'],[[105,45,-9],[-55,68,9],st.osdpSecure?'#38BDF8':'#22C55E'],[[105,45,-9],[48,118,-9],'#FBBF24']];
+    wires.forEach(w=>{
+      const pts=w.slice(0,-1).map(p=>project(p[0],p[1],p[2])).filter(Boolean);
+      if(pts.length>=2) polys.push({avgZ:5,draw:()=>{ctx.save();ctx.strokeStyle=w[w.length-1];ctx.lineWidth=2.6;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();ctx.restore();}});
+    });
+  }
+
+  polys.sort((a,b)=>b.avgZ-a.avgZ); polys.forEach(p=>p.draw());
+  hitBoxes=[];
+  COMPS.forEach(cp=>{
+    const pt=project(cp.x,cp.y,cp.z); if(!pt) return;
+    const ok = isOk(cp.id);
+    ctx.save(); ctx.beginPath(); ctx.arc(pt.x,pt.y,cp.id===selectedId?11:8,0,Math.PI*2);
+    ctx.fillStyle=ok?'#10B981':'#EF4444'; ctx.fill();
+    ctx.lineWidth=cp.id===selectedId?3:1.5; ctx.strokeStyle=cp.id===selectedId?'#FACC15':'#fff'; ctx.stroke();
+    ctx.fillStyle='#F8FAFC'; ctx.font='bold 11px monospace'; ctx.fillText(cp.name, pt.x+12, pt.y+4); ctx.restore();
+    hitBoxes.push({id:cp.id,x:pt.x,y:pt.y,r:16});
+  });
+
+  document.getElementById('hud-door').textContent = `DOOR: ${ds.unlocked?'UNLOCKED / OPEN':'LOCKED & CLOSED'}`;
+  document.getElementById('hud-lock').textContent = `MAGLOCK: ${ds.coilOn?'12VDC ENERGIZED (HOLDING)':'0V RELEASED'}`;
+  document.getElementById('fire-btn').textContent = fireAlarm ? '🚨 Fire Alarm: ACTIVE!' : '🚨 3D Fire Alarm';
+  document.getElementById('pwr-btn').textContent = powerLoss ? '⚡ Power: OFF' : '⚡ AC Power Loss';
+}
+
+function isOk(id){
+  if(id==='maglock') return st.relayNC;
+  if(id==='facp') return st.facpSeries && st.fireTested;
+  if(id==='reader') return st.osdpSecure;
+  if(id==='rex') return st.rexShuntsDps;
+  if(id==='ctrl') return st.relayNC && st.rexShuntsDps;
+  return true;
+}
+
+function triggerBadge(){ badgeAnim=45; refreshAll(); }
+function triggerRex(){ rexAnim=45; refreshAll(); }
+
+function refreshAll(){
+  const codeOk = st.relayNC && st.facpSeries;
+  const b = document.getElementById('nfpa-badge');
+  b.textContent = codeOk ? 'NFPA 101 COMPLIANT' : 'LIFE-SAFETY VIOLATION!';
+  b.style.background = codeOk ? '#059669' : '#DC2626';
+
+  document.getElementById('comp-grid').innerHTML = COMPS.map(c=>`<button class="comp-btn ${c.id===selectedId?'sel':''} ${isOk(c.id)?'ok':'bad'}" onclick="selectedId='${c.id}';refreshAll()"><span>${c.name}</span><span>${isOk(c.id)?'✔':'⚠'}</span></button>`).join('');
+
+  const d=document.getElementById('insp-detail'), act=document.getElementById('insp-actions');
+  if(selectedId==='maglock'){
+    d.innerHTML=`<strong>1200-lb Electromagnetic Lock (Fail-Safe)</strong><br>Relay Terminal: <strong>${st.relayNC?'COM → NC (Correct Fail-Safe)':'COM → NO (INVERTED — Door stays unlocked at rest!)'}</strong>`;
+    act.innerHTML=`<button class="btn btn-green" onclick="st.relayNC=true;refreshAll()">Rewire Relay to COM → NC</button>`;
+  } else if(selectedId==='facp'){
+    d.innerHTML=`<strong>FACP Fire Alarm Drop-Out Relay (NFPA 101)</strong><br>Status: <strong>${st.facpSeries?'Wired in Series with Maglock Power (Auto-unlocks on Fire)':'BYPASSED — Occupants trapped in fire!'}</strong>`;
+    act.innerHTML=`<button class="btn btn-green" onclick="st.facpSeries=true;refreshAll()">Wire FACP Drop-Out in Series</button>`;
+  } else if(selectedId==='reader'){
+    d.innerHTML=`<strong>Exterior Credential Reader</strong><br>Protocol: <strong>${st.osdpSecure?'RS-485 OSDP v2 (AES-128 Encrypted, 4,000 ft)':'Legacy Wiegand 26-bit (Unencrypted plaintext)'}</strong>`;
+    act.innerHTML=`<button class="btn btn-sky" onclick="st.osdpSecure=true;refreshAll()">Upgrade Reader to OSDP AES-128</button>`;
+  } else if(selectedId==='rex'){
+    d.innerHTML=`<strong>Interior REX Motion & Push-to-Exit</strong><br>DPS Shunt: <strong>${st.rexShuntsDps?'Enabled (Clean Egress — No DFO False Alarm)':'Disabled (Exiting triggers Door Forced Open!)'}</strong>`;
+    act.innerHTML=`<button class="btn btn-green" onclick="st.rexShuntsDps=true;refreshAll()">Enable REX → DPS Shunt</button>`;
+  } else {
+    d.innerHTML=`<strong>Hikvision Controller + Dedicated 12VDC Lock PSU</strong><br>Supports offline cached schedules, REX shunt, and isolated lock relay.`;
+    act.innerHTML='';
+  }
+
+  const done = MISSIONS.filter(m=>m.check()).length;
+  document.getElementById('m-count').textContent = done + '/' + MISSIONS.length;
+  document.getElementById('ticket-btn').className = done>=4 ? 'btn btn-green' : 'btn btn-sky';
+  document.getElementById('mission-list').innerHTML = MISSIONS.map((m,i)=>`<div class="mission-item ${m.check()?'done':''}"><span>${m.check()?'✅':'⬜'}</span><div><strong>Fix ${i+1}:</strong> ${lang==='es'?m.es:m.en}</div></div>`).join('');
+  document.getElementById('ticket-tasks').innerHTML = MISSIONS.map(m=>`<div class="mission-item ${m.check()?'done':''}"><span>${m.check()?'✅':'⬜'}</span><span>${lang==='es'?m.es:m.en}</span></div>`).join('');
+  saveTicket();
+}
+
+let drag=false,moved=false,lx=0,ly=0;
+can.addEventListener('mousedown',e=>{drag=true;moved=false;lx=e.clientX;ly=e.clientY;});
+window.addEventListener('mousemove',e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;if(Math.hypot(dx,dy)>3)moved=true;cam.yaw+=dx*0.008;cam.pitch=Math.max(-0.15,Math.min(1.25,cam.pitch+dy*0.008));lx=e.clientX;ly=e.clientY;});
+window.addEventListener('mouseup',e=>{if(drag&&!moved){const r=can.getBoundingClientRect();const cx=(e.clientX-r.left)*(can.width/r.width),cy=(e.clientY-r.top)*(can.height/r.height);const h=hitBoxes.find(b=>Math.hypot(b.x-cx,b.y-cy)<=b.r);if(h){selectedId=h.id;refreshAll();}}drag=false;});
+can.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.max(150,Math.min(600,cam.dist+e.deltaY*0.35));},{passive:false});
+
+function toggleLang(){lang=lang==='en'?'es':'en';safeStorage.setItem('eev1230_lang',lang);refreshAll();}
+function openModal(id){document.getElementById(id).classList.add('open');if(id==='ticket-modal'){document.getElementById('stu-name').value=safeStorage.getItem('eev1230_student_name')||'';saveTicket();}}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function saveTicket(){
+  const nm=(document.getElementById('stu-name').value||safeStorage.getItem('eev1230_student_name')||'').trim();
+  if(nm)safeStorage.setItem('eev1230_student_name',nm);
+  const done=MISSIONS.filter(m=>m.check()).length,score=Math.round(done/MISSIONS.length*100);
+  let prog={};try{prog=JSON.parse(safeStorage.getItem('eev1230_progress_v1')||'{}');}catch(e){}
+  prog[SIM_ID]={completed:score>=80,score,tasksDone:done,tasksTotal:MISSIONS.length,timestamp:new Date().toISOString(),summary:done+'/'+MISSIONS.length+' 3D fixes'};
+  safeStorage.setItem('eev1230_progress_v1',JSON.stringify(prog));
+  const st=document.getElementById('ticket-stamp');
+  if(score>=80){st.style.display='block';st.textContent='3D ACCESS VESTIBULE COMMISSIONED — '+(nm||'Student')+' ('+score+'%)';}else st.style.display='none';
+}
+function loop(){render3D();requestAnimationFrame(loop);}
+refreshAll(); loop();</script>
+<div class="eev-modal" id="eev-hw-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-hw-modal')">
+<div class="eev-mcard">
+<div class="eev-mhd"><strong>📷 Hardware Reference: Access Vestibule Life-Safety Components</strong><button type="button" class="eev-cb-btn" onclick="eevCloseModal('eev-hw-modal')">✕</button></div>
+<div class="eev-mbd"><div class="eev-hw-body">
+<div class="eev-photo-box"><svg class="eev-art-svg" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+<rect width="420" height="280" fill="#0F172A"/>
+<rect x="28" y="24" width="166" height="44" rx="5" fill="#94A3B8" stroke="#E2E8F0" stroke-width="2"/>
+<text x="111" y="45" text-anchor="middle" fill="#0F172A" font-size="10" font-family="monospace" font-weight="bold">600 lb MAGLOCK</text>
+<text x="111" y="59" text-anchor="middle" fill="#1E293B" font-size="8.5" font-family="monospace">Fail-Safe (Power to LOCK)</text>
+<rect x="38" y="72" width="146" height="16" rx="2" fill="#475569" stroke="#CBD5E1"/>
+<text x="111" y="83" text-anchor="middle" fill="#E2E8F0" font-size="8" font-family="monospace">STEEL ARMATURE PLATE</text>
+<rect x="226" y="24" width="166" height="64" rx="5" fill="#475569" stroke="#CBD5E1" stroke-width="2"/>
+<rect x="242" y="38" width="26" height="36" rx="3" fill="#0F172A" stroke="#FBBF24"/>
+<text x="322" y="50" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-family="monospace" font-weight="bold">ELECTRIC STRIKE</text>
+<text x="322" y="66" text-anchor="middle" fill="#FDE68A" font-size="8" font-family="monospace">Fail-Secure (Power to OPEN)</text>
+<rect x="28" y="114" width="110" height="64" rx="7" fill="#065F46" stroke="#34D399" stroke-width="2"/>
+<text x="83" y="143" text-anchor="middle" fill="#ECFDF5" font-size="10" font-family="monospace" font-weight="bold">PUSH TO</text>
+<text x="83" y="158" text-anchor="middle" fill="#6EE7B7" font-size="10" font-family="monospace" font-weight="bold">EXIT (REX)</text>
+<rect x="155" y="114" width="110" height="64" rx="7" fill="#7F1D1D" stroke="#F87171" stroke-width="2"/>
+<text x="210" y="140" text-anchor="middle" fill="#FEF2F2" font-size="9.5" font-family="monospace" font-weight="bold">FACP FIRE</text>
+<text x="210" y="156" text-anchor="middle" fill="#FCA5A5" font-size="9" font-family="monospace">DROP-OUT</text>
+<rect x="282" y="114" width="110" height="64" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+<text x="337" y="140" text-anchor="middle" fill="#7DD3FC" font-size="9.5" font-family="monospace" font-weight="bold">DPS CONTACT</text>
+<text x="337" y="156" text-anchor="middle" fill="#CBD5E1" font-size="8.5" font-family="monospace">DHO / DFO</text>
+<rect x="28" y="198" width="364" height="58" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="210" y="220" text-anchor="middle" fill="#FDE68A" font-size="10" font-family="monospace" font-weight="bold">NFPA 101 LIFE SAFETY REQUIREMENT</text>
+<text x="210" y="238" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="monospace">Maglock power MUST drop immediately on Fire Alarm + REX!</text>
+</svg><div class="eev-cap">Key door-frame components inside a commercial access-controlled vestibule (Maglock, Strike, REX, FACP, DPS). <em>(High-res vector cutaway — sharp at any projector zoom)</em></div></div>
+<div>
+<svg class="eev-wire-svg" viewBox="0 0 440 162" xmlns="http://www.w3.org/2000/svg">
+<text x="220" y="18" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="monospace" font-weight="bold">VESTIBULE HARDWARE INTERLOCK</text>
+<rect x="14" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+<text x="70" y="44" text-anchor="middle" fill="#7DD3FC" font-size="9" font-family="monospace" font-weight="bold">CONTROLLER</text>
+<rect x="314" y="30" width="112" height="100" rx="7" fill="#1E293B" stroke="#34D399" stroke-width="2"/>
+<text x="370" y="44" text-anchor="middle" fill="#6EE7B7" font-size="9" font-family="monospace" font-weight="bold">DOOR HARDWARE</text>
+<text x="118" y="62" text-anchor="end" fill="#38BDF8" font-size="9" font-family="monospace" font-weight="bold">READER IN</text><line x1="126" y1="58" x2="314" y2="58" stroke="#38BDF8" stroke-width="3"/><text x="322" y="62" fill="#38BDF8" font-size="9" font-family="monospace" font-weight="bold">ENTRY SIDE</text><text x="118" y="84" text-anchor="end" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">REX SENSOR</text><line x1="126" y1="80" x2="314" y2="80" stroke="#22C55E" stroke-width="3"/><text x="322" y="84" fill="#22C55E" font-size="9" font-family="monospace" font-weight="bold">EXIT SIDE</text><text x="118" y="106" text-anchor="end" fill="#FACC15" font-size="9" font-family="monospace" font-weight="bold">DPS SWITCH</text><line x1="126" y1="102" x2="314" y2="102" stroke="#FACC15" stroke-width="3"/><text x="322" y="106" fill="#FACC15" font-size="9" font-family="monospace" font-weight="bold">FRAME TOP</text><text x="118" y="128" text-anchor="end" fill="#EF4444" font-size="9" font-family="monospace" font-weight="bold">FACP RELAY</text><line x1="126" y1="124" x2="314" y2="124" stroke="#EF4444" stroke-width="3"/><text x="322" y="128" fill="#EF4444" font-size="9" font-family="monospace" font-weight="bold">FIRE DROP</text>
+<text x="220" y="150" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-family="monospace">Mantraps require interlocking so both doors cannot open simultaneously!</text>
+</svg>
+<ol class="eev-steps"><li>Inspect both the entry (reader) and exit (REX) sides of the 3D vestibule.</li><li>Confirm the Door Position Switch (DPS) tracks door state independently from the lock relay.</li><li>Trigger a Fire Alarm test and confirm immediate egress release.</li></ol>
+<div class="eev-warn"><strong>⚠️ Common Mistake to Avoid:</strong> Omitting a REX or PIR egress sensor traps people inside during emergencies — violating NFPA 101.</div>
+</div>
+</div></div>
+</div>
+</div>
+<div class="eev-modal" id="eev-guide-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-guide-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>Week 4 · Lab 3 of 3 — 4-Step Methodology (Predict → Simulate → Prove)</strong><button type="button" class="eev-cb-btn" onclick="eevCloseModal('eev-guide-modal')">✕</button></div>
+<div class="eev-mbd">
+<div class="eev-gstep"><strong>1. Predict (Before Clicking):</strong> Which events should appear in the log during a normal exit?</div>
+<div class="eev-gstep"><strong>2. Try on Simulator:</strong> Compare a badge-in event against a REX exit event and fire-alarm release in 3D.</div>
+<div class="eev-gstep"><strong>3. Explain Why:</strong> Authorization, lock release, and door opening are logged as distinct events.</div>
+<div class="eev-gstep"><strong>4. Real Bench Verification:</strong> Match each 3D hardware item to the real Lab #4 vestibule door board.</div>
+</div>
+</div>
+</div>
+<div class="eev-modal" id="eev-ws-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseModal('eev-ws-modal')">
+<div class="eev-mcard" style="max-width:680px">
+<div class="eev-mhd"><strong>EEV1230 · Week 4 · Lab 3 of 3 — Sim-vs-Real Bench Delta Sheet</strong><button type="button" class="eev-cb-btn eev-no-print" onclick="eevCloseModal('eev-ws-modal')">✕</button></div>
+<div class="eev-mbd">
+<label style="font-weight:700;font-size:13px">Student Name: <input type="text" style="width:65%;padding:6px;border:1px solid #94A3B8;border-radius:6px;margin-left:6px" placeholder="Enter full name"></label>
+<table class="eev-ws" style="margin-top:12px">
+<thead><tr><th>Check / Measurement</th><th>Expected / Sim Ref</th><th>Real Bench Reading</th></tr></thead>
+<tbody><tr><td>Release Pulse (s)</td><td><code>e.g. 5 s</code></td><td><input type="text" placeholder="measured s"></td></tr><tr><td>DPS Event Logged?</td><td><code>Yes / No</code></td><td><input type="text" placeholder="verified"></td></tr><tr><td>Fire Drop-Out?</td><td><code>Unlocks Instantly</code></td><td><input type="text" placeholder="verified"></td></tr></tbody>
+</table>
+<p style="font-size:12px;color:#475569;margin-top:10px">Instructor Sign-Off: ____________________________ Date: ____________</p>
+<div class="eev-no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+<button type="button" class="eev-cb-btn eev-cb-check" onclick="window.print()">Print / Save PDF for Canvas</button>
+</div>
+</div>
+</div>
+</div>
+<div id="eev-lb" role="dialog" aria-modal="true" onclick="if(event.target===this)eevCloseZoom()">
+<button type="button" onclick="eevCloseZoom()">✕ Close</button>
+<img id="eev-lb-img" src="" alt="">
+<div id="eev-lb-cap"></div>
+</div>
+<script id="eev-upgrade-js">(function(){
+window.eevOpenModal = function(id){ var el=document.getElementById(id); if(el) el.classList.add('open'); };
+window.eevCloseModal = function(id){ var el=document.getElementById(id); if(el) el.classList.remove('open'); };
+window.eevZoom = function(el){
+var lb=document.getElementById('eev-lb'), im=document.getElementById('eev-lb-img'), cp=document.getElementById('eev-lb-cap');
+if(!lb||!im) return; im.src=el.src; im.alt=el.alt||''; cp.textContent=el.getAttribute('data-caption')||el.alt||''; lb.classList.add('open');
+};
+window.eevCloseZoom = function(){ var lb=document.getElementById('eev-lb'); if(lb) lb.classList.remove('open'); };
+window.eevSetScale = function(n){
+document.documentElement.dataset.scale = String(n);
+try{ window.safeStorage.setItem('eev1230_scale', String(n)); }catch(e){}
+document.querySelectorAll('.eev-scale button').forEach(function(b,i){ b.classList.toggle('active', i+1===n); });
+};
+function markDirty(){
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending dirty'; p.textContent='● Changes made — click Check'; }
+if(b) b.classList.add('dirty');
+}
+window.eevRunCheck = function(){
+var res = (function(){
+var done = document.querySelectorAll('.mission-item.done, input[type=checkbox]:checked').length;
+return {cls:done>=3?'pass':'warn', html:'<strong>'+(done>=3?'✅ 3D Vestibule Inspection Ready ('+done+' checked)':'⚠️ Inspect More Vestibule Items ('+done+' checked)')+'</strong><ul><li>Test both entry badge, exit REX, DPS state, and emergency fire drop-out.</li></ul>'};
+})();
+var v=document.getElementById('eev-verdict');
+if(v){ v.className='eev-verdict show '+res.cls; v.innerHTML=res.html; v.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+var p=document.getElementById('eev-pending'), b=document.getElementById('eev-check-btn');
+if(p){ p.className='eev-pending '+(res.cls==='pass'?'ok':'dirty'); p.textContent=res.cls==='pass'?'✓ Check passed':'● Review notes above'; }
+if(b) b.classList.remove('dirty');
+};
+document.addEventListener('input', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('change', function(e){ if(e.target && e.target.closest('input,select')) markDirty(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ window.eevCloseZoom(); document.querySelectorAll('.eev-modal.open').forEach(function(m){m.classList.remove('open');}); } });
+var sc = Number((window.safeStorage && window.safeStorage.getItem('eev1230_scale')) || 2);
+window.eevSetScale(sc);
+})();</script>
+
+<footer class="eev-ip-footer" style="max-width:1380px;margin:18px auto 12px;padding:10px 16px;border-top:1px solid #C7CDD4;color:#46515C;font:600 11.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:transparent"><span>© 2026 Jose Angel Espinosa · All Rights Reserved</span><span>EEV1230 Low Voltage Systems · Authorized Educational Use Only</span></footer>
+</body>
+</html>
